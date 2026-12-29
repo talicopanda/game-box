@@ -1,0 +1,61 @@
+// Shared helpers for the browser checks. Starts its own web server on a free port.
+import { createServer } from "node:http";
+import { mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium, devices, webkit } from "playwright";
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+export const SHOTS = fileURLToPath(new URL("./shots/", import.meta.url));
+mkdirSync(SHOTS, { recursive: true });
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
+
+export async function serve() {
+  const server = createServer(async (req, res) => {
+    let path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (path.endsWith("/")) path += "index.html";
+    try {
+      const body = await readFile(join(ROOT, path));
+      res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" }).end(body);
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => { server.close(); server.closeAllConnections(); } };
+}
+
+// --name value pairs from the command line, over the given defaults.
+export function args(defaults) {
+  const values = { ...defaults };
+  process.argv.slice(2).forEach((arg, i, all) => { if (arg.startsWith("--")) values[arg.slice(2)] = all[i + 1]?.startsWith("--") || all[i + 1] == null ? true : all[i + 1]; });
+  return values;
+}
+
+// "chrome" is the installed Google Chrome; the other two are Playwright's own downloads.
+export const launch = (engine) => (engine === "webkit" ? webkit.launch() : chromium.launch(engine === "chrome" ? { channel: "chrome" } : {}));
+
+const NAMES = ["Ana", "Beto", "Carla", "Dudu", "Elisa", "Fábio", "Gabi", "Hugo"];
+const FACES = ["🦊", "🐸", "🐙", "🦁", "🐼", "🦉", "🐯", "🦄"];
+
+// Opens the site as a fresh phone with `n` players already added.
+export async function phone(browser, url, { n = 0, lang = "en", device = "iPhone 13", hash = "" } = {}) {
+  const context = await browser.newContext({ ...devices[device] });
+  await context.addInitScript(([crew, lang]) => {
+    if (sessionStorage.ready) return;
+    sessionStorage.ready = 1;
+    localStorage.setItem("gamebox.crew", JSON.stringify(crew));
+    localStorage.setItem("gamebox.prefs", JSON.stringify({ lang, sound: false }));
+  }, [NAMES.slice(0, n).map((name, i) => ({ name, emoji: FACES[i], color: i })), lang]);
+  const page = await context.newPage();
+  page.errors = [];
+  page.on("pageerror", (error) => {
+    // Playwright's own click probe trips over moving elements in WebKit. Not our bug.
+    if (!/elementsFromPoint/.test(error.stack)) page.errors.push(error.message);
+  });
+  await page.goto(`${url}?nosw${hash}`);
+  await page.waitForSelector("main");
+  return page;
+}
+
+export const go = (page, hash) => page.evaluate((next) => { location.hash = next; }, hash);
+export const shot = (page, name) => page.screenshot({ path: `${SHOTS}${name}.png` });

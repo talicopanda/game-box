@@ -1,0 +1,80 @@
+// Small helpers shared by every game. Everything here is pure.
+
+// All copy is a { en, pt } pair, resolved on the device that shows it, so people
+// in the same room can each read the game in their own language.
+export function L(en, pt, vars) {
+  if (!vars) return { en, pt };
+  const fill = (template, lang) =>
+    template.replace(/\{(\w+)\}/g, (match, key) => {
+      const value = vars[key];
+      if (value == null) return match;
+      return typeof value === "object" ? value[lang] ?? value.en : String(value);
+    });
+  return { en: fill(en, "en"), pt: fill(pt, "pt") };
+}
+
+export function names(state, seats) {
+  const list = seats.map((seat) => state.players[seat].name);
+  if (list.length < 2) return L(list[0] ?? "", list[0] ?? "");
+  const head = list.slice(0, -1).join(", ");
+  const last = list[list.length - 1];
+  return L(`${head} and ${last}`, `${head} e ${last}`);
+}
+
+export function shuffle(items, rng = Math.random) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export const range = (n) => Array.from({ length: n }, (_, i) => i);
+export const sample = (items, rng = Math.random) => items[Math.floor(rng() * items.length)];
+
+// Every phase change bumps `step`, which identifies the screen. Actions carry the
+// step they were made on, so a late or doubled tap can never hit the next screen.
+export function go(state, phase) {
+  state.phase = phase;
+  state.step = (state.step ?? 0) + 1;
+}
+
+export function draw(state) {
+  if (state.pos >= state.deck.length) state.pos = 0;
+  return state.deck[state.pos++];
+}
+
+export function tally(votes) {
+  const counts = new Map();
+  for (const vote of votes) if (vote != null) counts.set(vote, (counts.get(vote) ?? 0) + 1);
+  return counts;
+}
+
+export function leaders(counts) {
+  const top = Math.max(0, ...counts.values());
+  return [...counts].filter(([, count]) => count === top && top > 0).map(([key]) => key);
+}
+
+// Private "everyone answers" phases: who is still missing an entry.
+export const missing = (entries, seats) => seats.filter((seat) => entries[seat] == null);
+
+export function seatOptions(state, seats) {
+  return seats.map((seat) => ({ value: seat, seat }));
+}
+
+export function addScore(state, seat, points) {
+  state.scores[seat] += points;
+  state.gains[seat] = (state.gains[seat] ?? 0) + points;
+}
+
+export function scoreBlock(state) {
+  return {
+    t: "scores",
+    items: range(state.players.length)
+      .map((seat) => ({ seat, score: state.scores[seat], delta: state.gains?.[seat] ?? 0 }))
+      .sort((a, b) => b.score - a.score),
+  };
+}
+
+export const ORDINAL = [L("first", "primeiro"), L("second", "segundo"), L("third", "terceiro")];

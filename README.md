@@ -1,0 +1,72 @@
+# Game Box
+
+Social games for people in the same room, at [games.scopinho.com](https://games.scopinho.com). English and Portuguese, no app, no accounts, works offline.
+
+Every game plays two ways:
+
+- **One phone:** the app tells you who to pass it to and hides what others shouldn't see.
+- **Everyone's phones:** one person hosts a room, the rest scan a code. The host's phone runs the game, so no server is needed.
+
+## What's in the box
+
+| Game | Players | Best with | In short |
+| --- | --- | --- | --- |
+| Impostor | 3+ | 4–12 | Everyone knows the word but one. Also has an undercover mode. |
+| Werewolf | 5+ | 7+ | The app is the narrator, so everybody plays. |
+| Out of the Loop | 3–12 | 4–8 | Guided questions; one person is bluffing every answer. |
+| Wrong Question | 3–12 | 4–10 | Somebody answered a different question. |
+| Tall Tales | 2–6 | 2–5 | True story or invention? The app decides which you tell. |
+| Third Wheel | 3–5 | 3–4 | Match exactly one other person. Deals aren't binding. |
+| Common Thread | 2–12 | 3–8 | Line up secret numbers without saying them (inspired by *ito*). |
+| On the Dial | 2–12 | 2–8 | One clue, one dial, much arguing. |
+| Mind Meld | 2–4 | 2–3 | Converge on the same word. |
+| Word Duel | 4–8 | 4–6 | Two teams, one word, falling points. |
+| Fishbowl | 4+ | 6+ | Describe, one word, charades. |
+| Most Likely To | 3+ | 4+ | Crown the guilty party. |
+| Change My Mind | 3–12 | 4–10 | Defend a side you were handed. |
+| Petty Court | 2–12 | 2–6 | Tiny crimes, serious verdicts. |
+| Secret Missions | 3+ | 4+ | Runs in the background all evening. |
+| Bet You Think I'll Say | 2–8 | 2–4 | Predict each other's answers. |
+| Campfire | 2+ | 2–8 | Conversation cards. |
+| Two Peas | 2 | 2 | Quick either-or picks, then guess theirs. |
+| Date Night Draft | 2 | 2 | Secret picks become an actual plan. |
+
+The Couples shelf lives at `#/couples`, and `/couples/` still forwards to it.
+
+## Working on it
+
+**AI agents and new contributors: start with [AGENTS.md](AGENTS.md).** It has the rules, a map of the code and a checklist, and points to the guides in `docs/`.
+
+Plain HTML, CSS and ES modules. No build step.
+
+```sh
+npm start        # http://localhost:8080 (add ?nosw to skip the offline cache)
+npm test
+npm run stamp    # after any change to the app or its content, before committing
+```
+
+`stamp` updates the version in `sw.js`. Without it, people who already have the site cached never see your change; a test fails if you forget.
+
+**Add cards:** edit the files in `content/`. Every text needs `en` and `pt`.
+
+**Add a game:** follow [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md), which has a complete example. The tests have bots play every game at every table size.
+
+**Secrets:** the engine sends each phone only its own screen, and only accepts actions that screen offers. The host's phone does hold the whole game, so hosts are on their honour.
+
+## Rooms and the optional server
+
+Phones find each other through the public [PeerJS](https://peerjs.com) broker, then talk directly (WebRTC, encrypted). This works on most home Wi-Fi. It can fail on guest networks that isolate devices, or when some phones are on mobile data.
+
+For those cases, or to depend on nobody else, run the small relay in `server/` on any machine. It serves the site and passes messages along; the host's phone still runs the game, and nothing is stored.
+
+On Ubuntu, with Node 20 or newer:
+
+```sh
+sudo git clone https://github.com/talicopanda/game-box /opt/game-box
+cd /opt/game-box/server && sudo npm install --omit=dev
+sudo cp gamebox.service /etc/systemd/system/
+sudo systemctl enable --now gamebox
+```
+
+- **At home:** open `http://<machine's address>:8080` on every phone. Rooms use the relay automatically. Over plain `http`, browsers disable offline mode and keeping the screen awake.
+- **For games.scopinho.com:** the relay needs a public `https` address, for example a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) to port 8080. Uncomment `ORIGINS` in the service file, then set `"relay": "wss://your-address/relay"` in `config.json`. If the relay is down, rooms fall back to phone-to-phone.
