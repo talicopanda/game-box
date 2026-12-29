@@ -35,6 +35,8 @@ The Couples shelf lives at `#/couples`, and `/couples/` still forwards to it.
 
 ## Working on it
 
+**AI agents and new contributors: start with [AGENTS.md](AGENTS.md).** It has the rules, a map of the code and a checklist, and points to the guides in `docs/`.
+
 Plain HTML, CSS and ES modules. No build step.
 
 ```sh
@@ -47,7 +49,7 @@ npm run stamp    # after any change to the app or its content, before committing
 
 **Add cards:** edit the files in `content/`. Every text needs `en` and `pt`.
 
-**Add a game:** create `app/games/<id>.js`, list it in `app/games/index.js`, and give it a cover and colours in `app/ui/art.js`. A game is a set of pure functions described at the top of `app/engine.js`. It returns blocks to draw and never touches the DOM or the network, so it gets both ways of playing for free. The tests pick it up and have bots play it at every table size.
+**Add a game:** follow [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md), which has a complete example. The tests have bots play every game at every table size.
 
 **Secrets:** the engine sends each phone only its own screen, and only accepts actions that screen offers. The host's phone does hold the whole game, so hosts are on their honour.
 

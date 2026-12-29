@@ -1,0 +1,104 @@
+# Start here
+
+Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
+
+**What this is:** Game Box, a static website of 19 social games in English and Portuguese, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+
+| Your task | Read |
+| --- | --- |
+| Add or edit cards, prompts, words | [Editing content](#editing-content) below |
+| Add a game, or change a game's rules | [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md) |
+| Screens, rooms, saving, offline, the server | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| "Why is it like this?", known gaps, ideas | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Host the optional server | [README.md](README.md#rooms-and-the-optional-server) |
+
+`docs/PRD.md` is the original brief for an older two-player site. It is history, not a description of the code.
+
+## Rules that must not break
+
+1. **Never leak a secret.** A player's screen comes only from `view`, `aside` and `secret` in the game file. Seat `null` is the shared screen that everyone can see, so it must never contain anything private.
+2. **Games are pure.** Files in `app/games/` never touch the DOM, storage, network, `Math.random()` or `Date.now()`. Use the `rng` and `now` they are given. State must survive `JSON.stringify`.
+3. **All copy is bilingual.** Use `L("English", "Português")` in games and `_("English", "Português")` in `app/ui/`. Never ship one language.
+4. **Never rename an `id`** of a game or a card. They are stored on people's phones.
+5. **Run `npm run stamp` last,** after every change under `app/`, `content/`, `icons/`, `vendor/` or to `index.html`. Skip it and returning visitors keep the old version forever.
+6. **Leave `/birthday/` and `CNAME` alone.** The first is an unrelated personal page; the second is the live domain. Keep `/couples/index.html` too: `couples.scopinho.com` forwards there.
+7. **`main` is production.** GitHub Pages publishes it directly, so merging is releasing. Don't merge or push to `main` unless the owner asks.
+
+## Commands
+
+```sh
+npm start        # http://localhost:8080/?nosw   (?nosw turns off the offline cache; always use it while developing)
+npm test         # rules, secrecy, content, docs. Seconds, no install needed.
+npm run stamp    # rewrites VERSION and FILES in sw.js. Never edit those by hand.
+```
+
+Browser checks, for anything visual. First time: `cd tools/browser && npm run setup`.
+
+```sh
+cd tools/browser
+npm run play -- --games impostor    # plays it on a fake iPhone; look at the images in tools/browser/shots/
+npm run touch                       # dragging, undo, refresh, offline
+npm run rooms                       # real multi-phone room; needs Google Chrome and internet
+npm run rooms -- --relay            # same, through server/ (run npm install there first)
+```
+
+Playwright's own browsers can make macOS ask "accept incoming network connections?" if they are used for phone-to-phone rooms. `npm run rooms` uses installed Chrome to avoid that. Don't change it.
+
+## Finishing a change
+
+1. `npm test` passes.
+2. If a screen changed: `npm run play -- --games <id>` reports no problems, **and you looked at the screenshots**. Repeat with `--lang pt --device "iPhone SE"`; Portuguese is longer and that phone is the smallest.
+3. If `app/session.js` or `app/net/` changed: `npm run rooms` and `npm run rooms -- --relay`.
+4. If you added or renamed a game, block, file or storage key: update the guide that lists it.
+5. `npm run stamp`, then `npm test` again, then commit.
+
+## Map
+
+```
+index.html              loads app/main.js
+app/main.js             address (#/...) -> screen; restores games after a refresh; starts sw.js
+app/engine.js           runs any game: start, viewFor, step, authorise. The contract is at the top.
+app/kit.js              small pure helpers for games: L, go, draw, missing, addScore...
+app/session.js          what this phone is doing: solo, host or guest. Saves, seats, room messages.
+app/lib.js              storage, language, sound, wake lock, avatars
+app/styles.css          all styling
+app/games/<id>.js       one game each; index.js lists them; suspects.js is a shared "who is it?" vote
+app/net/room.js         room codes, heartbeats, reconnecting
+app/net/peer.js         phone to phone (WebRTC through PeerJS)
+app/net/relay.js        through the optional server
+app/ui/blocks.js        draws the blocks that games return
+app/ui/play.js          in-game screen: handing over the phone, menu, peeking
+app/ui/home.js setup.js crew.js room.js sheet.js    the other screens
+app/ui/art.js           box covers and each game's colours
+content/<name>.json     the cards
+server/                 optional relay for a home machine
+tools/stamp.js          the offline stamp
+tools/browser/          browser checks
+tests/                  node --test
+vendor/                 third-party code, copied in. Don't edit.
+```
+
+## Editing content
+
+Edit `content/<name>.json`. Copy the shape of the neighbouring items.
+
+- Every text is `{ "en": "...", "pt": "..." }`. Portuguese is Brazilian and should sound natural, not translated word for word.
+- New items get the next free number: if the last is `likely_070`, use `likely_071`. Never reuse or renumber ids: phones remember which cards they have seen.
+- `category` must exist in the file's `categories`, and a test requires at least five items in each category.
+- `duel` uses `impostor.json`, and `meld` uses `fishbowl.json`. Editing one changes both games.
+- Good prompts start conversations: specific, a bit cheeky, no right answer. Avoid anything cruel, sexual or needing local knowledge.
+- For couples: warm and funny, never cringe.
+
+## Common mistakes
+
+| You see | Cause |
+| --- | --- |
+| Your change doesn't show up while developing | Offline cache. Open the site with `?nosw`. |
+| Pushed to `main`, but phones still show the old version | `npm run stamp` was skipped: run it, commit and push again. If it was stamped, wait for GitHub Pages (a few minutes), reopen the site and tap the refresh bar. |
+| Test "sw.js is stamped" fails | Run `npm run stamp`. |
+| A button does nothing | The action isn't offered by the current view, the player isn't allowed to press it, or `act` changed nothing. See `authorise` in `app/engine.js`. |
+| Double taps skip a screen | You changed `s.phase` directly. Use `go(s, "phase")`. |
+| A player is skipped or locked in too early | A dial or other live control filled in what `pending` checks. See the secret dial recipe in the game guide. |
+| Someone is stuck waiting | `pending` still returns their seat. Bots in `tests/games.test.js` catch this. |
+| A block doesn't appear | Its `t` isn't in `VIEWS` in `app/ui/blocks.js`. |
+| A whole screen looks blank | A `.foot` background escaped its box. `.foot` must stay `position: sticky` or `relative`. |

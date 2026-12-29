@@ -1,0 +1,12 @@
+{
+  "name": "game-box-browser-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm install && playwright install webkit chromium",
+    "play": "node play.js",
+    "rooms": "node rooms.js",
+    "touch": "node touch.js"
+  },
+  "dependencies": { "playwright": "^1.60.0" }
+}
