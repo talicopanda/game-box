@@ -1,0 +1,138 @@
+// Runs any game. A game is a module of pure functions over a serialisable state:
+//
+//   setup({ players, options, content, deck, rng, now }) -> state
+//   pending(state)      -> seats that must act in private now ([] = public screen)
+//   view(state, seat)   -> { blocks } for that seat; seat null = the shared screen
+//   act(state, action, { seat, rng, now })  mutates a private copy of the state
+//   aside?(state, seat) -> blocks for people waiting on someone else
+//   secret?(state, seat)-> blocks a player may peek at again later, or null
+//   finale?(state)      -> blocks for the end screen (defaults to a podium)
+//
+// The engine never sends a state to a player, only views, and only accepts an action
+// that the player's current view actually offers.
+import { L, shuffle } from "./kit.js";
+
+export function createDeck(items, { categories, seen = [], rng = Math.random } = {}) {
+  const allowed = categories?.length ? items.filter((item) => !item.category || categories.includes(item.category)) : items;
+  const pool = allowed.length ? allowed : items;
+  const used = new Set(seen);
+  const mixed = shuffle(pool, rng);
+  return [...mixed.filter((item) => !used.has(item.id)), ...mixed.filter((item) => used.has(item.id))];
+}
+
+export function start(game, { players, options = {}, content = {}, seen, room = false, rng = Math.random, now = Date.now() }) {
+  const settings = cleanOptions(game, options, players.length, room);
+  const deck = content.items ? createDeck(content.items, { categories: settings.categories, seen, rng }) : [];
+  const roster = players.map(({ name, emoji, color }) => ({ name, emoji, color }));
+  const state = game.setup({ players: roster, options: settings, content, deck, rng, now });
+  return { step: 1, ...state, players: roster };
+}
+
+export function defaults(game, count, room = false) {
+  const values = {};
+  for (const option of game.options ?? []) {
+    values[option.id] = typeof option.default === "function" ? option.default(count, room) : option.default;
+  }
+  return values;
+}
+
+// Options whose choices depend on the head count can become invalid when people come and go.
+export function cleanOptions(game, options, count, room = false) {
+  const base = defaults(game, count, room);
+  const values = { ...base, ...options };
+  for (const option of game.options ?? []) {
+    if (!option.values) continue;
+    const allowed = optionValues(option, count).map((entry) => entry.value);
+    if (!allowed.includes(values[option.id])) values[option.id] = base[option.id];
+  }
+  return values;
+}
+
+export const optionValues = (option, count) => (typeof option.values === "function" ? option.values(count) : option.values ?? []);
+
+export function pendingSeats(game, state) {
+  return state.over ? [] : game.pending(state);
+}
+
+export function viewFor(game, state, seat) {
+  if (state.over) return { key: `${state.step}:over`, over: true, tone: "color", blocks: finalBlocks(game, state) };
+  const pending = pendingSeats(game, state);
+  if (pending.length && !pending.includes(seat)) {
+    return {
+      key: `${state.step}:wait`,
+      waiting: pending,
+      blocks: game.aside?.(state, seat) ?? [],
+    };
+  }
+  const { sub = "", ...view } = game.view(state, seat);
+  return { key: `${state.step}:${pending.length ? seat : "all"}:${sub}`, private: pending.length > 0, ...view };
+}
+
+// What a player may privately look at again. The shared screen never has one.
+export function secretFor(game, state, seat) {
+  return seat == null || state.over ? null : game.secret?.(state, seat) ?? null;
+}
+
+function finalBlocks(game, state) {
+  const custom = game.finale?.(state);
+  if (custom) return custom;
+  const scored = state.scores?.some((score) => score > 0);
+  return [
+    { t: "eyebrow", text: L("That's a wrap", "Fim de jogo") },
+    ...(scored
+      ? [{ t: "podium", items: state.scores.map((score, seat) => ({ seat, score })).sort((a, b) => b.score - a.score) }, { t: "fx", kind: "confetti" }]
+      : [{ t: "title", text: L("Good game, everyone.", "Boa partida, pessoal.") }]),
+  ];
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Which block of the view, if any, offers this action, and a cleaned-up copy of it.
+export function authorise(view, action, { seat, host }) {
+  const may = (thing) => view.private || host || thing.open || (thing.by != null && thing.by === seat);
+  for (const block of view.blocks) {
+    if (block.t === "buttons") {
+      const hit = block.items.find((item) => item.do.type === action.type && same(item.do.value, action.value));
+      if (hit && may(hit)) return { type: action.type, value: hit.do.value };
+      continue;
+    }
+    if (block.do !== action.type || !may(block)) continue;
+    const { value } = action;
+    if (block.t === "pick") {
+      const allowed = block.options.map((option) => option.value);
+      if (!block.many) {
+        if (allowed.includes(value)) return { type: action.type, value };
+      } else if (Array.isArray(value) && value.length === block.many && new Set(value).size === value.length && value.every((v) => allowed.includes(v))) {
+        return { type: action.type, value };
+      }
+    } else if (block.t === "input") {
+      const lines = (Array.isArray(value) ? value : [value]).map((line) => String(line ?? "").trim().slice(0, block.max));
+      if (lines.length !== (block.lines ?? 1) || lines.some((line) => !line)) continue;
+      if (block.mode === "number" && !lines.every((line) => /^-?\d+([.,]\d+)?$/.test(line))) continue;
+      return { type: action.type, value: block.lines ? lines : lines[0] };
+    } else if (block.t === "dial") {
+      if (Number.isFinite(value)) return { type: action.type, value: Math.min(100, Math.max(0, Math.round(value))) };
+    } else if (block.t === "order") {
+      const ids = block.items.map((item) => item.id);
+      if (Array.isArray(value) && value.length === ids.length && same([...value].sort(), [...ids].sort())) return { type: action.type, value };
+    } else if (block.t === "timer") {
+      return { type: action.type };
+    }
+  }
+  return null;
+}
+
+// Returns the next state, or the same object when the action is stale or not allowed.
+export function step(game, state, action, { seat = null, host = false, key, rng = Math.random, now = Date.now() } = {}) {
+  if (action?.type === "finish" && host && !state.over) {
+    return { ...state, over: true, step: state.step + 1 };
+  }
+  if (state.over) return state;
+  const view = viewFor(game, state, seat);
+  if (view.waiting || (key != null && key !== view.key)) return state;
+  const clean = authorise(view, action ?? {}, { seat, host });
+  if (!clean) return state;
+  const next = structuredClone(state);
+  game.act(next, clean, { seat, rng, now });
+  return next;
+}

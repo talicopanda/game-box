@@ -1,0 +1,102 @@
+// Offline support. The whole app is cached as one version and swapped in one go, so
+// files from two releases never mix. `npm run stamp` updates VERSION and FILES.
+const VERSION = "c7b9b71b7a67";
+const FILES = [
+  "./",
+  "index.html",
+  "favicon.svg",
+  "manifest.webmanifest",
+  "app/engine.js",
+  "app/games/bet.js",
+  "app/games/campfire.js",
+  "app/games/court.js",
+  "app/games/date.js",
+  "app/games/dial.js",
+  "app/games/duel.js",
+  "app/games/fishbowl.js",
+  "app/games/impostor.js",
+  "app/games/index.js",
+  "app/games/likely.js",
+  "app/games/loop.js",
+  "app/games/meld.js",
+  "app/games/mind.js",
+  "app/games/missions.js",
+  "app/games/peas.js",
+  "app/games/question.js",
+  "app/games/suspects.js",
+  "app/games/tall.js",
+  "app/games/thread.js",
+  "app/games/werewolf.js",
+  "app/games/wheel.js",
+  "app/kit.js",
+  "app/lib.js",
+  "app/main.js",
+  "app/net/peer.js",
+  "app/net/relay.js",
+  "app/net/room.js",
+  "app/session.js",
+  "app/styles.css",
+  "app/ui/art.js",
+  "app/ui/blocks.js",
+  "app/ui/crew.js",
+  "app/ui/h.js",
+  "app/ui/home.js",
+  "app/ui/play.js",
+  "app/ui/room.js",
+  "app/ui/setup.js",
+  "app/ui/sheet.js",
+  "content/bet.json",
+  "content/campfire.json",
+  "content/court.json",
+  "content/date.json",
+  "content/dial.json",
+  "content/fishbowl.json",
+  "content/impostor.json",
+  "content/likely.json",
+  "content/loop.json",
+  "content/mind.json",
+  "content/missions.json",
+  "content/peas.json",
+  "content/question.json",
+  "content/tall.json",
+  "content/thread.json",
+  "content/wheel.json",
+  "icons/icon-180.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "vendor/bricolage.woff2",
+  "vendor/lean-qr.js",
+  "vendor/peerjs.min.js",
+  "vendor/preact-htm.js",
+];
+
+const CACHE = `gamebox-${VERSION}`;
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FILES.map((file) => new Request(file, { cache: "reload" })));
+    if (!self.registration.active) await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) if (name.startsWith("gamebox-") && name !== CACHE) await caches.delete(name);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "activate") self.skipWaiting();
+});
+
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  const scope = new URL(self.registration.scope);
+  if (event.request.method !== "GET" || url.origin !== scope.origin) return;
+  const path = url.pathname.slice(scope.pathname.length);
+  // Everything else on this domain (like /birthday/) and config.json go straight to the network.
+  if (!FILES.includes(path || "./")) return;
+  event.respondWith(caches.open(CACHE).then((cache) => cache.match(path || "./")).then((hit) => hit ?? fetch(event.request)));
+});

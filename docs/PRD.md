@@ -1,3 +1,5 @@
+> **Historical document.** This is the original two-player brief from when Game Box was only for couples. Its principles (talk to each other, not the phone; content lives in data files; nothing private on screen before the reveal) still hold, but its scope and architecture don't. See the [README](../README.md) for how things work now.
+
 # The Game Box
 A web-based game box designed for two people, played together over dinner.
 

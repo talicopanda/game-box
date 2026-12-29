@@ -1,0 +1,124 @@
+// Box covers: flat geometric illustrations on a 200×200 canvas. `bg` colours the
+// whole game, so each one feels like a different box.
+import { html } from "./h.js";
+
+const INK = "#1b1226";
+const CREAM = "#fff3dc";
+
+export const THEMES = {
+  impostor: { bg: "#ff5f48", ink: INK },
+  thread: { bg: "#19bfa7", ink: INK },
+  werewolf: { bg: "#3a45b8", ink: CREAM, pop: "#a3adff" },
+  likely: { bg: "#ff6fb1", ink: INK },
+  loop: { bg: "#ffc531", ink: INK },
+  dial: { bg: "#9a78ff", ink: INK },
+  question: { bg: "#ff9436", ink: INK },
+  fishbowl: { bg: "#3db9f5", ink: INK },
+  court: { bg: "#1c8f6c", ink: CREAM, pop: "#45d39a" },
+  mind: { bg: "#3f6df6", ink: CREAM, pop: "#8fb0ff" },
+  missions: { bg: "#c4e538", ink: INK },
+  bet: { bg: "#c62f86", ink: CREAM, pop: "#ff86c8" },
+  peas: { bg: "#7fd35c", ink: INK },
+  date: { bg: "#ff8c9c", ink: INK },
+  meld: { bg: "#e0a2ff", ink: INK },
+  tall: { bg: "#56cddd", ink: INK },
+  wheel: { bg: "#f3dc4b", ink: INK },
+  duel: { bg: "#a7bbf7", ink: INK },
+  campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
+};
+
+const pawn = (x, y, fill, s = 1) => html`<g transform=${`translate(${x} ${y}) scale(${s})`} fill=${fill}><circle cy="-34" r="17" /><path d="M-24 34C-24 2-13-14 0-14S24 2 24 34Z" /></g>`;
+
+const ART = {
+  impostor: html`
+    ${pawn(38, 104, CREAM, 0.9)}${pawn(162, 104, CREAM, 0.9)}${pawn(70, 134, CREAM, 1.15)}${pawn(134, 134, CREAM, 1.15)}
+    ${pawn(100, 158, INK, 1.5)}
+    <path d="M66 100q34-16 68 0q2 20-16 20q-12 0-18-10q-6 10-18 10q-18 0-16-20Z" fill="#ffd84a" />
+    <circle cx="84" cy="108" r="5" fill=${INK} /><circle cx="116" cy="108" r="5" fill=${INK} />`,
+  thread: html`
+    <path d="M-10 150C30 60 60 190 100 110S170 20 210 70" fill="none" stroke=${INK} stroke-width="7" stroke-linecap="round" />
+    ${[[34, 124, 7, -10, CREAM], [100, 112, 42, 6, "#ffd84a"], [164, 58, 93, -8, "#ff7461"]].map(([x, y, n, r, c]) => html`
+      <g transform=${`translate(${x} ${y}) rotate(${r})`}><rect x="-26" y="-34" width="52" height="68" rx="9" fill=${c} /><circle cy="-22" r="4.5" fill=${INK} />
+      <text y="16" text-anchor="middle" font-size="30" font-weight="800" fill=${INK}>${n}</text></g>`)}`,
+  werewolf: html`
+    <circle cx="100" cy="86" r="68" fill="#ffe9a8" /><circle cx="74" cy="62" r="9" fill="#f3d684" /><circle cx="128" cy="52" r="6" fill="#f3d684" />
+    <path d="M100 172C66 172 46 146 46 112L40 58L76 84Q100 74 124 84L160 58L154 112C154 146 134 172 100 172Z" fill=${INK} />
+    <path d="M66 112l22 9-18 7Z M134 112l-22 9 18 7Z" fill="#ff5f48" /><path d="M88 146h24l-12 12Z" fill="#ff8fd0" />
+    <path d="M78 160l6 12 6-9M122 160l-6 12-6-9" fill=${CREAM} />
+    <path d="M0 200Q50 168 100 184T200 172V200Z" fill="#262e86" />`,
+  likely: html`
+    <path d="M48 96L40 44L72 68L100 30L128 68L160 44L152 96Z" fill="#ffd84a" /><rect x="48" y="100" width="104" height="14" rx="5" fill=${INK} />
+    <circle cx="40" cy="40" r="7" fill=${CREAM} /><circle cx="100" cy="26" r="7" fill=${CREAM} /><circle cx="160" cy="40" r="7" fill=${CREAM} />
+    ${[[40, 200, 24], [100, 204, 0], [160, 200, -24]].map(([x, y, r], i) => html`<g transform=${`translate(${x} ${y}) rotate(${r})`}><rect x="-22" y="-34" width="44" height="60" rx="16" fill=${[CREAM, INK, CREAM][i]} /><rect x="-9" y="-74" width="18" height="60" rx="9" fill=${[CREAM, INK, CREAM][i]} /></g>`)}`,
+  loop: html`
+    <g fill="none" stroke-linecap="round"><path d="M150 134A64 64 0 1 1 158 82" stroke=${INK} stroke-width="16" /><path d="M124 116A34 34 0 1 1 127 88" stroke=${CREAM} stroke-width="14" /></g>
+    <circle cx="96" cy="100" r="9" fill="#ff5f48" />${pawn(168, 142, "#ff5f48", 1.05)}
+    <circle cx="162" cy="104" r="3.4" fill=${INK} /><circle cx="174" cy="104" r="3.4" fill=${INK} />`,
+  dial: html`
+    <path d="M14 146A86 86 0 0 1 186 146Z" fill=${CREAM} /><path d="M100 146L118 62A86 86 0 0 1 146 74Z" fill="#ffd84a" /><path d="M100 146L146 74A86 86 0 0 1 166 91Z" fill="#ff7461" /><path d="M100 146L166 91A86 86 0 0 1 179 112Z" fill="#ffd84a" />
+    <path d="M94 146L142 60L108 150Z" fill=${INK} /><circle cx="100" cy="146" r="17" fill=${INK} /><circle cx="100" cy="146" r="6" fill="#9a78ff" /><rect x="14" y="146" width="172" height="12" rx="6" fill=${INK} />`,
+  question: html`
+    <g transform="rotate(-10 76 92)"><rect x="26" y="34" width="92" height="116" rx="14" fill=${CREAM} /><text x="72" y="122" text-anchor="middle" font-size="92" font-weight="800" fill=${INK}>?</text></g>
+    <g transform="rotate(12 130 118)"><rect x="86" y="62" width="92" height="116" rx="14" fill=${INK} /><text x="132" y="150" text-anchor="middle" font-size="92" font-weight="800" fill="#ffd84a" transform="rotate(180 132 120)">?</text></g>`,
+  fishbowl: html`
+    <path d="M58 58H142C178 78 186 124 164 152C152 168 134 174 100 174S48 168 36 152C14 124 22 78 58 58Z" fill=${CREAM} opacity=".55" />
+    <path d="M28 104Q64 92 100 104T172 104C176 124 174 140 164 152C152 168 134 174 100 174S48 168 36 152C26 140 24 124 28 104Z" fill="#1c6fc4" />
+    ${[[62, 126, -18], [104, 146, 10], [142, 128, 24], [92, 112, -6]].map(([x, y, r]) => html`<g transform=${`translate(${x} ${y}) rotate(${r})`}><rect x="-20" y="-10" width="40" height="20" rx="3" fill=${CREAM} /><path d="M-12 -2H12M-12 4H4" stroke=${INK} stroke-width="3" /></g>`)}
+    <rect x="50" y="48" width="100" height="14" rx="7" fill=${INK} /><g transform="rotate(16 128 34)"><rect x="104" y="20" width="46" height="24" rx="3" fill="#ffd84a" /><path d="M112 29H142M112 36H132" stroke=${INK} stroke-width="3" /></g>`,
+  court: html`
+    <path d="M112 100H176L166 178H122Z" fill="#ff5f48" />${[118, 129, 140, 151, 162].map((x, i) => html`<rect x=${x} y=${[62, 50, 66, 54, 70][i]} width="8" height="60" rx="2" fill="#ffd84a" transform=${`rotate(${(i - 2) * 5} ${x} 110)`} />`)}
+    <path d="M112 100Q144 118 176 100L166 178H122Z" fill="#ff5f48" />
+    <g transform="rotate(-38 74 90)"><rect x="66" y="84" width="16" height="104" rx="7" fill=${CREAM} /><rect x="38" y="46" width="72" height="46" rx="8" fill=${INK} /><rect x="30" y="40" width="14" height="58" rx="6" fill="#ffd84a" /><rect x="104" y="40" width="14" height="58" rx="6" fill="#ffd84a" /></g>
+    <rect x="20" y="176" width="86" height="12" rx="6" fill=${INK} />`,
+  mind: html`
+    <path d="M18 34H108Q122 34 122 48V96Q122 110 108 110H58L30 134V110H18Q4 110 4 96V48Q4 34 18 34Z" fill=${CREAM} />
+    <path d="M92 86H182Q196 86 196 100V148Q196 162 182 162H172V186L142 162H92Q78 162 78 148V100Q78 86 92 86Z" fill="#ffd84a" />
+    <path d="M36 72H88M62 46V98" stroke="#1c8f6c" stroke-width="13" stroke-linecap="round" /><path d="M112 124H164" stroke="#e2374f" stroke-width="13" stroke-linecap="round" />`,
+  missions: html`
+    <rect x="18" y="58" width="164" height="112" rx="10" fill=${CREAM} /><path d="M18 68L100 128L182 68V68Q182 58 172 58H28Q18 58 18 68Z" fill="#fff" stroke=${INK} stroke-width="6" stroke-linejoin="round" />
+    <rect x="18" y="58" width="164" height="112" rx="10" fill="none" stroke=${INK} stroke-width="6" />
+    <circle cx="100" cy="122" r="22" fill="#e2374f" /><path d="M88 122H112M100 110V134" stroke=${CREAM} stroke-width="5" transform="rotate(45 100 122)" />
+    <path d="M44 34H92V42Q92 58 76 58H66Q50 58 48 42ZM108 34H156L152 42Q150 58 134 58H124Q108 58 108 42Z" fill=${INK} /><path d="M40 34H160" stroke=${INK} stroke-width="7" stroke-linecap="round" />`,
+  bet: html`
+    <path d="M34 200V168Q18 158 20 130Q22 92 60 92Q96 92 96 128V136L106 152L94 156V172Q94 180 84 180H76V200Z" fill=${CREAM} /><circle cx="76" cy="126" r="5" fill=${INK} />
+    <circle cx="98" cy="96" r="6" fill="#ffd84a" /><circle cx="110" cy="82" r="9" fill="#ffd84a" />
+    <path d="M112 66Q92 62 96 44Q100 26 120 30Q130 12 150 20Q172 14 178 34Q196 42 188 60Q184 76 164 72Q152 84 138 74Q122 80 112 66Z" fill="#ffd84a" />
+    <circle cx="124" cy="48" r="6" fill=${INK} /><circle cx="143" cy="48" r="6" fill=${INK} /><circle cx="162" cy="48" r="6" fill=${INK} />`,
+  peas: html`
+    <path d="M22 142C40 44 140 14 184 40C182 118 96 190 22 142Z" fill="#2f8f4e" /><path d="M42 138C60 72 128 40 168 50C158 104 98 158 42 138Z" fill="#bdf09a" />
+    <circle cx="82" cy="112" r="29" fill="#4fb558" /><circle cx="130" cy="76" r="29" fill="#4fb558" />
+    <g fill=${INK}><circle cx="75" cy="107" r="4" /><circle cx="93" cy="107" r="4" /><circle cx="121" cy="71" r="4" /><circle cx="139" cy="71" r="4" /></g>
+    <path d="M77 119q7 7 14 0M124 85h12" fill="none" stroke=${INK} stroke-width="4.5" stroke-linecap="round" /><path d="M184 40q-4-20 8-30" fill="none" stroke="#2f8f4e" stroke-width="9" stroke-linecap="round" />`,
+  date: html`
+    <rect x="34" y="40" width="132" height="130" rx="16" fill=${CREAM} /><path d="M34 78V56Q34 40 50 40H150Q166 40 166 56V78Z" fill="#c7274f" />
+    <rect x="62" y="26" width="12" height="30" rx="6" fill=${INK} /><rect x="126" y="26" width="12" height="30" rx="6" fill=${INK} />
+    ${[0, 1, 2, 3].flatMap((x) => [0, 1, 2].map((y) => html`<circle cx=${58 + x * 28} cy=${98 + y * 25} r="6" fill="#dccbb4" />`))}
+    <path d="M114 152C92 136 88 120 98 112C106 106 113 111 114 118C115 111 122 106 130 112C140 120 136 136 114 152Z" fill="#c7274f" />`,
+  meld: html`
+    <circle cx="72" cy="104" r="52" fill="#7a3fd0" /><circle cx="128" cy="104" r="52" fill="#ffd84a" /><path d="M100 60A52 52 0 0 1 100 148A52 52 0 0 1 100 60Z" fill=${CREAM} />
+    <path d="M104 78L88 108H101L96 132L113 100H100Z" fill=${INK} /><g fill="none" stroke=${INK} stroke-width="6" stroke-linecap="round"><path d="M100 40V24M62 42L54 28M138 42L146 28" /></g>`,
+  tall: html`
+    <path d="M0 150Q25 136 50 150T100 150T150 150T200 150V200H0Z" fill="#1c6fc4" />
+    <path d="M100 116C70 92 30 96 14 120C32 142 72 146 100 122L128 142V96Z" fill="#ff7461" transform="translate(30 -8)" /><circle cx="70" cy="106" r="6" fill=${INK} /><path d="M46 118q12 8 22 4" fill="none" stroke=${INK} stroke-width="4" stroke-linecap="round" />
+    <path d="M178 18L176 60Q174 92 148 92" fill="none" stroke=${INK} stroke-width="5" stroke-linecap="round" /><path d="M20 62H150M34 48L18 62L34 76M136 48L152 62L136 76" fill="none" stroke=${CREAM} stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />`,
+  wheel: html`
+    <g transform="translate(-6 0)">${pawn(50, 144, "#ff5f48", 1.15)}${pawn(92, 144, "#ff5f48", 1.15)}<path d="M71 78C58 68 57 58 63 54C67 51 71 54 71 58C71 54 75 51 79 54C85 58 84 68 71 78Z" fill="#c7274f" /></g>
+    ${pawn(152, 146, INK, 1.1)}<circle cx="146" cy="106" r="3.5" fill="#f3dc4b" /><circle cx="158" cy="106" r="3.5" fill="#f3dc4b" />
+    <rect x="164" y="74" width="16" height="58" rx="4" fill=${CREAM} /><path d="M172 30C184 48 184 66 172 68C160 66 160 48 172 30Z" fill="#ff7a3c" />`,
+  duel: html`
+    <path d="M10 46H84V22L128 62L84 102V78H10Z" fill="#ff8fd0" /><path d="M190 122H116V98L72 138L116 178V154H190Z" fill="#2b5bd8" />
+    <g font-size="24" font-weight="800" text-anchor="middle"><text x="54" y="70" fill=${INK}>AB</text><text x="148" y="146" fill=${CREAM}>AB</text></g>`,
+  campfire: html`
+    <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
+    <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />
+    <g stroke-linecap="round" stroke-width="15"><path d="M46 182L154 158" stroke="#3a1a2c" /><path d="M46 158L154 182" stroke=${INK} /></g>
+    <g fill="#ffd84a"><circle cx="42" cy="60" r="4" /><circle cx="160" cy="48" r="5" /><circle cx="140" cy="24" r="3" /><circle cx="60" cy="30" r="3" /></g>`,
+};
+
+export const Art = ({ id }) => html`<svg class="art" viewBox="0 0 200 200" aria-hidden="true" font-family="Bricolage, sans-serif">${ART[id]}</svg>`;
+// `pop` is the accent on dark screens, for boxes too deep in colour to stand out there.
+export const themeStyle = (id) => `--g:${THEMES[id].bg};--g-ink:${THEMES[id].ink};--p:${THEMES[id].pop ?? THEMES[id].bg}`;
+
+export const Logo = () => html`<svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+  <rect x="24" y="5" width="34" height="34" rx="8" fill="#ffc531" transform="rotate(15 41 22)" /><rect x="6" y="22" width="36" height="36" rx="8" fill="#ff5f48" />
+  <g fill=${INK}><circle cx="15" cy="31" r="3.6" /><circle cx="33" cy="31" r="3.6" /><circle cx="24" cy="40" r="3.6" /><circle cx="15" cy="49" r="3.6" /><circle cx="33" cy="49" r="3.6" /><circle cx="44" cy="15" r="3" /><circle cx="51" cy="28" r="3" /></g></svg>`;

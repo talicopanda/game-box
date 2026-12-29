@@ -1,0 +1,396 @@
+// What this phone is doing: playing alone (one shared phone), hosting a room, or a guest.
+import { cleanOptions, pendingSeats, secretFor, start, step, viewFor } from "./engine.js";
+import { gameById } from "./games/index.js";
+import { AVATARS, COLORS, cleanName, emit, freshLook, randomId, store, uniqueName } from "./lib.js";
+import { isLost, joinRoom, openRoom } from "./net/room.js";
+
+export const MAX_PEOPLE = 16;
+const ROOM_LIFE = 6 * 3600 * 1000;
+const SAVE_LIFE = 24 * 3600 * 1000;
+
+export const session = {
+  role: "solo",
+  crew: store.get("crew", []),
+  me: store.get("me") ?? { pid: randomId(24), name: "", ...freshLook([]) },
+  game: null, // { id, options, state, players, pids } on solo and host phones
+  room: null, // { code, status, people, reason }
+  frame: null, // the host's latest message, on guest phones
+  unlocked: null, // whose private screen this shared phone is showing
+  settle: false, // a private round just ended; put the phone down before the reveal
+};
+let link = null;
+let guest = null;
+let history = [];
+const contents = new Map();
+
+export const setCrew = (crew) => { session.crew = crew; store.set("crew", crew); emit(); };
+export function setMe(patch) {
+  session.me = { ...session.me, ...patch };
+  store.set("me", session.me);
+  if (session.role === "guest") guest?.send(hello());
+  if (session.role === "host") {
+    Object.assign(session.room.people[0], look(session.me));
+    broadcast();
+  }
+  emit();
+}
+
+const look = ({ name, emoji, color }) => ({ name, emoji, color });
+export const people = () => (session.role === "solo" ? session.crew : session.room?.people ?? []);
+
+async function loadContent(game) {
+  if (!game.content) return {};
+  if (!contents.has(game.id)) {
+    const res = await fetch(new URL(`../content/${game.content}`, import.meta.url));
+    if (!res.ok) throw new Error(`content ${res.status}`);
+    contents.set(game.id, await res.json());
+  }
+  return contents.get(game.id);
+}
+export { loadContent };
+
+// ---- Playing (solo and host) ----
+
+const saves = () => {
+  const all = store.get("saves", {});
+  return Object.fromEntries(Object.entries(all).filter(([id, save]) => gameById(id) && Date.now() - save.at < SAVE_LIFE));
+};
+export const savedGames = () => Object.entries(saves()).map(([id, save]) => ({ id, ...save })).sort((a, b) => b.at - a.at);
+
+function persist() {
+  const { game } = session;
+  if (session.role === "host") {
+    const { code, key, people: list } = session.room;
+    return store.set("room", { code, key, people: list.map(({ cid, seen, ...rest }) => rest), game, at: Date.now() });
+  }
+  if (session.role !== "solo" || !game) return;
+  const all = saves();
+  if (game.state.over) delete all[game.id];
+  else all[game.id] = { ...game, at: Date.now() };
+  store.set("saves", all);
+}
+
+export function forgetSave(id) {
+  const all = saves();
+  delete all[id];
+  store.set("saves", all);
+  emit();
+}
+
+// `list` is who is in this one; everybody else in a room watches the shared screen.
+export async function startGame(id, options, list = people()) {
+  const game = gameById(id);
+  const content = await loadContent(game);
+  const room = session.role === "host";
+  const players = list.map(look);
+  const settings = cleanOptions(game, options, players.length, room);
+  const seen = store.get("seen", {})[id] ?? [];
+  const state = start(game, { players, options: settings, content, seen, room });
+  history = [];
+  Object.assign(session, { game: { id, options: settings, state, players, pids: list.map((p) => p.pid) }, unlocked: null, settle: false });
+  remember();
+  sync();
+}
+
+export function resumeGame(id) {
+  const save = saves()[id];
+  if (!save) return false;
+  history = [];
+  Object.assign(session, { game: save, unlocked: null, settle: false });
+  emit();
+  return true;
+}
+
+// Cards already dealt go to the bottom of the deck next time, even on another night.
+function remember() {
+  const { id, state } = session.game;
+  if (!state.deck?.length) return;
+  const all = store.get("seen", {});
+  const dealt = state.deck.slice(0, state.pos).map((card) => card.id);
+  const past = (all[id] ?? []).filter((card) => !dealt.includes(card));
+  all[id] = [...past, ...dealt].slice(-Math.floor(state.deck.length * 0.8));
+  store.set("seen", all);
+}
+
+export function playAgain() {
+  const { id, options, pids, players } = session.game;
+  if (session.role === "solo") return startGame(id, options, players);
+  const before = people().filter((p) => pids.includes(p.pid));
+  const newcomers = people().filter((p) => !pids.includes(p.pid));
+  const everyone = [...before, ...newcomers];
+  const { min, max } = gameById(id);
+  if (before.length < min && everyone.length < min) return putAway();
+  return startGame(id, options, everyone.slice(0, Math.max(before.length, Math.min(max, everyone.length))));
+}
+
+function sync() {
+  persist();
+  if (session.role === "host") broadcast();
+  emit();
+}
+
+// The seats this phone speaks for. A shared phone has everyone; a host has itself
+// plus anyone without a phone of their own.
+function mySeats() {
+  const { game, role, room } = session;
+  if (role === "solo") return game.players.map((_, seat) => seat);
+  return game.pids.flatMap((pid, seat) => (room.people.find((p) => p.pid === pid)?.local ?? true ? [seat] : []));
+}
+
+function apply(seat, action, { host, key }) {
+  const { game } = session;
+  const rules = gameById(game.id);
+  const next = step(rules, game.state, action, { seat, host, key });
+  if (next === game.state) return false;
+  const wasPrivate = pendingSeats(rules, game.state).length > 0;
+  if (wasPrivate) history = [...history.slice(-24), { state: game.state, seat }];
+  const isPrivate = pendingSeats(rules, next).length > 0;
+  if (!isPrivate) history = [];
+  const mine = mySeats();
+  if (wasPrivate && !isPrivate && mine.length > 1 && session.unlocked != null) {
+    session.settle = !viewFor(rules, next, null).quick;
+    session.unlocked = null;
+  }
+  const dealt = next.pos !== game.state.pos;
+  game.state = next;
+  if (dealt) remember();
+  sync();
+  return true;
+}
+
+// Works out what this phone should show right now.
+export function screen() {
+  if (session.role === "guest") {
+    const game = session.frame?.game;
+    return game ? { mode: "view", ...game, hostName: session.frame.people[0]?.name } : null;
+  }
+  const { game } = session;
+  if (!game) return null;
+  const rules = gameById(game.id);
+  const mine = mySeats();
+  const pending = pendingSeats(rules, game.state);
+  const base = { id: game.id, players: game.state.players, host: true };
+  const show = (seat) => ({ ...base, mode: "view", seat, view: viewFor(rules, game.state, seat), secret: secretFor(rules, game.state, seat) });
+  if (mine.length === 1) return show(mine[0]);
+  const next = pending.find((seat) => mine.includes(seat));
+  if (next != null) return session.unlocked === next ? show(next) : { ...base, mode: "handoff", seat: next };
+  if (session.settle) return { ...base, mode: "middle" };
+  return { ...show(null), peekers: mine.filter((seat) => secretFor(rules, game.state, seat)) };
+}
+
+export const unlock = (seat) => { session.unlocked = seat; emit(); };
+export const settleDown = () => { session.settle = false; emit(); };
+export const peekAt = (seat) => secretFor(gameById(session.game.id), session.game.state, seat);
+
+export function act(action, { seat, key }) {
+  if (session.role === "guest") return guest.send({ t: "act", action, key });
+  return apply(seat, action, { host: true, key });
+}
+
+export const canUndo = () => history.length > 0 && mySeats().includes(history.at(-1).seat) && mySeats().length > 1;
+export function undo() {
+  const last = history.at(-1);
+  if (!last) return;
+  history = history.slice(0, -1);
+  session.game.state = last.state;
+  session.unlocked = null;
+  session.settle = false;
+  sync();
+}
+
+export function finishGame() {
+  apply(null, { type: "finish" }, { host: true });
+  session.settle = false;
+  session.unlocked = null;
+  emit();
+}
+export function putAway() {
+  const { game, role } = session;
+  if (role === "solo" && game?.state.over) forgetSave(game.id);
+  session.game = null;
+  if (role === "host") session.room.people = session.room.people.filter((p) => !p.left);
+  history = [];
+  sync();
+}
+
+// ---- Hosting ----
+
+const publicPeople = () => session.room.people.map((p) => ({ ...look(p), online: p.local || Boolean(p.cid), local: Boolean(p.local) }));
+
+function frameFor(person) {
+  const { game, room } = session;
+  const frame = { t: "sync", code: room.code, people: publicPeople(), you: room.people.indexOf(person), now: Date.now(), game: null };
+  if (game) {
+    const rules = gameById(game.id);
+    const index = game.pids.indexOf(person.pid);
+    const seat = index < 0 ? null : index;
+    frame.game = { id: game.id, seat, players: game.state.players, view: viewFor(rules, game.state, seat), secret: secretFor(rules, game.state, seat) };
+  }
+  return frame;
+}
+const tell = (person) => person.cid && link?.send(person.cid, frameFor(person));
+const broadcast = () => session.room.people.forEach(tell);
+
+const validLook = (message, others) => {
+  const spare = freshLook(others);
+  const color = Number.isInteger(message.color) && message.color >= 0 && message.color < COLORS.length && !others.some((p) => p.color === message.color) ? message.color : spare.color;
+  const emoji = AVATARS.includes(message.emoji) && !others.some((p) => p.emoji === message.emoji) ? message.emoji : spare.emoji;
+  return { name: uniqueName(cleanName(message.name) || "???", others), emoji, color };
+};
+
+function onMessage(cid, message) {
+  const { room, game } = session;
+  if (!room || typeof message !== "object" || message === null) return;
+  let person = room.people.find((p) => p.cid === cid);
+  if (message.t === "hello" && typeof message.pid === "string" && message.pid.length >= 16) {
+    person = room.people.find((p) => p.pid === message.pid);
+    if (person === room.people[0]) return;
+    if (!person) {
+      if (room.people.length >= MAX_PEOPLE) { link.send(cid, { t: "full" }); return link.drop(cid); }
+      person = { pid: message.pid };
+      room.people.push(person);
+    }
+    const old = person.cid;
+    Object.assign(person, validLook(message, room.people.filter((p) => p !== person)), { cid, local: false, left: false, seen: Date.now() });
+    if (old && old !== cid) link.drop(old);
+    persist();
+    broadcast();
+    return emit();
+  }
+  if (!person) return;
+  person.seen = Date.now();
+  if (message.t === "ping") return link.send(cid, { t: "pong" });
+  if (message.t === "bye") return removePerson(person.pid);
+  if (message.t === "act" && game && message.action && typeof message.action === "object") {
+    const seat = game.pids.indexOf(person.pid);
+    // On rejection the guest's screen may be stale, so send it again.
+    if (seat < 0 || !apply(seat, message.action, { host: false, key: message.key })) tell(person);
+  }
+}
+
+// After a refresh the host meets connections it doesn't recognise, so it asks.
+const onOpen = (cid) => queueMicrotask(() => link?.send(cid, { t: "who" }));
+
+function onClose(cid) {
+  const person = session.room?.people.find((p) => p.cid === cid);
+  if (!person) return;
+  person.cid = null;
+  broadcast();
+  emit();
+}
+
+setInterval(() => {
+  if (session.role !== "host") return;
+  session.room.people.filter((p) => p.cid && isLost(p.seen)).forEach((p) => { link?.drop(p.cid); onClose(p.cid); });
+}, 4000).unref?.();
+
+export async function hostRoom(saved = null) {
+  const key = saved?.key ?? randomId(24);
+  const list = saved?.people ?? [{ pid: session.me.pid, ...look(session.me), local: true }];
+  Object.assign(session, { role: "host", game: saved?.game ?? null, unlocked: null, settle: false });
+  session.room = { code: saved?.code ?? null, key, status: "opening", people: list.map((p) => ({ ...p, cid: null })) };
+  emit();
+  const onStatus = (status) => { if (session.room) { session.room.status = status; emit(); } };
+  try {
+    const opened = await openRoom({ code: saved?.code, key, handlers: { onOpen, onMessage, onClose, onStatus } });
+    if (session.role !== "host") return opened.link.close();
+    link = opened.link;
+    session.room.code = opened.code;
+    session.room.status = "open";
+    persist();
+  } catch (error) {
+    if (session.room) Object.assign(session.room, { status: "failed", reason: error.reason ?? "offline" });
+  }
+  emit();
+}
+
+export function savedRoom() {
+  const saved = store.get("room");
+  return saved && Date.now() - saved.at < ROOM_LIFE ? saved : null;
+}
+export const dropSavedRoom = () => { store.set("room", null); emit(); };
+
+export function addLocal(name) {
+  const { room } = session;
+  const clean = cleanName(name);
+  if (!clean || room.people.length >= MAX_PEOPLE) return;
+  room.people.push({ pid: randomId(24), name: uniqueName(clean, room.people), ...freshLook(room.people), local: true });
+  sync();
+}
+
+export function removePerson(pid) {
+  const { room, game } = session;
+  const person = room.people.find((p) => p.pid === pid);
+  if (!person || person === room.people[0]) return;
+  if (person.cid) { link?.send(person.cid, { t: "removed" }); link?.drop(person.cid); }
+  // Mid-game their seat stays, played from the host's phone, so nobody gets stuck.
+  if (game && !game.state.over && game.pids.includes(pid)) Object.assign(person, { cid: null, local: true, left: true });
+  else room.people = room.people.filter((p) => p !== person);
+  sync();
+}
+
+export function takeOver(pid) {
+  const person = session.room.people.find((p) => p.pid === pid);
+  if (person) person.local = true;
+  sync();
+}
+
+export function closeRoom() {
+  session.room?.people.forEach((p) => p.cid && link?.send(p.cid, { t: "closed" }));
+  const last = link;
+  setTimeout(() => last?.close(), 300);
+  link = null;
+  store.set("room", null);
+  Object.assign(session, { role: "solo", room: null, game: null });
+  emit();
+}
+
+// ---- Joining ----
+
+const hello = () => ({ t: "hello", pid: session.me.pid, ...look(session.me) });
+
+export function enterRoom(code) {
+  guest?.close();
+  Object.assign(session, { role: "guest", game: null, frame: null, room: { code, status: "connecting", people: [] } });
+  emit();
+  guest = joinRoom(code, {
+    hello,
+    onStatus(status, reason) {
+      if (session.role !== "guest") return;
+      Object.assign(session.room, { status, reason });
+      emit();
+    },
+    onMessage(message) {
+      if (session.role !== "guest") return;
+      if (message.t === "sync") {
+        session.frame = { ...message, offset: message.now - Date.now() };
+        session.room.people = message.people;
+        store.set("joined", { code, at: Date.now() });
+        return emit();
+      }
+      if (["closed", "removed", "full"].includes(message.t)) {
+        const last = guest;
+        guest = null;
+        last?.close();
+        store.set("joined", null);
+        session.frame = null;
+        Object.assign(session.room, { status: "failed", reason: message.t });
+        emit();
+      }
+    },
+  });
+}
+
+export function leaveRoom() {
+  guest?.close();
+  guest = null;
+  store.set("joined", null);
+  Object.assign(session, { role: "solo", room: null, frame: null });
+  emit();
+}
+export const lastJoined = () => {
+  const joined = store.get("joined");
+  return joined && Date.now() - joined.at < ROOM_LIFE ? joined.code : null;
+};
+export const retryJoin = () => (guest ? guest.retry() : enterRoom(session.room.code));
+export const clockOffset = () => session.frame?.offset ?? 0;

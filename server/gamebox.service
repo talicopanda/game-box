@@ -1,0 +1,20 @@
+[Unit]
+Description=Game Box
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/game-box/server
+ExecStart=/usr/bin/node server.js
+Environment=PORT=8080
+# Uncomment when games.scopinho.com should use this relay too:
+# Environment=ORIGINS=https://games.scopinho.com
+Restart=always
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
