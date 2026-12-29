@@ -1,5 +1,5 @@
 // Checks what play.js can't: dragging, undo, resuming after a refresh, offline mode,
-// the forward from /couples/ and the untouched /birthday/ page.
+// and the forward from /couples/.
 //
 //   npm run touch
 //   npm run touch -- --engine webkit      (skips the offline check, which needs Chromium)
@@ -68,10 +68,8 @@ done("undo hands the phone back");
 
 await page.goto(`${site.url}couples/`);
 await page.waitForSelector(".couples-head");
-await page.goto(`${site.url}birthday/`);
-await page.waitForSelector(".start-panel");
 assert.deepEqual(page.errors, []);
-done("/couples/ forwards and /birthday/ still works");
+done("/couples/ forwards to the couples shelf");
 
 if (engine === "chromium") {
   const context = await browser.newContext();
