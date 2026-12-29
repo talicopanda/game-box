@@ -1,6 +1,6 @@
 // Offline support. The whole app is cached as one version and swapped in one go, so
 // files from two releases never mix. `npm run stamp` updates VERSION and FILES.
-const VERSION = "c7b9b71b7a67";
+const VERSION = "4acf05cfe2bd";
 const FILES = [
   "./",
   "index.html",
@@ -96,7 +96,7 @@ self.addEventListener("fetch", (event) => {
   const scope = new URL(self.registration.scope);
   if (event.request.method !== "GET" || url.origin !== scope.origin) return;
   const path = url.pathname.slice(scope.pathname.length);
-  // Everything else on this domain (like /birthday/) and config.json go straight to the network.
+  // Everything else, like config.json, goes straight to the network.
   if (!FILES.includes(path || "./")) return;
   event.respondWith(caches.open(CACHE).then((cache) => cache.match(path || "./")).then((hit) => hit ?? fetch(event.request)));
 });

@@ -72,7 +72,7 @@ The relay only forwards. Its own messages (`host`, `join`, `ok`, `taken`, `missi
 
 ## Offline
 
-`sw.js` caches every file listed in `FILES` as one version and serves from there. `VERSION` is a hash of those files. A new version installs in the background and waits; people get a "tap to refresh" bar outside games, or get it by closing every tab and coming back. `config.json` and `/birthday/` always go to the network. Service workers need `https` or `localhost`.
+`sw.js` caches every file listed in `FILES` as one version and serves from there. `VERSION` is a hash of those files. A new version installs in the background and waits; people get a "tap to refresh" bar outside games, or get it by closing every tab and coming back. `config.json` always goes to the network. Service workers need `https` or `localhost`.
 
 ## Screens and styling
 

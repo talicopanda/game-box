@@ -21,7 +21,7 @@ Instructions for AI agents (and people) changing this repository. Read this page
 3. **All copy is bilingual.** Use `L("English", "Português")` in games and `_("English", "Português")` in `app/ui/`. Never ship one language.
 4. **Never rename an `id`** of a game or a card. They are stored on people's phones.
 5. **Run `npm run stamp` last,** after every change under `app/`, `content/`, `icons/`, `vendor/` or to `index.html`. Skip it and returning visitors keep the old version forever.
-6. **Leave `/birthday/` and `CNAME` alone.** The first is an unrelated personal page; the second is the live domain. Keep `/couples/index.html` too: `couples.scopinho.com` forwards there.
+6. **Leave `CNAME` and `/couples/index.html` alone.** The first is the live domain; `couples.scopinho.com` forwards to the second.
 7. **`main` is production.** GitHub Pages publishes it directly, so merging is releasing. Don't merge or push to `main` unless the owner asks.
 
 ## Commands

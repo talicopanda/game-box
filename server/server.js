@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const PUBLIC = ["app", "birthday", "content", "couples", "icons", "vendor"];
+const PUBLIC = ["app", "content", "couples", "icons", "vendor"];
 const PUBLIC_FILES = ["index.html", "favicon.svg", "manifest.webmanifest", "sw.js"];
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
