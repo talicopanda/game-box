@@ -77,6 +77,8 @@ for (const game of wanted) {
     if (await page.$(".paper.live")) await scribble(page);
     const move = pickOne(await page.$$(".felt button:not([disabled])"));
     if (move && Math.random() < 0.8) { await move.tap(); continue; }
+    const card = pickOne(await page.$$(".stage button.tile, .stage .field button"));
+    if (card && (Math.random() < 0.5 || !(await page.$(".stage .foot .btn:not([disabled])")))) { await card.tap(); await page.waitForTimeout(320); continue; }
     // Tap options until the confirm button wakes up (some screens want more than one).
     const instant = await page.$(".options.instant");
     // Some instant screens also have a button, like "prove it". Press it now and then.

@@ -245,6 +245,7 @@ Text is `L(english, portuguese, spanish)`, or a plain string such as something a
 | `bid` | `do`, `by`, `values: ["3x5"]`, `confirm` | Liar's Dice: choose a count and a number. |
 | `stock` | `do`, `by`, `values: ["0:2"]`, `items: [{ value, big, name, count, most, on }]` | Trading Floor: what you have, and how many you offer. |
 | `grid` | `do`, `by`, `size: 5` or `3`, `values: ["0:1"]`, `items: [{ value, big or text, on }]` | A bingo card. A tap on anything not in `values` does nothing. |
+| `field` | `do`, `by`, `values`, `items: [{ value, text, kind, open, aim }]` | Minefield: the board of words. Leave out `kind` for a closed word unless that person may know it. |
 | `ring` | `items: [{ seat, gifts: [{ key, dir, emoji, name, out }], marks }]`, `from`, `to` | Regifted: everyone in a circle. Leave out `emoji` and `name` for a wrapped gift. |
 | `draw` | `do`, `confirm`, `by`, `open`, `one`, `ink`, `base` | Drawing pad. The value is a list of strokes. With `one`, a single line in the player's colour (`ink`) on top of `base`. |
 | `sketch` | `strokes`, `players`, `small`, `replay` | A finished drawing. `players` when the colours are player colours. |

@@ -1,5 +1,5 @@
 // The card, dice and shouting games on four phones: Not a Word, Last Card, Pass the Plate, Cat in the
-// Bag, Liar's Dice, Two Faces, Trading Floor, Pig, Blind Auction, Stop! and Bingo. Plays each one, and checks that every phone shows its owner's cards and nobody else's.
+// Bag, Liar's Dice, Two Faces, Trading Floor, Pig, Blind Auction, Stop!, Bingo and Minefield. Plays each one, and checks that every phone shows its owner's cards and nobody else's.
 // Uses server/, so nothing listens on the network (run npm install in server/ first).
 //
 //   npm run decks
@@ -23,7 +23,7 @@ async function picture(page, name) {
     if (document.documentElement.scrollWidth > innerWidth) return "is wider than the screen";
     const cut = [...document.querySelectorAll(".stage button, .tile, .die")].find((el) => { const box = el.getBoundingClientRect(); return box.right > innerWidth + 1 || box.left < -1; });
     if (cut) return `cuts off "${cut.textContent}"`;
-    const spill = [...document.querySelectorAll(".tile, .grid > button")].find((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+    const spill = [...document.querySelectorAll(".tile, .grid > button, .field > *")].find((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
     return spill && `has text spilling out of "${spill.textContent}"`;
   });
   assert.ok(!problem, `${name} ${problem}`);
@@ -336,6 +336,50 @@ const play = {
     await picture(guests[0], "bingo-night");
     done("Bingo: tonight's version tells everybody what was spotted");
     await finish("bingo-night");
+  },
+
+  // Minefield
+  async field() {
+    s = await start("field");
+    await picture(host, "field-teams");
+    await host.tap(".btn.primary");
+    s = await until((now) => now.phase === "clue", "the first clue");
+    const [pink, blue] = s.teams;
+    const marks = (page) => page.locator(".field i").count();
+    for (const [seat, page] of phones.entries()) { await page.waitForSelector(".field"); assert.equal(await marks(page), [pink[0], blue[0]].includes(seat) ? 20 : 0, `phone ${seat} and the key`); }
+    await picture(phones[pink[0]], "field-clue");
+    await phones[pink[0]].tap("button.tile >> nth=1");
+    s = await until((now) => now.phase === "guess", "guessing");
+    const guesser = phones[pink[1]];
+    const open = async (kind) => {
+      const at = s.key.findIndex((one, i) => one === kind && !s.open.includes(i));
+      await guesser.tap(`.field > * >> nth=${at}`);
+      await until((now) => now.aim === at, "pointing");
+      if (kind === 0) await picture(guesser, "field-aim");
+      await guesser.tap(".btn.primary");
+      s = await until((now) => now.open.includes(at), "opened");
+    };
+    await guesser.waitForSelector("button[aria-pressed]");
+    assert.equal(await phones[blue[1]].locator(".field button").count(), 0, "the other team can't tap");
+    await open(0);
+    await picture(guesser, "field-guess");
+    await picture(phones[blue[0]], "field-key");
+    await open(1);
+    await until((now) => now.phase === "over", "wrong word");
+    await picture(guesser, "field-over");
+    await guesser.tap(".btn.primary");
+    s = await until((now) => now.phase === "clue", "the other team");
+    await phones[blue[0]].tap("button.tile >> nth=0");
+    s = await until((now) => now.phase === "guess", "blue guesses");
+    const mine = s.key.indexOf(3);
+    await phones[blue[1]].tap(`.field > * >> nth=${mine}`);
+    await until((now) => now.aim === mine, "pointing at the mine");
+    await phones[blue[1]].tap(".btn.primary");
+    s = await until((now) => now.phase === "result", "boom");
+    assert.deepEqual(s.points, [1, 0]);
+    await picture(guests[0], "field-boom");
+    done("Minefield: the key on two phones only, right and wrong words, and the mine");
+    await finish("field");
   },
 };
 for (const [id, run] of Object.entries(play)) if (!games || games.split(",").includes(id)) await run();

@@ -3,7 +3,7 @@ import { buzz, COLORS, deliberate, play, tx, _ } from "../lib.js";
 import { clockOffset } from "../session.js";
 import { BigButton, Glyphs, Maze, Switches, Wires } from "./bomb.js";
 import { Hand, Rules, Table } from "./cards.js";
-import { Bid, Dice, Form, Grid, Ring, Stock, Tiles, Turn } from "./deck.js";
+import { Bid, Dice, Field, Form, Grid, Ring, Stock, Tiles, Turn } from "./deck.js";
 import { Draw, Sketch } from "./draw.js";
 import { cx, html, useEffect, useRef, useState, useStill } from "./h.js";
 import { ROLES } from "../games/werewolf.js";
@@ -317,6 +317,7 @@ const VIEWS = {
   tiles: gated(Tiles),
   stock: gated(Stock),
   grid: gated(Grid),
+  field: gated(Field),
   form: gated(Form),
   bid: gated(Bid),
   turn: Turn,

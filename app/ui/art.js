@@ -53,6 +53,7 @@ export const THEMES = {
   pig: { bg: "#ffb3c7", ink: INK },
   stop: { bg: "#d63a2f", ink: CREAM, pop: "#ff9186" },
   bingo: { bg: "#6fc3ff", ink: INK },
+  field: { bg: "#5f7a2e", ink: CREAM, pop: "#c5e27a" },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
@@ -262,6 +263,9 @@ const ART = {
   bingo: html`
     <rect x="22" y="40" width="112" height="136" rx="12" fill=${CREAM} transform="rotate(-7 78 108)" /><g transform="rotate(-7 78 108)">${[0, 1, 2, 3].flatMap((y) => [0, 1, 2].map((x) => html`<rect x=${34 + x * 32} y=${54 + y * 29} width="25" height="22" rx="5" fill=${x + y === 2 || (x === 0 && y === 3) ? "#e2374f" : "#e3d4b8"} />`))}</g>
     <circle cx="144" cy="132" r="42" fill="#ffd84a" stroke=${INK} stroke-width="6" /><circle cx="144" cy="132" r="25" fill=${CREAM} /><text x="144" y="144" text-anchor="middle" font-size="32" font-weight="800" fill=${INK}>42</text>`,
+  field: html`
+    ${[0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => (x === 1 && y === 1 ? null : html`<rect x=${22 + x * 54} y=${28 + y * 50} width="48" height="42" rx="9" fill=${["#ff8fd0", CREAM, "#6cc8ff", CREAM, "", "#ff8fd0", "#6cc8ff", CREAM, "#ff8fd0"][y * 3 + x]} />`)))}
+    <path d="M100 46V152M47 99H153M63 62L137 136M137 62L63 136" stroke=${INK} stroke-width="11" stroke-linecap="round" /><circle cx="100" cy="99" r="37" fill=${INK} /><circle cx="88" cy="86" r="9" fill=${CREAM} />`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />
