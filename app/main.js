@@ -36,11 +36,11 @@ function App() {
   else if (page === "g" && gameById(arg)) screen = html`<${Setup} key=${arg} id=${arg} openCrew=${() => setCrew(true)} />`;
   else screen = html`<${Home} vibe=${VIBES.includes(page) ? page : "all"} openCrew=${() => setCrew(true)} />`;
 
-  useEffect(() => { document.title = _("Game Box", "Caixa de Jogos"); }, [prefs.lang]);
+  useEffect(() => { document.title = _("Game Box", "Game Box", "Game Box"); }, [prefs.lang]);
   useEffect(() => { scrollTo(0, 0); }, [page === "g" || page === "room" || page === "join" ? path.join("/") : page === "play"]);
   usePaint(`${path.join("/")}${hasGame}`);
   return html`${screen}${crew && html`<${CrewSheet} onClose=${() => setCrew(false)} />`}
-    ${update && page !== "play" && !guest && html`<button class="update" onClick=${update}>${_("New games are in the box. Tap to refresh.", "Tem novidade na caixa. Toque para atualizar.")}</button>`}`;
+    ${update && page !== "play" && !guest && html`<button class="update" onClick=${update}>${_("There's something new in the box. Tap to refresh.", "Tem novidade na caixa. Toque pra atualizar.", "Hay novedades en la caja. Toca para actualizar.")}</button>`}`;
 }
 
 setPref("lang", prefs.lang);

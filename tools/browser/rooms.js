@@ -8,7 +8,7 @@
 // Mac with the firewall on, Playwright's own browsers make macOS ask the user about it and
 // fail to connect. With --relay nothing listens, so --engine webkit or chromium is fine.
 import assert from "node:assert/strict";
-import { args, go, launch, phone, serve } from "./lib.js";
+import { args, go, launch, openRoom, serve } from "./lib.js";
 
 const { relay, engine } = args({ relay: false, engine: "chrome" });
 if (!relay && engine !== "chrome") throw new Error("Phone-to-phone checks need --engine chrome. Add --relay to use another engine.");
@@ -21,20 +21,7 @@ const next = ".foot .btn.primary:not([disabled])";
 const holds = (page, name) => page.waitForFunction((who) => document.querySelector(".handoff h1")?.textContent === who, name);
 const vote = async (page) => { await page.tap(".option >> nth=0"); await page.tap(".pick .btn.primary"); };
 
-const host = await phone(browser, site.url);
-await host.tap("text=Host a room");
-await host.fill(".me-form input", "Hana");
-await host.tap(".me-form .btn");
-await host.waitForSelector(".room-badge", { timeout: 20000 });
-const code = await host.textContent(".room-badge strong");
-const guests = [];
-for (const name of ["Gil", "Gus"]) {
-  const guest = await phone(browser, site.url, { hash: `#/join/${code}`, lang: name === "Gus" ? "pt" : "en" });
-  await guest.fill(".me-form input", name);
-  await guest.tap(".me-form .btn");
-  await guest.waitForSelector(".you-are-in", { timeout: 30000 });
-  guests.push(guest);
-}
+const { host, guests, code } = await openRoom(browser, site.url, { lang: (name) => (name === "Gus" ? "pt" : "en") });
 const [gil, gus] = guests;
 await host.tap(".phoneless summary");
 await host.fill(".phoneless input", "Nan");
@@ -104,7 +91,7 @@ await finish();
 await host.tap(".crew-bar");
 await host.tap("text=Close the room");
 await host.tap("text=/Tap again/");
-await gil.waitForSelector("text=That's all, folks");
+await gil.waitForSelector("text=That's a wrap");
 assert.deepEqual([...host.errors, ...gil.errors], []);
 done("the room closed cleanly");
 await browser.close();

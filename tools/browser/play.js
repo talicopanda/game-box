@@ -2,13 +2,16 @@
 // screen, and reports anything stuck, cut off, covered up or throwing errors.
 //
 //   npm run play                                  every game, iPhone 13, English
+// Games that need a phone each (Defuse It) are skipped here: see phones.js.
+//
+//   npm run play -- --aloud                       the games that can be played without typing
 //   npm run play -- --games peas,duel --lang pt --device "iPhone SE" --engine chromium
 import { GAMES } from "../../app/games/index.js";
-import { args, go, launch, phone, serve, shot, SHOTS } from "./lib.js";
+import { args, go, launch, padFits, phone, scribble, serve, shot, SHOTS } from "./lib.js";
 
-const { games, lang, device, engine, turns } = args({ games: "", lang: "en", device: "iPhone 13", engine: "webkit", turns: 90 });
-const wanted = GAMES.filter((game) => !games || games.split(",").includes(game.id));
-const REROLL = /Swap|Trocar|Different|Outr|Shuffle|Sortear|Skip|Pular|Dismiss|Arquivar|Pick another|Close enough|Foi quase/;
+const { games, lang, device, engine, turns, aloud } = args({ games: "", lang: "en", device: "iPhone 13", engine: "webkit", turns: 90, aloud: false });
+const wanted = GAMES.filter((game) => game.phones !== true && (!aloud || game.aloud) && (!games || games.split(",").includes(game.id)));
+const REROLL = /Swap|Trocar|Different|Outr|Shuffle|Sortear|Skip|Pular|Dismiss|Arquivar|Pick another|Escolher outro|Elegir otro|Cambiar|Otr[oa]|Saltar|Descartar|Barajar|Close enough|Foi quase/;
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
 // Problems visible on the current screen.
@@ -19,12 +22,12 @@ const inspect = (page) => page.evaluate(() => {
   for (const el of all(".stage .btn, .stage h1, .stage .option, .card p, .flip strong")) {
     if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== "inline") found.push(`text cut off: ${el.textContent.slice(0, 40)}`);
   }
-  for (const el of all(".stage .title, .stage .option, .stage .btn, .stage .card, .stage .flip")) {
+  for (const el of all(".stage .title, .stage .option, .stage .btn, .stage .card, .stage .flip, .stage .paper, .stage .felt")) {
     const box = el.getBoundingClientRect();
     const y = box.top + box.height / 2;
     if (y < 0 || y > innerHeight - 110) continue;
     const hit = document.elementFromPoint(box.left + box.width / 2, y);
-    if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest(".foot .btn")) found.push(`covered up: ${el.className}`);
+    if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest(".foot .btn")) found.push(`covered up: ${el.getAttribute("class")}`);
   }
   // A face-down card must show its back, not a blank front. This was live once.
   for (const el of all(".stage .flip:not(.open)")) {
@@ -47,6 +50,7 @@ for (const game of wanted) {
   const browser = await launch(engine);
   const page = await phone(browser, site.url, { n: Math.max(game.min, Math.min(game.best[0], 7)), lang, device });
   await go(page, `#/g/${game.id}`);
+  if (aloud) await page.locator(".toggle input").first().tap();
   await page.tap(".start .btn.primary");
   await page.waitForSelector(".play");
   const seen = new Set();
@@ -54,7 +58,7 @@ for (const game of wanted) {
     await page.waitForTimeout(40);
     const kind = await page.evaluate(() => {
       const special = document.querySelector(".stage .handoff");
-      return special ? special.className : [...document.querySelectorAll(".view > *")].map((el) => el.className.split(" ")[0]).join("-") + document.querySelector(".play").className;
+      return special ? special.className : [...document.querySelectorAll(".view > *")].map((el) => (el.getAttribute("class") ?? el.tagName).split(" ")[0]).join("-") + document.querySelector(".play").className;
     });
     if (!seen.has(kind)) {
       seen.add(kind);
@@ -69,6 +73,10 @@ for (const game of wanted) {
     for (const [i, input] of (await page.$$(".stage .input input")).entries()) {
       await input.fill((await input.getAttribute("inputmode")) === "numeric" ? String(3 + i + turn) : pickOne(["Moonwalk", "Capybara", "Grandma's lasagne", "Bad karaoke"]));
     }
+    if (!(await padFits(page))) report(game.id, "part of the drawing pad is covered");
+    if (await page.$(".paper.live")) await scribble(page);
+    const move = pickOne(await page.$$(".felt button:not([disabled])"));
+    if (move && Math.random() < 0.8) { await move.tap(); continue; }
     // Tap options until the confirm button wakes up (some screens want more than one).
     const instant = await page.$(".options.instant");
     // Some instant screens also have a button, like "prove it". Press it now and then.

@@ -59,5 +59,46 @@ export async function phone(browser, url, { n = 0, lang = "en", device = "iPhone
   return page;
 }
 
+// Draws a few lines on the pad with one finger.
+export async function scribble(page) {
+  const box = await page.locator(".paper.live").boundingBox();
+  const spot = () => [box.x + box.width * (0.1 + Math.random() * 0.8), box.y + box.height * (0.1 + Math.random() * 0.8)];
+  for (let line = 0; line < 4; line++) {
+    await page.mouse.move(...spot());
+    await page.mouse.down();
+    await page.mouse.move(...spot(), { steps: 8 });
+    await page.mouse.move(...spot(), { steps: 8 });
+    await page.mouse.up();
+  }
+}
+
+// Opens a room on one phone and brings the others in. Returns the host and the guests.
+export async function openRoom(browser, url, { host = "Hana", guests = ["Gil", "Gus"], lang = () => "en", device } = {}) {
+  const enter = async (page, name) => { await page.fill(".me-form input", name); await page.tap(".me-form .btn"); };
+  const first = await phone(browser, url, { device, lang: lang(host) });
+  await go(first, "#/room");
+  await enter(first, host);
+  await first.waitForSelector(".room-badge", { timeout: 20000 });
+  const code = await first.textContent(".room-badge strong");
+  const others = [];
+  for (const name of guests) {
+    const guest = await phone(browser, url, { hash: `#/join/${code}`, lang: lang(name), device });
+    await enter(guest, name);
+    await guest.waitForSelector(".you-are-in", { timeout: 30000 });
+    others.push(guest);
+  }
+  return { host: first, guests: others, code };
+}
+
+// A drawing pad can't be scrolled with the finger that draws, so all of it must be in view.
+export const padFits = (page) => page.evaluate(() => {
+  scrollTo(0, 0);
+  const pad = document.querySelector(".paper.live")?.getBoundingClientRect();
+  if (!pad) return true;
+  const foot = document.querySelector(".draw .foot .btn").getBoundingClientRect();
+  const inks = document.querySelector(".inks")?.getBoundingClientRect();
+  return pad.bottom <= foot.top && (!inks || inks.bottom <= foot.top + 4);
+});
+
 export const go = (page, hash) => page.evaluate((next) => { location.hash = next; }, hash);
 export const shot = (page, name) => page.screenshot({ path: `${SHOTS}${name}.png` });

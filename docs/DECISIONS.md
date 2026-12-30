@@ -20,6 +20,16 @@ Add an entry when you decide something a later agent might undo by accident.
 | Difficulty ratings are a judgement | They came from the author, not from play. Change a `level` freely when real groups disagree; ids stay the same. |
 | Fibs refuses lies close to the truth | Otherwise the ballot shows the answer twice. |
 | Couples Court became Petty Court | It works for groups too. The couples cases are still in it. |
+| Card Table doesn't enforce rules | A real table doesn't either, and house rules differ. A new card game is just a deal and three lines in `DEALS` in `app/games/cards.js`. |
+| Defuse It writes a new manual for every bomb | With a fixed manual, people learn it and the talking stops. Tests solve 150 bombs using only the manual. |
+| In Murder Night only the murderer may lie | Otherwise no clue can be trusted, and the case can't be solved by thinking. |
+| Same Brain lets the table merge answers | "Soda" and "coke" may or may not be the same. People should argue about it, not the code. |
+| Drawings are lists of points, not images | Small enough to send, sharp on any screen, and they can be replayed. |
+| Spanish is Latin American, and "ustedes" | It reads naturally from Mexico to Argentina. One neutral Spanish is easier to keep good than several. |
+| Shelf descriptions explain the game | People choose from the shelf without opening each box. A test keeps them between 60 and 120 characters. |
+| Copy sits inline, not in translation files | You see all three languages where you change the text, so none is forgotten. |
+| Games with typing can also be played out loud | From real play: passing a phone around to type was slower than just saying it. The switch is in the menu too, because groups decide this halfway through. |
+| Spoken rounds don't record what was said | The app would have to ask, which is the slow part. The table taps who scored. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |
 
 ## Known limits
@@ -28,12 +38,16 @@ Add an entry when you decide something a later agent might undo by accident.
 - Rooms can fail on guest Wi-Fi that isolates devices, or across mobile networks. The fix is the relay (see the README), not more retries.
 - If the host's phone locks or leaves the page, the room pauses until it comes back.
 - The host's phone holds every secret in memory. A determined host could cheat.
+- **Nobody has played the murder cases with real people yet.** Their clues were checked by rereading, not at a table.
+- In Card Table, "Take all" puts won cards under the discards, so reshuffling brings them back. Nobody can look through the cards they won.
+- In Defuse It, if the person with the bomb loses their phone, the round can't continue until they return.
 - On an iPhone SE, a few confirm buttons need a small scroll.
 - In a room where people use different languages, Fibs is easier: typed lies stay in the writer's language, while the truth is translated.
 - `gamebox.scopinho.com` has no DNS record. The site is `games.scopinho.com`.
 
 ## Ideas not started
 
+- More murder cases, and more kinds of bomb parts.
 - A spectator mode for a TV. Someone without a seat already gets the shared screen.
 - Players adding their own cards.
 - More couples questions in `campfire.json` (category `us`) and more cards in `wheel.json`, the smallest deck.

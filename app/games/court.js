@@ -4,7 +4,7 @@ export const GUILTY = "guilty";
 export const INNOCENT = "not_guilty";
 const everyone = (s) => range(s.players.length);
 const side = (s, verdict) => everyone(s).filter((seat) => s.votes[seat] === verdict);
-const caseNumber = (s) => L("Case #{n}", "Caso nº {n}", { n: s.item.id.split("_").pop() });
+const caseNumber = (s) => L("Case #{n}", "Caso nº {n}", "Caso n.º {n}", { n: s.item.id.split("_").pop() });
 
 function newCase(s) {
   s.round += 1;
@@ -17,13 +17,13 @@ function newCase(s) {
 
 const brief = (s) => [{ t: "eyebrow", text: caseNumber(s) }, { t: "title", text: s.item.title }, { t: "text", text: s.item.scenario }];
 const prompts = (s) => (s.item.debate_prompts?.length ? s.item.debate_prompts : s.prompts);
-const teams = (s) => ({ t: "sides", a: { label: L("Guilty", "Culpado"), seats: side(s, GUILTY), kind: "bad" }, b: { label: L("Not guilty", "Inocente"), seats: side(s, INNOCENT), kind: "good" } });
-const nextButton = (kind = "primary") => ({ label: L("Next case", "Próximo caso"), do: { type: "next" }, kind });
+const teams = (s) => ({ t: "sides", a: { label: L("Guilty", "Culpado", "Culpable"), seats: side(s, GUILTY), kind: "bad" }, b: { label: L("Not guilty", "Inocente", "Inocente"), seats: side(s, INNOCENT), kind: "good" } });
+const nextButton = (kind = "primary") => ({ label: L("Next case", "Próximo caso", "Siguiente caso"), do: { type: "next" }, kind });
 
 export default {
   id: "court",
-  name: L("Petty Court", "Tribunal das Tretas"),
-  tagline: L("Tiny crimes. Serious verdicts.", "Crimes minúsculos. Vereditos seríssimos."),
+  name: L("Petty Court", "Tribunal das Tretas", "Tribunal de tonterías"),
+  tagline: L("Hear a tiny everyday crime, vote guilty or not guilty in secret, then defend your verdict.", "Ouçam um crime minúsculo do dia a dia, votem culpado ou inocente em segredo e defendam o veredito.", "Escuchen un crimen diminuto de todos los días, voten en secreto y defiendan su veredicto."),
   min: 2,
   max: 12,
   best: [2, 6],
@@ -31,11 +31,11 @@ export default {
   vibes: ["couples", "talk"],
   content: "court.json",
   how: [
-    L("Hear the case: stolen fries, secret episodes, unforgivable texts.", "Ouçam o caso: batatas roubadas, episódios escondidos, mensagens imperdoáveis."),
-    L("Everyone votes guilty or not guilty in secret.", "Cada um vota em segredo: culpado ou inocente."),
-    L("If you disagree, court is in session. Make your case, then vote again if anyone wavers.", "Se discordarem, o tribunal está em sessão. Argumentem e votem de novo se alguém balançar."),
+    L("Hear the case: stolen fries, secret episodes, unforgivable texts.", "Ouçam o caso: batatas roubadas, episódios vistos às escondidas, mensagens imperdoáveis.", "Escuchen el caso: papas robadas, episodios vistos a escondidas, mensajes imperdonables."),
+    L("Everyone votes guilty or not guilty in secret.", "Todo mundo vota em segredo: culpado ou inocente.", "Cada quien vota en secreto: culpable o inocente."),
+    L("If you disagree, court is in session. Make your case, then vote again if anyone wavers.", "Deu divergência? O tribunal entra em sessão. Argumentem e votem de novo se alguém balançar.", "¿No hay acuerdo? Se abre la sesión. Argumenten y voten otra vez si alguien duda."),
   ],
-  options: [{ id: "categories", type: "categories", label: L("Cases", "Casos"), default: null }],
+  options: [{ id: "categories", type: "categories", label: L("Cases", "Casos", "Casos"), default: null }],
 
   setup({ players, content, deck }) {
     const s = { players, deck, pos: 0, round: 0, prompts: content.defaultDebatePrompts };
@@ -52,14 +52,14 @@ export default {
         return {
           blocks: [...brief(s), { t: "card", text: s.item.question, big: true }, {
             t: "buttons",
-            items: [{ label: L("Vote in secret", "Votar em segredo"), do: { type: "vote" }, kind: "primary" }, { label: L("Dismiss this case", "Arquivar este caso"), do: { type: "next" }, kind: "quiet" }],
+            items: [{ label: L("Vote in secret", "Votar em segredo", "Votar en secreto"), do: { type: "vote" }, kind: "primary" }, { label: L("Dismiss this case", "Arquivar esse caso", "Archivar este caso"), do: { type: "next" }, kind: "quiet" }],
           }],
         };
       case "vote":
         return {
           blocks: [
             { t: "eyebrow", text: s.item.title }, { t: "card", text: s.item.question, big: true },
-            { t: "pick", do: "verdict", layout: "sides", confirm: L("Bang the gavel", "Bater o martelo"), options: [{ value: GUILTY, label: L("Guilty", "Culpado"), kind: "bad" }, { value: INNOCENT, label: L("Not guilty", "Inocente"), kind: "good" }] },
+            { t: "pick", do: "verdict", layout: "sides", confirm: L("Bang the gavel", "Bater o martelo", "Dar el martillazo"), options: [{ value: GUILTY, label: L("Guilty", "Culpado", "Culpable"), kind: "bad" }, { value: INNOCENT, label: L("Not guilty", "Inocente", "Inocente"), kind: "good" }] },
           ],
         };
       case "reveal": {
@@ -71,10 +71,10 @@ export default {
           blocks: [
             { t: "fx", kind: split ? "boom" : "confetti" },
             { t: "eyebrow", text: s.item.title },
-            { t: "title", big: true, text: split ? L("The court is divided!", "O tribunal está dividido!") : guilty.length ? L("Guilty as charged", "Culpado!") : L("Not guilty!", "Inocente!") },
-            ...(split ? [teams(s)] : [{ t: "text", text: L("Unanimous. Suspiciously so.", "Decisão unânime. Suspeito.") }]),
-            ...(s.earlier ? [{ t: "text", text: swayed.length ? L("{who} had a change of heart.", "{who} mudou de ideia.", { who: names(s, swayed) }) : L("Nobody budged an inch.", "Ninguém cedeu um milímetro.") }] : []),
-            { t: "buttons", items: split && !s.earlier ? [{ label: L("Court is in session", "O tribunal está em sessão"), do: { type: "debate" }, kind: "primary" }, nextButton("quiet")] : [nextButton()] },
+            { t: "title", big: true, text: split ? L("The court is divided", "O tribunal está dividido", "El tribunal está dividido") : guilty.length ? L("Guilty as charged", "Culpado. Sem recurso.", "Culpable. Sin apelación.") : L("Not guilty!", "Inocente!", "¡Inocente!") },
+            ...(split ? [teams(s)] : [{ t: "text", text: L("Unanimous. Suspiciously so.", "Decisão unânime. Muito suspeito.", "Decisión unánime. Qué sospechoso.") }]),
+            ...(s.earlier ? [{ t: "text", text: swayed.length ? L("{who} had a change of heart.", "Mudança de voto: {who}.", "Cambio de voto: {who}.", { who: names(s, swayed) }) : L("Nobody budged an inch.", "Ninguém cedeu um milímetro.", "Nadie cedió ni un milímetro.") }] : []),
+            { t: "buttons", items: split && !s.earlier ? [{ label: L("Court is in session", "Abrir a sessão", "Abrir la sesión"), do: { type: "debate" }, kind: "primary" }, nextButton("quiet")] : [nextButton()] },
           ],
         };
       }
@@ -83,12 +83,12 @@ export default {
         const last = s.prompt >= list.length - 1;
         return {
           blocks: [
-            { t: "eyebrow", text: L("Court is in session · {a}/{b}", "Tribunal em sessão · {a}/{b}", { a: s.prompt + 1, b: list.length }) },
+            { t: "eyebrow", text: L("Court is in session · {a}/{b}", "Sessão aberta · {a}/{b}", "Sesión abierta · {a}/{b}", { a: s.prompt + 1, b: list.length }) },
             { t: "card", text: list[s.prompt], big: true },
             teams(s),
             { t: "buttons", items: [
-              { label: last ? L("Closing", "Encerrar") : L("Next", "Próximo"), do: { type: "more" }, kind: "primary" },
-              ...(last ? [] : [{ label: L("Skip to the end", "Pular para o fim"), do: { type: "close" }, kind: "quiet" }]),
+              { label: last ? L("Wrap up", "Encerrar", "Concluir") : L("Next", "Próxima", "Siguiente"), do: { type: "more" }, kind: "primary" },
+              ...(last ? [] : [{ label: L("Skip to the end", "Pular pro fim", "Saltar al final"), do: { type: "close" }, kind: "quiet" }]),
             ] },
           ],
         };
@@ -96,9 +96,9 @@ export default {
       case "closing":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Final question", "Pergunta final") },
-            { t: "title", big: true, text: L("Has anyone changed their mind?", "Alguém mudou de ideia?") },
-            { t: "buttons", items: [{ label: L("Vote again", "Votar de novo"), do: { type: "revote" }, kind: "primary" }, nextButton("quiet")] },
+            { t: "eyebrow", text: L("Final question", "Última pergunta", "Última pregunta") },
+            { t: "title", big: true, text: L("Has anyone changed their mind?", "Alguém mudou de ideia?", "¿Alguien cambió de opinión?") },
+            { t: "buttons", items: [{ label: L("Vote again", "Votar de novo", "Votar otra vez"), do: { type: "revote" }, kind: "primary" }, nextButton("quiet")] },
           ],
         };
     }

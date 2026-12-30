@@ -7,7 +7,7 @@ import { offers, table } from "./helpers.js";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
-const GUIDES = ["AGENTS.md", "README.md", "docs/ADDING-A-GAME.md", "docs/ARCHITECTURE.md", "docs/DECISIONS.md"];
+const GUIDES = ["AGENTS.md", "README.md", "docs/ADDING-A-GAME.md", "docs/ARCHITECTURE.md", "docs/DECISIONS.md", "docs/VOICE.md"];
 
 test("the example game in the guide runs exactly as written", async () => {
   const [, code] = (await read("docs/ADDING-A-GAME.md")).match(/```js\n([\s\S]*?)```/);
@@ -51,6 +51,31 @@ test("the architecture guide lists every storage key", async () => {
   const keys = new Set([...source.matchAll(/store\.(?:get|set)\("(\w+)"/g)].map(([, key]) => key));
   assert.ok(keys.size > 5);
   for (const key of keys) assert.ok(guide.includes(`| \`${key}\` |`), `storage key "${key}" isn't documented`);
+});
+
+test("menus and buttons are written in all three languages", async () => {
+  const text = "(?:\"(?:[^\"\\\\]|\\\\.)*\"|`[^`]*`)";
+  const complete = new RegExp(`(?<![\\w$.])_\\((?:${text}, ${text}, ${text}|\\.\\.\\.NAMES\\[suit\\])\\)`, "g");
+  for (const file of ["app/main.js", ...(await readdir(new URL("app/ui/", root))).map((name) => `app/ui/${name}`)]) {
+    const source = await read(file);
+    assert.equal((source.match(complete) ?? []).length, (source.match(/(?<![\w$.])_\(/g) ?? []).length, `${file} has text without all of English, Portuguese and Spanish`);
+  }
+});
+
+// Words that give away the wrong side of the ocean. See docs/VOICE.md.
+test("the copy is American, Brazilian and Latin American", async () => {
+  const wrong = {
+    en: /\b(\w*colour\w*|favourite|neighbours?|queue|advert|holidays|mum|biscuit|flatmate|telly|whilst|grey|theatre|centre|towards|(?:organ|real|apolog|recogn)ise[ds]?)\b/i,
+    pt: /(?<!\p{L})(isto|telemóvel|ecrã|autocarro|pequeno-almoço|frigorífico|casa de banho|equipa|comboio)(?!\p{L})/iu,
+    es: /(?<!\p{L})(vosotros|vuestr[oa]s?|ordenador|móvil|zumo|patatas|coger|guay|enfadad[oa]s?)(?!\p{L})/iu,
+  };
+  const check = (value, where) => {
+    if (!value || typeof value !== "object") return;
+    for (const lang of Object.keys(wrong)) if (typeof value[lang] === "string") assert.doesNotMatch(value[lang], wrong[lang], where);
+    Object.entries(value).forEach(([key, item]) => check(item, `${where}.${key}`));
+  };
+  for (const file of await readdir(new URL("content/", root))) check(JSON.parse(await read(`content/${file}`)), file);
+  for (const game of GAMES) check(game, game.id);
 });
 
 test("paths and links in the guides exist", async () => {

@@ -1,11 +1,13 @@
 # Game Box
 
-Social games for people in the same room, at [games.scopinho.com](https://games.scopinho.com). English and Portuguese, no app, no accounts, works offline.
+Social games for people in the same room, at [games.scopinho.com](https://games.scopinho.com). English, Portuguese and Spanish, no app, no accounts, works offline.
 
-Every game plays two ways:
+Every game plays on one phone or on everyone's:
 
-- **One phone:** the app tells you who to pass it to and hides what others shouldn't see.
+- **One phone:** the app tells you who to pass it to and hides what others shouldn't see. (Defuse It is the exception: it needs a phone each.)
 - **Everyone's phones:** one person hosts a room, the rest scan a code. The host's phone runs the game, so no server is needed.
+
+Rather talk than type? Games that ask for written answers can also be played out loud. Switch before you start, or from the menu halfway through.
 
 ## What's in the box
 
@@ -33,6 +35,12 @@ Every game plays two ways:
 | Fibs | 2–10 | 3–8 | A true fact with a gap. Hide your lie among the truth. |
 | Ballpark | 2–12 | 3–10 | Number questions nobody knows. Back the best guess. |
 | Inside Job | 4–10 | 5–8 | A yes or no word hunt, with an insider steering it. |
+| One-Line Artist | 4–10 | 5–8 | One drawing, one line each, and someone has no idea what it is. |
+| Broken Telephone | 3–12 | 4–8 | Write it, draw it, describe it, and watch it fall apart. |
+| Same Brain | 3–16 | 4–12 | Score by answering like everybody else. |
+| Murder Night | 4–7 | 5–7 | An hour, three acts, and one of you did it. Three cases. |
+| Defuse It | 2–4 | 2–4 | One sees the bomb, the others see the manual. A phone each. |
+| Card Table | 2–8 | 2–6 | A real deck for when nobody brought one. Hands need a phone each. |
 | Two Peas | 2 | 2 | Quick either-or picks, then guess theirs. |
 | Date Night Draft | 2 | 2 | Secret picks become an actual plan. |
 
@@ -52,7 +60,7 @@ npm run stamp    # after any change to the app or its content, before committing
 
 `stamp` updates the version in `sw.js`. Without it, people who already have the site cached never see your change; a test fails if you forget.
 
-**Add cards:** edit the files in `content/`. Every text needs `en` and `pt`.
+**Add cards:** edit the files in `content/`. Every text needs `en`, `pt` and `es`, in the voice described in [docs/VOICE.md](docs/VOICE.md).
 
 **Add a game:** follow [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md), which has a complete example. The tests have bots play every game at every table size.
 

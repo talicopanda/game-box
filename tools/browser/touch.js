@@ -4,7 +4,7 @@
 //   npm run touch
 //   npm run touch -- --engine webkit      (skips the offline check, which needs Chromium)
 import assert from "node:assert/strict";
-import { args, go, launch, phone, serve } from "./lib.js";
+import { args, go, launch, phone, serve, shot } from "./lib.js";
 
 const { engine } = args({ engine: "chromium" });
 const site = await serve();
@@ -65,6 +65,32 @@ await page.tap('[aria-label="Menu"]');
 await page.tap("text=Undo the last answer");
 await page.waitForFunction(() => document.querySelector(".handoff h1")?.textContent === "Ana");
 done("undo hands the phone back");
+
+await begin("same");
+await page.tap(".handoff .btn");
+await page.fill(".input input", "Typing is slow");
+await page.tap(".input .btn.primary");
+await page.tap('[aria-label="Menu"]');
+await page.waitForTimeout(400);
+await shot(page, "aloud-menu");
+await page.tap("text=Play out loud, no typing");
+await page.waitForSelector(".pick");
+assert.equal(await page.locator(".input, .handoff").count(), 0);
+await page.waitForTimeout(500);
+await shot(page, "aloud-same");
+assert.ok(await page.isDisabled(".pick .btn.primary"));
+await page.tap(".option >> nth=0");
+await page.tap(".option >> nth=1");
+await page.tap(".pick .btn.primary");
+await page.waitForSelector(".scores em");
+await page.reload();
+await page.waitForSelector(".scores");
+await page.tap(".foot .btn.primary");
+await page.waitForSelector(".pick");
+await go(page, "#/g/same");
+await page.waitForSelector(".toggle input");
+assert.ok(await page.locator(".toggle input").first().isChecked());
+done("switching to out loud in the middle of a game works, and is remembered");
 
 await page.goto(`${site.url}couples/`);
 await page.waitForSelector(".couples-head");

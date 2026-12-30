@@ -19,18 +19,18 @@ function newRound(s, rng) {
 
 const statement = (s, big = true) => ({ t: "card", text: s.item.prompt, big });
 const duel = (s) => ({
-  t: "pair", versus: true, a: s.duel[0], b: s.duel[1], link: L("vs", "vs"),
-  noteA: L("argues FOR", "defende A FAVOR"), noteB: L("argues AGAINST", "defende CONTRA"),
+  t: "pair", versus: true, a: s.duel[0], b: s.duel[1], link: L("vs", "vs", "vs"),
+  noteA: L("argues FOR", "fala A FAVOR", "habla A FAVOR"), noteB: L("argues AGAINST", "fala CONTRA", "habla EN CONTRA"),
 });
 const votePick = (confirm) => ({
   t: "pick", do: "vote", layout: "sides", confirm,
-  options: [{ value: YES, label: L("Agree", "Concordo"), kind: "good" }, { value: NO, label: L("Disagree", "Discordo"), kind: "bad" }],
+  options: [{ value: YES, label: L("Agree", "Concordo", "A favor"), kind: "good" }, { value: NO, label: L("Disagree", "Discordo", "En contra"), kind: "bad" }],
 });
 
 export default {
   id: "mind",
-  name: L("Change My Mind", "Me Convença"),
-  tagline: L("Defend an opinion you may not even hold.", "Defenda uma opinião que talvez nem seja sua."),
+  name: L("Change My Mind", "Me Convence", "Convénceme"),
+  tagline: L("Two people argue opposite sides they didn't choose. The room votes before and after. Win people over to score.", "Dois defendem lados opostos que não escolheram. A mesa vota antes e depois. Pontua quem virar votos.", "Dos personas defienden lados opuestos que no eligieron. La mesa vota antes y después. Suma quien cambie votos."),
   min: 3,
   max: 12,
   best: [4, 10],
@@ -38,13 +38,13 @@ export default {
   vibes: ["talk", "loud"],
   content: "mind.json",
   how: [
-    L("A ridiculous but debatable statement appears. Two people are given a side at random.", "Surge uma afirmação ridícula, mas discutível. Duas pessoas recebem um lado por sorteio."),
-    L("The audience votes in secret, hears both speeches, then votes again.", "A plateia vota em segredo, ouve os dois discursos e vota de novo."),
-    L("You score for every mind you change, plus one for winning the room.", "Você pontua por cada opinião que mudar, mais um por ganhar a maioria."),
+    L("A ridiculous but debatable statement appears. Two people each get a side at random.", "Sai uma afirmação ridícula, mas que dá debate. Duas pessoas recebem um lado por sorteio.", "Sale una afirmación ridícula, pero debatible. A dos personas les toca un lado al azar."),
+    L("The audience votes in secret, hears both speeches, then votes again.", "A plateia vota em segredo, ouve os dois discursos e vota de novo.", "El público vota en secreto, escucha los dos discursos y vota otra vez."),
+    L("You score for every mind you change, plus one for winning the room.", "Cada opinião que você mudar vale um ponto. Ganhar a maioria vale mais um.", "Cada opinión que cambies vale un punto. Ganarte a la mayoría vale uno más."),
   ],
   options: [
-    { id: "seconds", label: L("Speech length", "Duração do discurso"), default: 45, values: [30, 45, 60].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`) })) },
-    { id: "categories", type: "categories", label: L("Topics", "Assuntos"), default: null },
+    { id: "seconds", label: L("Speech length", "Tempo de discurso", "Tiempo de discurso"), default: 45, values: [30, 45, 60].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`, `${n}s`) })) },
+    { id: "categories", type: "categories", label: L("Topics", "Assuntos", "Temas"), default: null },
   ],
 
   setup({ players, options, deck, rng }) {
@@ -54,70 +54,70 @@ export default {
   },
 
   pending: (s) => (s.phase === "before" ? missing(s.before, audience(s)) : s.phase === "after" ? missing(s.after, audience(s)) : []),
-  aside: (s) => [statement(s), duel(s), { t: "text", text: s.phase === "before" ? L("The audience is voting. Get your speech ready.", "A plateia está votando. Preparem o discurso.") : L("The audience is deciding…", "A plateia está decidindo…") }],
+  aside: (s) => [statement(s), duel(s), { t: "text", text: s.phase === "before" ? L("The audience is voting. Get your speech ready.", "A plateia está votando. Preparem o discurso.", "El público está votando. Vayan preparando el discurso.") : L("The audience is deciding…", "A plateia está decidindo…", "El público está decidiendo…") }],
 
   view(s) {
     switch (s.phase) {
       case "topic":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Round {n}", "Rodada {n}", { n: s.round }) }, statement(s), duel(s),
-            { t: "text", text: L("Like it or not, that's your side now.", "Gostando ou não, esse agora é o seu lado.") },
+            { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) }, statement(s), duel(s),
+            { t: "text", text: L("Like it or not, that's your side now.", "Querendo ou não, esse é o seu lado agora.", "Te guste o no, ahora ese es tu lado.") },
             { t: "buttons", items: [
-              { label: L("Audience votes", "Plateia, vote"), do: { type: "open" }, kind: "primary" },
-              { label: L("Different topic", "Outro assunto"), do: { type: "swap" }, kind: "quiet" },
+              { label: L("Open the vote", "Abrir a votação", "Abrir la votación"), do: { type: "open" }, kind: "primary" },
+              { label: L("Different topic", "Outro assunto", "Otro tema"), do: { type: "swap" }, kind: "quiet" },
             ] },
           ],
         };
       case "before":
-        return { blocks: [{ t: "eyebrow", text: L("Before the speeches", "Antes dos discursos") }, statement(s), { t: "text", text: L("What do you honestly think?", "O que você acha, sinceramente?") }, votePick(L("That's my view", "É o que eu acho"))] };
+        return { blocks: [{ t: "eyebrow", text: L("Before the speeches", "Antes dos discursos", "Antes de los discursos") }, statement(s), { t: "text", text: L("What do you honestly think?", "Sinceramente, o que você acha?", "Sinceramente, ¿qué piensas?") }, votePick(L("That's what I think", "É o que eu acho", "Es lo que pienso"))] };
       case "speech": {
         const who = s.duel[s.turn];
         return {
           tone: "color",
           blocks: [
-            { t: "eyebrow", text: s.turn === 0 ? L("For", "A favor") : L("Against", "Contra") },
-            { t: "title", big: true, text: L("{who} has the floor", "{who} com a palavra", { who: s.players[who].name }) },
+            { t: "eyebrow", text: s.turn === 0 ? L("For", "A favor", "A favor") : L("Against", "Contra", "En contra") },
+            { t: "title", big: true, text: L("{who} has the floor", "{who} com a palavra", "{who} tiene la palabra", { who: s.players[who].name }) },
             statement(s, false),
             { t: "timer", endsAt: s.endsAt, total: s.seconds },
-            { t: "buttons", items: [{ label: s.turn === 0 ? L("Next speaker", "Próximo discurso") : L("Final vote", "Votação final"), do: { type: "spoken" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: s.turn === 0 ? L("Next speaker", "Próximo discurso", "Siguiente discurso") : L("Final vote", "Votação final", "Votación final"), do: { type: "spoken" }, kind: "primary" }] },
           ],
         };
       }
       case "break":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Rebuttal time", "Hora da réplica") },
-            { t: "title", text: L("{who}, are you ready?", "{who}, pode começar?", { who: s.players[s.duel[1]].name }) },
+            { t: "eyebrow", text: L("Rebuttal time", "Hora da réplica", "Hora de la réplica") },
+            { t: "title", text: L("{who}, are you ready?", "Tudo pronto, {who}?", "¿Todo listo, {who}?", { who: s.players[s.duel[1]].name }) },
             duel(s),
-            { t: "buttons", items: [{ label: L("Start the clock", "Começar"), do: { type: "speak" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Start the clock", "Começar", "Empezar"), do: { type: "speak" }, kind: "primary" }] },
           ],
         };
       case "ready":
         return {
           blocks: [
-            { t: "eyebrow", text: L("The votes are in", "Votos computados") }, statement(s), duel(s),
-            { t: "buttons", items: [{ label: L("{who}, start the clock", "{who}, pode começar", { who: s.players[s.duel[0]].name }), do: { type: "speak" }, kind: "primary" }] },
+            { t: "eyebrow", text: L("The votes are in", "Votos na urna", "Votos en la urna") }, statement(s), duel(s),
+            { t: "buttons", items: [{ label: L("{who}, start the clock", "{who}, pode começar", "{who}, puedes empezar", { who: s.players[s.duel[0]].name }), do: { type: "speak" }, kind: "primary" }] },
           ],
         };
       case "after":
-        return { blocks: [{ t: "eyebrow", text: L("After the speeches", "Depois dos discursos") }, statement(s), { t: "text", text: L("And now? Changing your mind is allowed.", "E agora? Pode mudar de ideia.") }, votePick(L("Final answer", "Resposta final"))] };
+        return { blocks: [{ t: "eyebrow", text: L("After the speeches", "Depois dos discursos", "Después de los discursos") }, statement(s), { t: "text", text: L("And now? Changing your mind is allowed.", "E agora? Pode mudar de ideia.", "¿Y ahora? Puedes cambiar de opinión.") }, votePick(L("Final answer", "Resposta final", "Respuesta final"))] };
       case "result": {
         const [a, b] = s.duel;
         const count = (votes, side) => Object.values(votes).filter((v) => v === side).length;
         const title = s.gains[a] === s.gains[b] || (!s.gains[a] && !s.gains[b])
-          ? L("Dead heat", "Empate técnico")
-          : L("{who} won the room", "{who} ganhou a plateia", { who: s.players[(s.gains[a] ?? 0) > (s.gains[b] ?? 0) ? a : b].name });
+          ? L("Dead heat", "Empate técnico", "Empate técnico")
+          : L("{who} won the room", "{who} ganhou a plateia", "{who} se ganó al público", { who: s.players[(s.gains[a] ?? 0) > (s.gains[b] ?? 0) ? a : b].name });
         return {
           tone: "color",
           blocks: [
             { t: "fx", kind: "confetti" },
             { t: "title", big: true, text: title },
             statement(s, false),
-            { t: "split", label: L("Before", "Antes"), a: count(s.before, YES), b: count(s.before, NO), la: L("Agree", "Concordam"), lb: L("Disagree", "Discordam") },
-            { t: "split", label: L("After", "Depois"), a: count(s.after, YES), b: count(s.after, NO), la: L("Agree", "Concordam"), lb: L("Disagree", "Discordam") },
+            { t: "split", label: L("Before", "Antes", "Antes"), a: count(s.before, YES), b: count(s.before, NO), la: L("Agree", "Concordam", "A favor"), lb: L("Disagree", "Discordam", "En contra") },
+            { t: "split", label: L("After", "Depois", "Después"), a: count(s.after, YES), b: count(s.after, NO), la: L("Agree", "Concordam", "A favor"), lb: L("Disagree", "Discordam", "En contra") },
             scoreBlock(s),
-            { t: "buttons", items: [{ label: L("Next debate", "Próximo debate"), do: { type: "next" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Next debate", "Próximo debate", "Siguiente debate"), do: { type: "next" }, kind: "primary" }] },
           ],
         };
       }

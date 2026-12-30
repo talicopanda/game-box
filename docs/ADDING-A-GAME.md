@@ -30,20 +30,20 @@ function newRound(s) {
 
 export default {
   id: "lowest",
-  name: L("Lowest Wins", "Menor Ganha"),
-  tagline: L("Pick low. But not what everyone else picks.", "Escolha baixo. Mas não o mesmo que os outros."),
+  name: L("Lowest Wins", "Menor Ganha", "Gana el menor"),
+  tagline: L("Everyone secretly picks a number. The lowest one nobody else picked wins.", "Cada um escolhe um número em segredo. Ganha o menor que ninguém repetiu.", "Cada quien elige un número en secreto. Gana el más bajo que nadie repitió."),
   min: 3, // people it can be played with
   max: 8,
   best: [4, 6], // people it is at its best with
   minutes: 5,
   vibes: ["bluff"], // which shelves it is on: couples, brain, bluff, talk, team, loud
   how: [
-    L("Everyone secretly picks a number.", "Cada um escolhe um número em segredo."),
-    L("The lowest number nobody else picked wins.", "Vence o menor número que ninguém mais escolheu."),
-    L("Threaten each other before you choose.", "Ameacem uns aos outros antes de escolher."),
+    L("Everyone secretly picks a number.", "Cada um escolhe um número em segredo.", "Cada quien elige un número en secreto."),
+    L("The lowest number nobody else picked wins.", "Ganha o menor número que ninguém repetiu.", "Gana el número más bajo que nadie repitió."),
+    L("Threaten each other before you choose.", "Antes de escolher, vale ameaçar.", "Antes de elegir, se vale amenazar."),
   ],
   options: [
-    { id: "top", label: L("Highest number", "Maior número"), default: 5, values: [5, 9].map((n) => ({ value: n, label: L(`${n}`, `${n}`) })) },
+    { id: "top", label: L("Highest number", "Maior número", "Número más alto"), default: 5, values: [5, 9].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
   ],
 
   // Returns the first state. It must be plain data.
@@ -62,9 +62,9 @@ export default {
     if (s.phase === "pick") {
       return {
         blocks: [
-          { t: "eyebrow", text: L("Round {n}", "Rodada {n}", { n: s.round }) },
-          { t: "title", text: L("{who}, pick a number", "{who}, escolha um número", { who: s.players[seat].name }) },
-          { t: "pick", do: "choose", options: range(s.top).map((i) => ({ value: i + 1, label: L(`${i + 1}`, `${i + 1}`) })), confirm: L("Lock it in", "Confirmar") },
+          { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
+          { t: "title", text: L("{who}, pick a number", "{who}, escolha um número", "{who}, elige un número", { who: s.players[seat].name }) },
+          { t: "pick", do: "choose", options: range(s.top).map((i) => ({ value: i + 1, label: L(`${i + 1}`, `${i + 1}`, `${i + 1}`) })), confirm: L("Lock it in", "Confirmar", "Confirmar") },
         ],
       };
     }
@@ -72,10 +72,10 @@ export default {
       tone: "color",
       blocks: [
         { t: "fx", kind: s.winner == null ? "boom" : "confetti" },
-        { t: "title", big: true, text: s.winner == null ? L("Nobody wins!", "Ninguém ganhou!") : L("{who} wins!", "{who} venceu!", { who: s.players[s.winner].name }) },
+        { t: "title", big: true, text: s.winner == null ? L("Nobody wins!", "Ninguém ganhou!", "¡No ganó nadie!") : L("{who} wins!", "{who} ganhou!", "¡Ganó {who}!", { who: s.players[s.winner].name }) },
         { t: "answers", items: everyone(s).map((i) => ({ seat: i, text: String(s.picks[i]) })) },
         scoreBlock(s),
-        { t: "buttons", items: [{ label: L("Next round", "Próxima rodada"), do: { type: "next" }, kind: "primary" }] },
+        { t: "buttons", items: [{ label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary" }] },
       ],
     };
   },
@@ -107,6 +107,14 @@ export default {
 | `secret(s, seat)` | no | Blocks a player may look at again through "My card", or `null`. Never called with seat `null`. |
 | `finale(s)` | no | Blocks for the end screen. The default is a podium from `s.scores`. |
 
+Extra properties of a game:
+
+| Property | Meaning |
+| --- | --- |
+| `aloud(s)` | Lets people play without typing. See the recipe "Out loud instead of typing". |
+| `phones: true` | Impossible on one phone (Defuse It). The game page offers to open a room instead, and people without a phone are left out. Seat `null` must show a harmless message. |
+| `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so. |
+
 Extra fields a view may return:
 
 | Field | Meaning |
@@ -129,7 +137,7 @@ In a private phase, only that player's own screen counts. On a shared screen, on
 
 You don't check this in `act`. The engine does it from the view.
 
-Values are cleaned for you too: a dial is a whole number from 0 to 100, typed text is trimmed and cut to `max`, and a pick is always one of its options.
+Values are cleaned for you too: a dial is a whole number from 0 to 100, typed text is trimmed and cut to `max`, a pick is always one of its options, a drawing is within the limits in `INK`, and a hand only plays cards it holds.
 
 In a private phase the engine only calls `view` for seats in `pending`. Everyone else, including seat `null`, gets `aside`. That is why the example can safely use `s.players[seat]` there.
 
@@ -138,7 +146,7 @@ In a private phase the engine only calls `view` for seats in `pending`. Everyone
 **Let any phone press "Next round".** Add `open: true` to the button:
 
 ```js
-{ label: L("Next round", "Próxima rodada"), do: { type: "next" }, kind: "primary", open: true }
+{ label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary", open: true }
 ```
 
 **Put a game on the couples shelf.** Include `"couples"` in `vibes`. For exactly two people, use `min: 2, max: 2, best: [2, 2]`.
@@ -150,8 +158,8 @@ pending: (s) => (s.phase === "rate" ? missing(s.ratings, everyone(s)) : []),
 
 // in view, for the private phase
 blocks: [
-  { t: "dial", left: L("No", "Não"), right: L("Yes", "Sim"), value: s.drafts[seat] ?? 50, do: "turn" },
-  { t: "buttons", items: [{ label: L("Lock it in", "Confirmar"), do: { type: "lock" }, kind: "primary" }] },
+  { t: "dial", left: L("No", "Não", "No"), right: L("Yes", "Sim", "Sí"), value: s.drafts[seat] ?? 50, do: "turn" },
+  { t: "buttons", items: [{ label: L("Lock it in", "Confirmar", "Confirmar"), do: { type: "lock" }, kind: "primary" }] },
 ],
 
 // in act
@@ -170,13 +178,19 @@ case "lock":
 
 **Counting taps on one screen.** Change the number without calling `go()`, so the screen's key stays the same and quick taps all land. See `count` in `app/games/auction.js`.
 
-**A timer on a shared screen.** It rings but can't press anything, so give somebody a "time's up" button. Only private screens can use the timer's `do`.
+**A timer on a shared screen.** Its `do` follows the same rule as a button: only the host's phone fires it unless you add `by` or `open: true`. Several phones may fire it, and one may be early, so check `now` against `s.endsAt` in `act`. See `timeup` in `app/games/defuse.js`. Or leave out `do` and give somebody a "time's up" button.
+
+**Everyone acts whenever they like, each on their own screen.** Leave `pending` empty, return a different screen per seat, and give each block `by: seat`. See `app/games/cards.js`. Anything hidden from someone must not be in their view at all: a face-down card is sent as `id: null`.
+
+**Out loud instead of typing.** Typing is slow at a noisy table, so any game with an `input` should also work by talking, unless writing is the whole point (Broken Telephone). Put `aloudOption(note)` from the kit first in `options`, keep `aloud: options.aloud` in the state, and add `aloud(s)`, which restarts the current question when the host switches from the menu in the middle of a game. It must never touch the score. Copy how a round is shown into `s.said`, because `s.aloud` can change before the round ends. Avoid private screens in this mode unless somebody has a real secret, and score with a `pick` that has `atLeast`. See `app/games/same.js`.
+
+**Drawing.** Use `draw` to draw and `sketch` to show it. See `app/games/telephone.js`, or `app/games/artist.js` for one drawing that everybody adds to.
 
 **Teams.** See `app/games/duel.js` (two teams) or `app/games/fishbowl.js` (turns against the clock).
 
 ## Options
 
-- **Choice:** `{ id, label, default, values: [{ value, label, note? }] }`. `values` can be `(count) => [...]`. Hidden when only one value is possible.
+- **Choice:** `{ id, label, default, values: [{ value, label, note? }] }`. `values` can be `(count) => [...]`. Hidden when only one value is possible. Add `layout: "wrap"` when there are more than about four, or the labels are long.
 - **Switch:** `{ id, type: "toggle", label, note?, default }`.
 - **Card categories:** `{ id: "categories", type: "categories", label, default: null }`, where `null` means all of them.
 - **Difficulty:** `{ id: "levels", type: "levels", label, default: null }`. Items need a `level` of 1, 2 or 3. Show it with `levelName(s.item)` from the kit.
@@ -185,7 +199,7 @@ case "lock":
 
 ## Blocks
 
-Text can be an `L()` pair or a plain string, such as something a player typed. Only `title`, `text`, `note` and a secret's `sub` understand `**bold**`. Seats are numbers; the screen turns them into names and faces.
+Text is `L(english, portuguese, spanish)`, or a plain string such as something a player typed. To fill in `{placeholders}`, pass the values last: `L("Round {n}", "Rodada {n}", "Ronda {n}", { n: 2 })`. A value can itself be an `L()`. Only `title`, `text`, `note` and a secret's `sub` understand `**bold**`. Seats are numbers; the screen turns them into names and faces.
 
 | `t` | Fields | Use |
 | --- | --- | --- |
@@ -196,11 +210,11 @@ Text can be an `L()` pair or a plain string, such as something a player typed. O
 | `card` | `text`, `label`, `sub`, `big`, `fill`, `tone: "bad"` | A card from the box. |
 | `secret` | `text`, `label`, `sub`, `tone: "bad"`, `huge`, `icon` | Face-down card, tap to flip. Pair it with a button that has `peek: true`. |
 | `buttons` | `items: [{ label, do: { type, value? }, kind, by, open, peek }]`, `row` | `kind` is `primary`, `quiet`, `good`, `bad` or `plain`. `peek` keeps it disabled until the secret card is flipped. |
-| `pick` | `do`, `options: [{ value, seat or label, note, sub, kind }]`, `confirm`, `many`, `instant`, `layout`, `hint`, `by`, `open` | Choose. `many` asks for exactly that number. `instant` skips the confirm button. `note` is large text under the name, `sub` is small. `layout` is `list`, `sides`, `duo` or `trio`. |
+| `pick` | `do`, `options: [{ value, seat or label, note, sub, kind }]`, `confirm`, `many`, `atLeast`, `instant`, `layout`, `hint`, `by`, `open` | Choose. `many` asks for exactly that number, `atLeast` for that number or more (both send a list). `instant` skips the confirm button. `note` is large text under the name, `sub` is small. `layout` is `list`, `sides`, `duo`, `trio` or `tabs` (with `instant`, and `kind` `now` or `done`). |
 | `input` | `do`, `max`, `placeholder`, `confirm`, `lines`, `mode: "number"`, `hints` | Typing. With `lines`, the value and `placeholder` are arrays. |
 | `dial` | `left`, `right`, `value`, `target`, `do`, `open`, `reveal` | Half-circle gauge, 0 to 100. Leave out `target` until everyone may see it. |
 | `order` | `do`, `items: [{ id, seat, note }]`, `low`, `high`, `open` | Drag into order. The value is the list of ids. |
-| `timer` | `endsAt`, `total`, `do` | Countdown. `endsAt` is `now + ms`. `do` fires at zero, only on a private screen. |
+| `timer` | `endsAt`, `total`, `do`, `by`, `open` | Countdown. `endsAt` is `now + ms`. `do` fires at zero, from phones allowed to act. |
 | `scores` | `items: [{ seat, score, delta }]` | Use `scoreBlock(s)`. |
 | `podium` | `items: [{ seat, score }]` | Final ranking. |
 | `answers` | `items: [{ seat, text }]` | What each person said. |
@@ -220,6 +234,16 @@ Text can be an `L()` pair or a plain string, such as something a player typed. O
 | `hearts` | `n`, `of`, `text` | Lives left. |
 | `matches` | `items: [{ a, b, picks, fooled }]` | Two people's either-or answers. |
 | `embers` | `level`, `text` | Campfire's mood line. |
-| `fx` | `kind` | `confetti`, `boom` or `none`. Plays once. |
+| `fx` | `kind` | `confetti`, `boom`, `win` (a small chime) or `none`. Plays once. |
+| `rules` | `title`, `items`, `open` | A list that folds away. |
+| `draw` | `do`, `confirm`, `by`, `open`, `one`, `ink`, `base` | Drawing pad. The value is a list of strokes. With `one`, a single line in the player's colour (`ink`) on top of `base`. |
+| `sketch` | `strokes`, `players`, `small`, `replay` | A finished drawing. `players` when the colours are player colours. |
+| `table` | `do`, `values`, `cards`, `seats`, `pile`, `discards`, `discard`, `open` | Card Table's shared table. |
+| `hand` | `do`, `by`, `cards`, `moves`, `give` | Your cards. The value is `{ move, cards, to }`. |
+| `wires` | `items: [{ color, name, cut }]`, `do`, `values`, `by` | Defuse It: wires to cut. |
+| `glyphs` | `rows`, `lit`, `do`, `values`, `by` | Defuse It: signs. Without `do`, the manual's page. |
+| `switches` | `items`, `label`, `do`, `values`, `by` | Defuse It: switches. Without `do`, the manual's page. |
+| `big-button` | `color`, `number`, `do`, `values`, `by` | Defuse It: one big button. |
+| `maze` | `size`, `star`, `at`, `goal`, `open`, `label`, `do`, `values`, `by` | Defuse It: arrows and a dot. Here `open` draws the walls, so only the manual may have it. |
 
-**A new block** needs an entry in `VIEWS` in `app/ui/blocks.js`, styles in `app/styles.css`, its name in `BLOCKS` in `tests/games.test.js`, and a row here. Only if the new block sends actions, also teach `authorise` in `app/engine.js` to check them. Existing blocks never need that.
+**A new block** needs an entry in `VIEWS` in `app/ui/blocks.js`, styles in `app/styles.css`, its name in `BLOCKS` in `tests/games.test.js`, and a row here. If it sends actions, give it a `values` list of everything it may send, and the engine checks it for you. Only a value that can't be listed, like a drawing, needs its own check in `authorise` in `app/engine.js`. Existing blocks never need that.

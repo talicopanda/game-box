@@ -17,15 +17,15 @@ function newRound(s, rng) {
 }
 
 function card(s, seat) {
-  if (seat === s.host) return { t: "secret", label: L("You answer the questions. The word is", "Você responde às perguntas. A palavra é"), text: s.item.word, sub: L("Say only “yes”, “no” or “I don't know”.", "Diga só “sim”, “não” ou “não sei”.") };
-  if (seat === s.insider) return { t: "secret", tone: "bad", label: L("You're the insider. The word is", "Você é o infiltrado. A palavra é"), text: s.item.word, sub: L("Nudge them towards it without looking like you know.", "Leve todos até ela sem parecer que você sabe.") };
-  return { t: "secret", label: s.cats[s.item.category], text: L("You know nothing", "Você não sabe de nada"), sub: L("Ask yes or no questions. Someone here already knows the word.", "Faça perguntas de sim ou não. Alguém aqui já sabe a palavra.") };
+  if (seat === s.host) return { t: "secret", label: L("You answer the questions. The word is", "Você responde as perguntas. A palavra é", "Tú respondes las preguntas. La palabra es"), text: s.item.word, sub: L("Say only “yes”, “no” or “I don't know”.", "Fale só “sim”, “não” ou “não sei”.", "Di solo “sí”, “no” o “no sé”.") };
+  if (seat === s.insider) return { t: "secret", tone: "bad", label: L("You're the insider. The word is", "Você é o infiltrado. A palavra é", "Eres el infiltrado. La palabra es"), text: s.item.word, sub: L("Nudge them toward it without looking like you know.", "Ajude o pessoal a chegar nela sem dar na cara que você sabe.", "Llévalos hacia ella sin que se note que la sabes.") };
+  return { t: "secret", label: s.cats[s.item.category], text: L("You know nothing", "Você não sabe de nada", "No sabes nada"), sub: L("Ask yes-or-no questions. Someone here already knows the word.", "Faça perguntas de sim ou não. Alguém aqui já sabe a palavra.", "Haz preguntas de sí o no. Alguien aquí ya sabe la palabra.") };
 }
 
 export default {
   id: "inside",
-  name: L("Inside Job", "Cartas Marcadas"),
-  tagline: L("Guess the word together. One of you already knows it.", "Adivinhem a palavra juntos. Alguém já sabe qual é."),
+  name: L("Inside Job", "Infiltrado", "Infiltrado"),
+  tagline: L("Find a secret word with yes-or-no questions. One of you knew it all along: find the word, then find them.", "Achem uma palavra secreta com perguntas de sim ou não. Alguém já sabia qual era: descubram quem.", "Encuentren una palabra secreta con preguntas de sí o no. Alguien ya la sabía: descubran quién."),
   min: 4,
   max: 10,
   best: [5, 8],
@@ -33,13 +33,13 @@ export default {
   vibes: ["brain", "bluff", "talk"],
   content: "impostor.json",
   how: [
-    L("One person knows a secret word and answers yes or no questions about it.", "Uma pessoa sabe a palavra secreta e responde a perguntas de sim ou não."),
-    L("Find the word before time runs out. A secret insider knows it too, and is quietly steering you.", "Descubram a palavra antes de o tempo acabar. Um infiltrado também sabe e guia vocês em silêncio."),
-    L("Got the word? Now work out who was helping a bit too well.", "Acharam a palavra? Agora descubram quem ajudou bem demais."),
+    L("One person knows a secret word and answers yes-or-no questions about it.", "Uma pessoa sabe a palavra secreta e responde perguntas de sim ou não.", "Una persona sabe la palabra secreta y responde preguntas de sí o no."),
+    L("Find the word before time runs out. A secret insider knows it too, and is quietly steering you.", "Descubram a palavra antes do tempo acabar. Um infiltrado também sabe e ajuda na surdina.", "Descubran la palabra antes de que se acabe el tiempo. Un infiltrado la sabe y los guía en secreto."),
+    L("Got the word? Now figure out who was helping a bit too well.", "Acharam a palavra? Agora descubram quem ajudou bem demais.", "¿La encontraron? Ahora descubran quién ayudó demasiado bien."),
   ],
   options: [
-    { id: "minutes", label: L("Time to find it", "Tempo para descobrir"), default: 4, values: [3, 4, 5].map((n) => ({ value: n, label: L(`${n} min`, `${n} min`) })) },
-    { id: "categories", type: "categories", label: L("Words about", "Palavras sobre"), default: null },
+    { id: "minutes", label: L("Time limit", "Tempo pra descobrir", "Tiempo para descubrirla"), default: 4, values: [3, 4, 5].map((n) => ({ value: n, label: L(`${n} min`, `${n} min`, `${n} min`) })) },
+    { id: "categories", type: "categories", label: L("Words about", "Palavras sobre", "Palabras sobre"), default: null },
   ],
 
   setup({ players, options, content, deck, rng }) {
@@ -56,39 +56,39 @@ export default {
   secret: (s, seat) => (["ready", "ask"].includes(s.phase) ? [card(s, seat)] : null),
 
   view(s, seat) {
-    if (isVoting(s)) return voteView(s, seat, L("Who already knew the word?", "Quem já sabia a palavra?"));
+    if (isVoting(s)) return voteView(s, seat, L("Who already knew the word?", "Quem já sabia a palavra?", "¿Quién ya sabía la palabra?"));
     const host = s.players[s.host].name;
     switch (s.phase) {
       case "deal":
-        return { blocks: [card(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi"), do: { type: "seen" }, kind: "primary", peek: true }] }] };
+        return { blocks: [card(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi", "Entendido"), do: { type: "seen" }, kind: "primary", peek: true }] }] };
       case "ready":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Round {n}", "Rodada {n}", { n: s.round }) },
+            { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
             { t: "crown", seats: [s.host], plain: true },
-            { t: "title", text: L("{who} answers yes or no", "{who} responde sim ou não", { who: host }) },
-            { t: "text", text: L("Everyone else asks, in any order. Listen for anyone who sounds a little too clever.", "Os outros perguntam, em qualquer ordem. De olho em quem parecer esperto demais.") },
-            { t: "buttons", items: [{ label: L("Start the clock", "Começar"), do: { type: "start" }, by: s.host, kind: "primary" }] },
+            { t: "title", text: L("{who} answers yes or no", "{who} responde sim ou não", "{who} responde sí o no", { who: host }) },
+            { t: "text", text: L("Everyone else asks, in any order. Watch for anyone whose questions are a little too good.", "Os outros perguntam, em qualquer ordem. De olho em quem perguntar bem demais.", "Los demás preguntan, en cualquier orden. Ojo con quien pregunte demasiado bien.") },
+            { t: "buttons", items: [{ label: L("Start the clock", "Começar", "Empezar"), do: { type: "start" }, by: s.host, kind: "primary" }] },
           ],
         };
       case "ask":
         return {
           blocks: [
             { t: "timer", endsAt: s.endsAt, total: s.minutes * 60 },
-            { t: "card", label: L("It's something from", "É alguma coisa de"), text: s.cats[s.item.category], big: true },
-            { t: "text", text: L("Ask **{who}** yes or no questions. Shout the word as soon as you know it.", "Façam a **{who}** perguntas de sim ou não. Gritem a palavra assim que souberem.", { who: host }) },
+            { t: "card", label: L("It has to do with", "Tem a ver com", "Tiene que ver con"), text: s.cats[s.item.category], big: true },
+            { t: "text", text: L("Ask **{who}** yes-or-no questions. Shout the word as soon as you know it.", "Façam perguntas de sim ou não pra **{who}**. Gritem a palavra assim que descobrirem.", "Háganle a **{who}** preguntas de sí o no. Griten la palabra apenas la descubran.", { who: host }) },
             { t: "buttons", items: [
-              { label: L("They found the word", "Acharam a palavra"), do: { type: "found", value: true }, by: s.host, kind: "good" },
-              { label: L("Out of time", "Acabou o tempo"), do: { type: "found", value: false }, by: s.host, kind: "quiet" },
+              { label: L("They found the word", "Acharam a palavra", "Encontraron la palabra"), do: { type: "found", value: true }, by: s.host, kind: "good" },
+              { label: L("Out of time", "Acabou o tempo", "Se acabó el tiempo"), do: { type: "found", value: false }, by: s.host, kind: "quiet" },
             ] },
           ],
         };
       case "accuseIntro":
         return {
           blocks: [
-            { t: "card", label: L("You found it", "Vocês acharam"), text: s.item.word, big: true },
-            { t: "title", text: L("One of you knew all along.", "Alguém sabia desde o começo.") },
-            { t: "text", text: L("Whose questions were too good? {who} is in the clear.", "De quem eram as perguntas boas demais? {who} está fora de suspeita.", { who: host }) },
+            { t: "card", label: L("You found it", "Vocês acharam", "La encontraron"), text: s.item.word, big: true },
+            { t: "title", text: L("One of you knew all along.", "Alguém sabia desde o começo.", "Alguien la sabía desde el principio.") },
+            { t: "text", text: L("Whose questions were too good? {who} is in the clear.", "Quem fez perguntas boas demais? {who} está fora de suspeita.", "¿Quién hizo preguntas demasiado buenas? {who} está fuera de sospecha.", { who: host }) },
             voteButtons(),
           ],
         };
@@ -99,12 +99,12 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: caught ? "confetti" : "boom" },
-            { t: "eyebrow", text: s.found ? L("The insider was {who}", "O infiltrado era {who}", { who }) : L("Nobody scores", "Ninguém pontua") },
-            { t: "title", big: true, text: !s.found ? L("Out of time", "Acabou o tempo") : caught ? L("Caught!", "Pegaram!") : L("{who} fooled you all", "{who} enganou todo mundo", { who }) },
-            { t: "card", label: L("The word", "A palavra"), text: s.item.word, sub: s.found ? undefined : L("{who} knew it and couldn't get you there.", "{who} sabia e não conseguiu levar vocês até ela.", { who }) },
+            { t: "eyebrow", text: s.found ? L("The insider was {who}", "O infiltrado era {who}", "El infiltrado era {who}", { who }) : L("Nobody scores", "Ninguém marca ponto", "Nadie suma puntos") },
+            { t: "title", big: true, text: !s.found ? L("Out of time", "Acabou o tempo", "Se acabó el tiempo") : caught ? L("Caught!", "Pegaram no flagra!", "¡Qué buen ojo!") : L("{who} fooled you all", "{who} enganou todo mundo", "{who} engañó a toda la mesa", { who }) },
+            { t: "card", label: L("The word", "A palavra", "La palabra"), text: s.item.word, sub: s.found ? undefined : L("{who} knew it and couldn't get you there.", "{who} sabia, mas a ajuda não bastou.", "{who} la sabía, pero la ayuda no alcanzó.", { who }) },
             ...ballotBlocks(s),
             scoreBlock(s),
-            { t: "buttons", items: [{ label: L("Next round", "Próxima rodada"), do: { type: "next" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary" }] },
           ],
         };
       }

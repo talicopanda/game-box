@@ -21,14 +21,14 @@ function newRound(s, rng) {
 function card(s, seat) {
   const category = s.cats[s.item.category].name;
   return seat === s.outsider
-    ? { t: "secret", tone: "bad", label: category, text: L("You're out of the loop", "Você está por fora"), sub: L("Bluff through the questions and work out what it is.", "Enrole nas respostas e descubra o que é.") }
-    : { t: "secret", label: category, text: s.item.word, sub: L("One person doesn't know this. Don't make it easy.", "Uma pessoa não sabe disso. Não facilite.") };
+    ? { t: "secret", tone: "bad", label: category, text: L("You're out of the loop", "Você está por fora", "No tienes ni idea"), sub: L("Bluff through the questions and figure out what it is.", "Enrole nas respostas e descubra o que é.", "Inventa tus respuestas y descubre qué es.") }
+    : { t: "secret", label: category, text: s.item.word, sub: L("One person doesn't know this. Don't make it easy.", "Uma pessoa não sabe disso. Não facilite.", "Una persona no sabe esto. No se la pongas fácil.") };
 }
 
 export default {
   id: "loop",
-  name: L("Out of the Loop", "Por Fora"),
-  tagline: L("Awkward questions. One person winging every answer.", "Perguntas estranhas. Alguém inventando todas as respostas."),
+  name: L("Out of the Loop", "Por Fora", "Ni idea"),
+  tagline: L("Answer odd questions about a secret word. One person doesn't know it and has to bluff.", "Respondam perguntas estranhas sobre uma palavra secreta. Uma pessoa não sabe qual é e precisa blefar.", "Respondan preguntas raras sobre una palabra secreta. Una persona no la sabe y tiene que fingir."),
   min: 3,
   max: 12,
   best: [4, 8],
@@ -36,11 +36,11 @@ export default {
   vibes: ["bluff", "talk"],
   content: "loop.json",
   how: [
-    L("Everyone knows the secret thing except one person, who only knows the category.", "Todo mundo sabe o segredo, menos uma pessoa, que só conhece a categoria."),
-    L("The app tells you who asks whom, and what to ask. Answer honestly but not too honestly.", "O app diz quem pergunta para quem, e o quê. Responda com sinceridade, mas nem tanta."),
-    L("Vote on who's bluffing. They still score by picking the right answer from six.", "Votem em quem está blefando. A pessoa ainda pontua se acertar entre seis opções."),
+    L("Everyone knows the secret word except one person, who only knows the category.", "Todo mundo sabe a palavra secreta, menos uma pessoa, que só sabe a categoria.", "Todos saben la palabra secreta, menos una persona, que solo sabe la categoría."),
+    L("The app tells you who asks who, and what. Be honest, but not too honest.", "O app diz quem pergunta pra quem, e o quê. Responda com sinceridade, mas nem tanta.", "La app dice quién le pregunta a quién, y qué. Responde con sinceridad, pero no tanta."),
+    L("Vote on who's bluffing. They can still score by spotting the word among six.", "Votem em quem está blefando. Essa pessoa ainda pontua se achar a palavra entre seis.", "Voten por quien está fingiendo. Esa persona aún suma si encuentra la palabra entre seis."),
   ],
-  options: [{ id: "categories", type: "categories", label: L("Topics", "Assuntos"), default: null }],
+  options: [{ id: "categories", type: "categories", label: L("Topics", "Assuntos", "Temas"), default: null }],
 
   setup({ players, content, deck, rng }) {
     const s = {
@@ -55,26 +55,26 @@ export default {
   secret: (s, seat) => (["result", "deal", "unmask"].includes(s.phase) ? null : [card(s, seat)]),
 
   view(s, seat) {
-    if (isVoting(s)) return voteView(s, seat, L("Who's out of the loop?", "Quem está por fora?"));
+    if (isVoting(s)) return voteView(s, seat, L("Who's out of the loop?", "Quem está por fora?", "¿Quién no tiene ni idea?"));
     const n = s.players.length;
     switch (s.phase) {
       case "deal":
-        return { blocks: [card(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi"), do: { type: "seen" }, kind: "primary", peek: true }] }] };
+        return { blocks: [card(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi", "Entendido"), do: { type: "seen" }, kind: "primary", peek: true }] }] };
       case "ask":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Question {a} of {b}", "Pergunta {a} de {b}", { a: s.q + 1, b: s.questions.length }) },
-            { t: "pair", a: s.ring[s.q % n], b: s.ring[(s.q + 1) % n], link: L("asks", "pergunta para") },
+            { t: "eyebrow", text: L("Question {a} of {b}", "Pergunta {a} de {b}", "Pregunta {a} de {b}", { a: s.q + 1, b: s.questions.length }) },
+            { t: "pair", a: s.ring[s.q % n], b: s.ring[(s.q + 1) % n], link: L("asks", "pergunta pra", "le pregunta a") },
             { t: "card", text: s.questions[s.q], big: true },
-            { t: "buttons", items: [{ label: L("Next question", "Próxima pergunta"), do: { type: "asked" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Next question", "Próxima pergunta", "Siguiente pregunta"), do: { type: "asked" }, kind: "primary" }] },
           ],
         };
       case "free":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Open floor", "Palavra aberta") },
-            { t: "title", text: L("Anyone can ask anyone anything.", "Qualquer um pergunta o que quiser a qualquer um.") },
-            { t: "text", text: L("Follow up on the shifty answers. When you've heard enough, vote.", "Cutuquem as respostas suspeitas. Quando bastar, votem.") },
+            { t: "eyebrow", text: L("Open floor", "Perguntas livres", "Preguntas libres") },
+            { t: "title", text: L("Anyone can ask anyone anything.", "Perguntem o que quiserem pra quem quiserem.", "Pregunten lo que sea a quien sea.") },
+            { t: "text", text: L("Follow up on the shifty answers. When you've heard enough, vote.", "Insistam nas respostas suspeitas. Quando já der pra decidir, votem.", "Insistan en las respuestas sospechosas. Cuando ya puedan decidir, voten.") },
             voteButtons(),
           ],
         };
@@ -83,10 +83,10 @@ export default {
         return {
           tone: "color",
           blocks: [
-            { t: "eyebrow", text: s.accused[0] === s.outsider ? L("You got them", "Vocês acertaram") : L("Wrong person!", "Pessoa errada!") },
-            { t: "title", big: true, text: L("{who} was out of the loop", "{who} estava por fora", { who }) },
-            { t: "text", text: L("{who}, what were they talking about?", "{who}, do que eles estavam falando?", { who }) },
-            { t: "pick", do: "guess", by: s.outsider, options: s.choices, confirm: L("Final answer", "Resposta final") },
+            { t: "eyebrow", text: s.accused[0] === s.outsider ? L("You got them", "Vocês acertaram", "Acertaron") : L("Wrong person!", "Pessoa errada!", "¡Persona equivocada!") },
+            { t: "title", big: true, text: L("{who} was out of the loop", "{who} estava por fora", "{who} no tenía ni idea", { who }) },
+            { t: "text", text: L("{who}, what were they talking about?", "{who}, do que o pessoal estava falando?", "{who}, ¿de qué estaban hablando?", { who }) },
+            { t: "pick", do: "guess", by: s.outsider, options: s.choices, confirm: L("Final answer", "Resposta final", "Respuesta final") },
           ],
         };
       }
@@ -96,11 +96,11 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: right ? "confetti" : "boom" },
-            { t: "title", big: true, text: right ? L("Nailed it!", "Na mosca!") : L("Not even close", "Passou longe") },
-            { t: "card", label: L("It was", "Era"), text: s.item.word, big: true, sub: right ? undefined : L("{who} said “{w}”", "{who} disse “{w}”", { who: s.players[s.outsider].name, w: s.choices.find((c) => c.value === s.guess).label }) },
+            { t: "title", big: true, text: right ? L("Nailed it!", "Na mosca!", "¡Justo en el clavo!") : L("Not even close", "Passou longe", "Ni cerca") },
+            { t: "card", label: L("It was", "Era", "Era"), text: s.item.word, big: true, sub: right ? undefined : L("{who} said “{w}”", "{who} disse “{w}”", "{who} dijo “{w}”", { who: s.players[s.outsider].name, w: s.choices.find((c) => c.value === s.guess).label }) },
             ...ballotBlocks(s),
             scoreBlock(s),
-            { t: "buttons", items: [{ label: L("Next round", "Próxima rodada"), do: { type: "next" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary" }] },
           ],
         };
       }

@@ -28,6 +28,7 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 - A **pid** is a phone's long random id. It lets someone rejoin their seat, so it is private: never send it to another phone.
 - `mySeats()` in `session.js` lists the seats a phone speaks for. A shared phone has all of them. A host has their own, plus anyone without a phone or whose phone dropped out. A guest has one.
 - With several seats, `screen()` returns `handoff` (pass the phone), `middle` (put it down) or `view`.
+- Games with `phones` are different: a host keeps their own screen even when looking after somebody whose phone dropped out, because those screens are never passed around. The missing player's cards wait for them.
 - Someone who joins mid-game has no seat and watches the shared screen until the next game.
 
 ## Addresses
@@ -63,6 +64,7 @@ Codes are four consonants. `openRoom` and `joinRoom` in `net/room.js` hide which
 | Guest to host | `hello` (pid, name, emoji, color), `act` (action, key), `ping`, `bye` |
 | Host to guest | `sync` (everything to draw), `pong`, `who` (please say hello again), `full`, `removed`, `closed` |
 
+- Drawings are the largest messages. The relay refuses anything over 128 KB, so drawings have limits (`INK` in `app/engine.js`), and a test checks the longest game still fits.
 - `sync` is the whole screen every time, never a difference, so a lost message fixes itself. Build it only in `frameFor`.
 - Guests ping every 4 seconds. After 13 seconds of silence either side treats the other as gone; guests reconnect by themselves.
 - Everything from a guest is untrusted. `onMessage` in `session.js` checks identity and looks, and `authorise` checks actions.

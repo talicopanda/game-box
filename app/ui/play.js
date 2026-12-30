@@ -1,6 +1,6 @@
 import { gameById } from "../games/index.js";
 import { buzz, COLORS, keepAwake, play, tx, unlockAudio, _ } from "../lib.js";
-import { act, canUndo, finishGame, leaveRoom, peekAt, people, playAgain, putAway, screen, session, settleDown, takeOver, undo, unlock } from "../session.js";
+import { act, canUndo, switchAloud, finishGame, leaveRoom, peekAt, people, playAgain, putAway, screen, session, settleDown, takeOver, undo, unlock } from "../session.js";
 import { Art, themeStyle } from "./art.js";
 import { Blocks, Face } from "./blocks.js";
 import { cx, html, Icon, swap, useEffect, usePaint, useState } from "./h.js";
@@ -10,19 +10,19 @@ import { Sheet } from "./sheet.js";
 
 function Handoff({ person, onReady, text }) {
   return html`<section class="handoff" style=${`--c:${COLORS[person.color]}`} key=${person.name}>
-    <p class="eyebrow">${_("Pass the phone to", "Passe o celular para")}</p>
+    <p class="eyebrow">${_("Pass the phone to", "Passe o celular pra", "Pasa el celular a")}</p>
     <${Face} person=${person} size="xxl" />
     <h1>${person.name}</h1>
-    <p>${text ?? _("Everyone else, look away.", "Os outros, olhem para o lado.")}</p>
-    <div class="foot"><button class="btn ink" onClick=${() => { unlockAudio(); play("tap"); buzz(); onReady(); }}>${_(`I'm ${person.name}`, `Sou eu, ${person.name}`)}</button></div>
+    <p>${text ?? _("Everyone else, look away.", "O resto, sem espiar.", "Los demás, sin mirar.")}</p>
+    <div class="foot"><button class="btn ink" onClick=${() => { unlockAudio(); play("tap"); buzz(); onReady(); }}>${_(`I'm ${person.name}`, `Sou eu, ${person.name}`, `Aquí ${person.name}`)}</button></div>
   </section>`;
 }
 
 const Middle = () => html`<section class="handoff middle">
   <span class="middle-icon" aria-hidden="true">📱</span>
-  <h1>${_("Phone in the middle", "Celular no meio")}</h1>
-  <p>${_("Everyone should be able to see this next bit.", "Todo mundo precisa ver a próxima parte.")}</p>
-  <div class="foot"><button class="btn ink" onClick=${() => { play("tap"); buzz(); settleDown(); }}>${_("We're ready", "Pode mostrar")}</button></div>
+  <h1>${_("Phone in the middle", "Celular no meio", "Celular al centro")}</h1>
+  <p>${_("Everyone gets to see this part.", "Essa parte é pra todo mundo ver.", "Esta parte es para que la vean todos.")}</p>
+  <div class="foot"><button class="btn ink" onClick=${() => { play("tap"); buzz(); settleDown(); }}>${_("We're ready", "Pode mostrar", "A ver")}</button></div>
 </section>`;
 
 function PeekSheet({ now, onClose }) {
@@ -31,10 +31,10 @@ function PeekSheet({ now, onClose }) {
   const shared = Boolean(now.peekers);
   const blocks = shared ? who != null && ready && peekAt(who) : now.secret;
   const ctx = { players: now.players, view: { private: true }, act() {} };
-  return html`<${Sheet} title=${_("Peek at your card", "Ver sua carta")} onClose=${onClose}>
+  return html`<${Sheet} title=${_("Peek at your card", "Espiar sua carta", "Mirar tu carta")} onClose=${onClose}>
     ${shared && who == null && html`<div class="options people">${now.peekers.map((seat) => html`<button class="option" style=${`--c:${COLORS[now.players[seat].color]}`} onClick=${() => setWho(seat)}><span class="person"><${Face} person=${now.players[seat]} /><span class="person-name">${now.players[seat].name}</span></span></button>`)}</div>`}
-    ${shared && who != null && !ready && html`<p class="text">${_(`Hand the phone to ${now.players[who].name}.`, `Entregue o celular a ${now.players[who].name}.`)}</p><button class="btn primary" onClick=${() => setReady(true)}>${_(`I'm ${now.players[who].name}`, `Sou eu, ${now.players[who].name}`)}</button>`}
-    ${blocks && html`<${Blocks} blocks=${blocks} ctx=${ctx} /><button class="btn quiet" onClick=${onClose}>${_("Done", "Pronto")}</button>`}
+    ${shared && who != null && !ready && html`<p class="text">${_(`Hand the phone to ${now.players[who].name}.`, `Passe o celular pra ${now.players[who].name}.`, `Pasa el celular a ${now.players[who].name}.`)}</p><button class="btn primary" onClick=${() => setReady(true)}>${_(`I'm ${now.players[who].name}`, `Sou eu, ${now.players[who].name}`, `Aquí ${now.players[who].name}`)}</button>`}
+    ${blocks && html`<${Blocks} blocks=${blocks} ctx=${ctx} /><button class="btn quiet" onClick=${onClose}>${_("Done", "Pronto", "Listo")}</button>`}
   <//>`;
 }
 
@@ -45,18 +45,21 @@ function Menu({ now, onClose }) {
   return html`<${Sheet} title=${tx(game.name)} onClose=${onClose}>
     <ol class="how">${game.how.map((line) => html`<li>${tx(line)}</li>`)}</ol>
     <${Toggles} />
-    ${away.map((person) => html`<button class="btn plain" key=${person.pid} onClick=${() => { takeOver(person.pid); onClose(); }}>${_(`${person.name} dropped out: play their turn here`, `${person.name} caiu: jogar a vez aqui`)}</button>`)}
-    ${canUndo() && html`<button class="btn plain" onClick=${() => { undo(); onClose(); }}>↩ ${_("Undo the last answer", "Desfazer a última resposta")}</button>`}
+    ${away.map((person) => html`<button class="btn plain" key=${person.pid} onClick=${() => { takeOver(person.pid); onClose(); }}>${_(`${person.name} dropped out: play their turn here`, `${person.name} caiu: jogar por aqui`, `${person.name} se desconectó: jugar desde aquí`)}</button>`)}
+    ${canUndo() && html`<button class="btn plain" onClick=${() => { undo(); onClose(); }}>↩ ${_("Undo the last answer", "Desfazer a última resposta", "Deshacer la última respuesta")}</button>`}
+    ${!guest && game.aloud && !session.game.state.over && html`<button class="btn plain" onClick=${() => { switchAloud(); onClose(); }}>${session.game.state.aloud
+      ? _("Go back to typing", "Voltar a escrever", "Volver a escribir")
+      : _("Play out loud, no typing", "Jogar em voz alta, sem escrever", "Jugar en voz alta, sin escribir")}</button>`}
     ${session.room && html`<${RoomBadge} />`}
     ${guest
-      ? html`<button class="btn quiet" onClick=${() => { leaveRoom(); swap(""); }}>${_("Leave the room", "Sair da sala")}</button>`
-      : html`${session.role === "solo" && html`<button class="btn plain" onClick=${() => swap("")}>${_("Pause and see other games", "Pausar e ver outros jogos")}</button>`}
-          <button class="btn quiet" onClick=${() => { finishGame(); onClose(); }}>${_("End this game", "Encerrar este jogo")}</button>`}
+      ? html`<button class="btn quiet" onClick=${() => { leaveRoom(); swap(""); }}>${_("Leave the room", "Sair da sala", "Salir de la sala")}</button>`
+      : html`${session.role === "solo" && html`<button class="btn plain" onClick=${() => swap("")}>${_("Pause and see other games", "Pausar e ver outros jogos", "Pausar y ver otros juegos")}</button>`}
+          <button class="btn quiet" onClick=${() => { finishGame(); onClose(); }}>${_("End this game", "Encerrar o jogo", "Terminar el juego")}</button>`}
   <//>`;
 }
 
 const Waiting = ({ now }) => html`<div class="waiting" role="status">
-  <p>${now.view.waiting.length === 1 ? _("Waiting for", "Esperando") : _(`Waiting for ${now.view.waiting.length}`, `Esperando ${now.view.waiting.length}`)}</p>
+  <p>${now.view.waiting.length === 1 ? _("Waiting for", "Esperando", "Esperando a") : _(`Waiting for ${now.view.waiting.length}`, `Esperando ${now.view.waiting.length}`, `Esperando a ${now.view.waiting.length}`)}</p>
   <span class="faces">${now.view.waiting.map((seat) => html`<span class="person" key=${seat}><${Face} person=${now.players[seat]} size="s" />${now.view.waiting.length < 5 && html`<span class="person-name">${now.players[seat].name}</span>`}</span>`)}</span>
 </div>`;
 
@@ -69,13 +72,13 @@ function View({ now }) {
     act: (action) => act(action, { seat, key: view.key }),
   };
   return html`<section class=${cx("view", view.steady && "steady")}>
-    ${view.waiting && !view.blocks.length && html`<p class="eyebrow">${_("All set", "Tudo certo")}</p><h1 class="title big">${_("Locked in.", "Confirmado.")}</h1>`}
+    ${view.waiting && !view.blocks.length && html`<p class="eyebrow">${_("All set", "Tudo certo", "Todo listo")}</p><h1 class="title big">${_("You're locked in.", "Sua parte tá feita.", "Tu parte está lista.")}</h1>`}
     <${Blocks} blocks=${view.blocks} ctx=${ctx} />
     ${view.waiting && html`<${Waiting} now=${now} />`}
     ${view.over && (host
-      ? html`<div class="foot"><button class="btn primary" onClick=${playAgain}>${_("Play again", "Jogar de novo")}</button>
-          <button class="btn quiet" onClick=${() => { putAway(); swap(""); }}>${_("Pick another game", "Escolher outro jogo")}</button></div>`
-      : html`<p class="hint">${_(`${hostName} is picking what's next.`, `${hostName} está escolhendo o próximo.`)}</p>`)}
+      ? html`<div class="foot"><button class="btn primary" onClick=${playAgain}>${_("Play again", "Jogar de novo", "Jugar otra vez")}</button>
+          <button class="btn quiet" onClick=${() => { putAway(); swap(""); }}>${_("Pick another game", "Escolher outro jogo", "Elegir otro juego")}</button></div>`
+      : html`<p class="hint">${_(`${hostName} is picking what's next.`, `${hostName} tá escolhendo o próximo.`, `${hostName} está eligiendo el siguiente.`)}</p>`)}
   </section>`;
 }
 
@@ -94,10 +97,10 @@ export function Play() {
   return html`<main class=${cx("play", `tone-${tone}`)} style=${`${themeStyle(now.id)};${now.mode === "handoff" ? `--g:${COLORS[now.players[now.seat].color]};--g-ink:#1b1226` : ""}`}>
     <header class="topbar">
       <span class="topbar-game"><${Art} id=${now.id} /><span>${tx(gameById(now.id).name)}</span></span>
-      ${canPeek && html`<button class="pill" onClick=${() => setSheet("peek")}>👀 ${_("My card", "Carta")}</button>`}
+      ${canPeek && html`<button class="pill" onClick=${() => setSheet("peek")}>👀 ${_("My card", "Carta", "Mi carta")}</button>`}
       <button class="icon-btn" onClick=${() => setSheet("menu")} aria-label="Menu"><${Icon} name="menu" /></button>
     </header>
-    ${session.room && session.room.status === "reconnecting" && html`<p class="banner" role="status">${_("Reconnecting…", "Reconectando…")}</p>`}
+    ${session.room && session.room.status === "reconnecting" && html`<p class="banner" role="status">${_("Reconnecting…", "Reconectando…", "Reconectando…")}</p>`}
     <div class="stage" key=${key}>
       ${now.mode === "handoff" ? html`<${Handoff} person=${now.players[now.seat]} onReady=${() => unlock(now.seat)} />`
         : now.mode === "middle" ? html`<${Middle} />`

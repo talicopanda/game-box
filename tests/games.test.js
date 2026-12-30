@@ -2,17 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fit, GAMES, gameById } from "../app/games/index.js";
 import { optionValues } from "../app/engine.js";
-import { offers, seeded, table } from "./helpers.js";
+import { LANGS, offers, seeded, table } from "./helpers.js";
 
-const BLOCKS = new Set(["eyebrow", "title", "text", "note", "card", "secret", "buttons", "pick", "input", "dial", "order", "order-line", "people", "bars", "timer", "scores", "podium", "pair", "sides", "split", "teams", "hearts", "scale", "numbers", "answers", "chips", "crown", "embers", "starter", "fx", "matches", "path"]);
+const BLOCKS = new Set(["eyebrow", "title", "text", "note", "card", "secret", "buttons", "pick", "input", "dial", "order", "order-line", "people", "bars", "timer", "scores", "podium", "pair", "sides", "split", "teams", "hearts", "scale", "numbers", "answers", "chips", "crown", "embers", "starter", "fx", "matches", "path", "draw", "sketch", "wires", "glyphs", "switches", "big-button", "maze", "table", "hand", "rules"]);
 
 function assertCopy(value, where) {
   if (value == null || typeof value !== "object") return;
   if (Array.isArray(value)) return value.forEach((item, i) => assertCopy(item, `${where}[${i}]`));
-  if ("en" in value || "pt" in value) {
-    for (const lang of ["en", "pt"]) {
+  if (LANGS.some((lang) => lang in value)) {
+    for (const lang of LANGS) {
       assert.ok(typeof value[lang] === "string" && value[lang].trim(), `${where} is missing ${lang}`);
-      assert.doesNotMatch(value[lang], /undefined|null|NaN|\[object|\{\w+\}/, `${where} has a hole: ${value[lang]}`);
+      assert.doesNotMatch(value[lang], /undefined|null|NaN|\[object|\{\w+\}|TODO/, `${where} has a hole: ${value[lang]}`);
     }
     return;
   }
@@ -27,6 +27,12 @@ function checkView(view, where) {
   }
 }
 
+// The parts of a shared screen that this seat is allowed to use.
+function mine(view, seat) {
+  const may = (thing) => thing.open || thing.by === seat;
+  return { blocks: view.blocks.map((block) => (block.t === "buttons" ? { ...block, items: block.items.filter(may) } : block)).filter((block) => (block.t === "buttons" ? block.items.length : block.do && may(block))) };
+}
+
 // Bots that only know what their own screen offers. If they can always keep going, so can people.
 async function play(game, n, seed, options, steps = 700) {
   const t = await table(game, n, { seed, options });
@@ -36,8 +42,11 @@ async function play(game, n, seed, options, steps = 700) {
     const where = `${game.id} n=${n} seed=${seed} ${t.state.phase}`;
     const pending = t.pending();
     [...t.state.players.keys(), null].forEach((seat) => checkView(t.view(seat), `${where} seat=${seat}`));
-    const seat = pending.length ? pending[Math.floor(t.rng() * pending.length)] : null;
-    const moves = offers(t.view(seat), t.rng);
+    // With a phone each, anybody may have something to do at any moment.
+    const free = game.phones === true ? [...t.state.players.keys()].filter((one) => mine(t.view(one), one).blocks.length) : [null];
+    const crowd = pending.length ? pending : free;
+    const seat = crowd[Math.floor(t.rng() * crowd.length)];
+    const moves = offers(game.phones === true && !pending.length ? mine(t.view(seat), seat) : t.view(seat), t.rng);
     assert.ok(moves.length, `${where}: seat ${seat} is stuck`);
     const [type, value] = moves[Math.floor(t.rng() * moves.length)];
     assert.ok(t.act(seat, type, value), `${where}: ${type} ${JSON.stringify(value)} was refused`);
@@ -62,6 +71,7 @@ for (const game of GAMES) {
 
   test(`${game.id}: catalogue entry is complete`, () => {
     for (const field of ["name", "tagline", "how", "options"]) assertCopy(game[field], `${game.id}.${field}`);
+    for (const lang of LANGS) assert.ok(game.tagline[lang].length >= 60 && game.tagline[lang].length <= 120, `${game.id}: the ${lang} description should say how it plays, in 60 to 120 characters`);
     assert.equal(game.how.length, 3);
     assert.ok(game.min >= 2 && game.max >= game.min && game.vibes.length);
     assert.ok(game.best[0] >= game.min && game.best[1] <= game.max && game.best[0] <= game.best[1]);
@@ -513,4 +523,324 @@ test("decks can be narrowed by difficulty, together with category", async () => 
   }
   const unrated = [{ id: "a" }, { id: "b" }];
   assert.equal(createDeck(unrated, { levels: [1] }).length, 2, "games without ratings ignore the filter");
+});
+
+const scribble = { p: [100, 100, 200, 200] };
+
+test("artist: the fake never receives the word, never starts, and can only draw one line", async () => {
+  for (let seed = 1; seed < 20; seed++) {
+    const t = await table(gameById("artist"), 5, { seed });
+    const { fake, order } = t.state;
+    const word = JSON.stringify(t.state.item.word);
+    const safe = () => assert.ok(!screens(t, [fake, null]).includes(word), `leaked in ${t.state.phase}`);
+    assert.notEqual(order[0], fake);
+    all(t).forEach((seat) => t.act(seat, "seen"));
+    assert.ok(!t.act(order[0], "line", [scribble, scribble]), "one line means one line");
+    assert.ok(!t.act(order[1], "line", [scribble]), "not their turn");
+    while (t.state.phase === "draw") { safe(); assert.ok(t.act(order[t.state.lines.length % 5], "line", [{ ...scribble, c: 99 }])); }
+    assert.equal(t.state.lines[0].c, t.state.players[order[0]].color, "the ink is the player's, whatever the phone says");
+    t.act(null, "point");
+    t.act(null, "accuse", fake);
+    assert.equal(t.state.phase, "steal");
+    safe();
+    t.act(null, "steal", seed % 2 === 0);
+    assert.equal(t.state.scores[fake], seed % 2 === 0 ? 2 : 0);
+  }
+});
+
+test("engine: drawings that are broken or too big are refused", async () => {
+  const t = await table(gameById("telephone"), 3, { options: { style: "one" } });
+  t.act(0, "write", "a cat");
+  for (const bad of [null, [], "x", [{ p: [1] }], [{ p: [1, 2, 3] }], [{ p: [-1, 5] }], [{ p: [1.5, 2] }], [{ p: ["1", 2] }], Array(81).fill(scribble), [{ p: Array(4000).fill(5) }]]) assert.ok(!t.act(1, "sketch", bad), JSON.stringify(bad)?.slice(0, 40));
+  assert.ok(t.act(1, "sketch", [{ ...scribble, junk: "x".repeat(99) }]));
+  assert.doesNotMatch(JSON.stringify(t.state), /xxx/);
+});
+
+test("artist: the longest possible game still fits in one relay message", async () => {
+  const t = await table(gameById("artist"), 10, { options: { laps: 3 } });
+  all(t).forEach((seat) => t.act(seat, "seen"));
+  const longest = [{ p: Array(800).fill(1000) }];
+  assert.ok(!t.act(null, "line", [{ p: Array(802).fill(1000) }]));
+  while (t.state.phase === "draw") assert.ok(t.act(null, "line", longest));
+  assert.ok(JSON.stringify(t.view(null)).length < 128 * 1024);
+});
+
+test("telephone: you only ever see the step just before yours", async () => {
+  const t = await table(gameById("telephone"), 5, { options: { style: "all" } });
+  for (let turn = 0; turn < 5; turn++) {
+    for (const seat of all(t)) {
+      const screen = JSON.stringify(t.view(seat));
+      const seen = [...screen.matchAll(/phrase-(\d)-(\d)/g)].map(([, step]) => Number(step));
+      assert.ok(seen.every((step) => step === turn - 1), `turn ${turn} saw ${seen}`);
+      if (turn % 2) assert.ok(t.act(seat, "sketch", [scribble]));
+      else assert.ok(t.act(seat, "write", `phrase-${turn}-${seat}`));
+    }
+  }
+  assert.equal(t.state.phase, "show");
+  t.state.books.forEach((book) => assert.equal(new Set(book.entries.map((entry) => entry.seat)).size, 5, "everyone touches every phrase once"));
+});
+
+test("same: herds score, ties don't, and the black sheep can't win", async () => {
+  const play = async (words, options) => {
+    const t = await table(gameById("same"), words.length, { options });
+    words.forEach((word, seat) => t.act(seat, "word", word));
+    return t;
+  };
+  const herd = await play(["The Moon", "moon", "Moon!", "sun"]);
+  herd.act(null, "count");
+  assert.deepEqual(herd.state.scores, [1, 1, 1, 0]);
+  assert.equal(herd.state.sheep, 3);
+  const tie = await play(["a cat", "cat", "dog", "dog"]);
+  tie.act(null, "count");
+  assert.deepEqual(tie.state.scores, [0, 0, 0, 0]);
+  const merged = await play(["soda", "coke", "coke", "tea", "tea"]);
+  const index = (label) => merged.state.groups.findIndex((group) => group.label === label);
+  merged.act(null, "merge", [index("soda"), index("coke")]);
+  merged.act(null, "count");
+  assert.deepEqual(merged.state.scores, [1, 1, 1, 0, 0]);
+  const odd = await play(["a1", "b2", "c3", "c3"], { mode: "different" });
+  odd.act(null, "count");
+  assert.deepEqual(odd.state.scores, [1, 1, 0, 0]);
+
+  const sheep = await play(["x1", "x1", "x1", "y2"], { goal: 4 });
+  sheep.state.scores = [3, 0, 0, 9];
+  sheep.act(null, "count");
+  sheep.act(null, "next");
+  assert.ok(sheep.state.over);
+  assert.equal(sheep.view(null).blocks.find((block) => block.t === "podium").items[0].seat, 0);
+});
+
+test("same: answers stay hidden until everyone has written one", async () => {
+  const t = await table(gameById("same"), 3);
+  t.act(0, "word", "purple giraffes");
+  assert.doesNotMatch(screens(t, [1, 2, null]), /purple giraffes/);
+});
+
+test("murder: every character stays on their own phone, and the culprit is always at the table", async () => {
+  for (const story of ["murder_001", "murder_002", "murder_003"]) {
+    for (let n = 4; n <= 7; n++) {
+      const t = await table(gameById("murder"), n, { seed: n, options: { story } });
+      const who = t.state.cast.indexOf(t.state.story.culprit);
+      assert.ok(who >= 0);
+      const role = (seat) => t.state.story.cast[t.state.cast[seat]];
+      t.act(null, "read");
+      for (let act = 0; act < 3; act++) {
+        const check = () => all(t).forEach((seat) => {
+          const others = screens(t, all(t).filter((s) => s !== seat).concat(null));
+          for (const text of [role(seat).secret, ...role(seat).acts]) assert.ok(!others.includes(JSON.stringify(text)), `${story} leaked ${seat} in ${t.state.phase}`);
+          role(seat).acts.slice(act + 1).forEach((text) => assert.ok(!screens(t, [seat]).includes(JSON.stringify(text)), "no reading ahead"));
+        });
+        check();
+        all(t).forEach((seat) => t.act(seat, "seen"));
+        assert.equal(t.state.phase, "talk");
+        check();
+        t.state.story.evidence.slice(act + 1).flat().forEach((text) => assert.ok(!screens(t, [null]).includes(JSON.stringify(text))));
+        t.act(null, "read");
+      }
+      assert.equal(t.state.phase, "accuse");
+      all(t).forEach((seat) => t.act(seat, "accuse", seat === who ? (who + 1) % n : who));
+      assert.ok(t.state.caught);
+      assert.equal(t.state.scores[who], 0);
+    }
+  }
+});
+
+// What the person with the bomb should do next, worked out from the manual alone.
+async function defuseStep(t) {
+  const { route, wireAnswer } = await import("../app/games/defuse.js");
+  const { defuser, manual, parts, open } = t.state;
+  const part = parts[open];
+  const act = (type, value) => assert.ok(t.act(defuser, type, value), `${part.kind} ${type} ${value}`);
+  if (part.kind === "wires") act("cut", wireAnswer(manual.wires.rules, part.wires));
+  if (part.kind === "signs") {
+    const [row, ...more] = manual.signs.rows.filter((signs) => part.signs.every((sign) => signs.includes(sign)));
+    assert.equal(more.length, 0, "only one row may fit");
+    row.filter((sign) => part.signs.includes(sign)).forEach((sign) => act("sign", sign));
+  }
+  if (part.kind === "switches") {
+    const { on } = manual.switches.patterns.find(({ lamp }) => lamp === part.lamp);
+    on.forEach((up, i) => (part.batteries > 2 ? !up : up) && act("flip", i));
+    act("set");
+  }
+  if (part.kind === "button") {
+    const row = manual.button.rows.find(({ color }) => color === part.color);
+    const digit = part.number % 2 ? row.odd : row.even;
+    t.now = t.state.endsAt - (100 + digit) * 1000 + 300;
+    act("push", "push");
+  }
+  if (part.kind === "maze") {
+    const { open: walls } = manual.maze.maps.find(({ star }) => star === part.star);
+    const path = route(walls, part.at, part.goal);
+    path.slice(1).forEach((cell, i) => act("move", { 1: "right", "-1": "left", 5: "down", "-5": "up" }[cell - path[i]]));
+  }
+}
+
+test("defuse: following the manual always works, for every bomb", async () => {
+  for (let seed = 0; seed < 150; seed++) {
+    const t = await table(gameById("defuse"), 2 + (seed % 3), { seed, options: { level: 3 } });
+    t.act(1, "start");
+    for (let i = 0; i < 5; i++) await defuseStep(t);
+    assert.equal(t.state.phase, "end", `seed ${seed}`);
+    assert.ok(t.state.safe);
+    assert.equal(t.state.strikes, 0);
+  }
+});
+
+test("defuse: the bomb and the manual never meet on one screen", async () => {
+  for (let seed = 0; seed < 20; seed++) {
+    const t = await table(gameById("defuse"), 3, { seed, options: { level: 3 } });
+    t.act(0, "start");
+    const kinds = (seat) => t.view(seat).blocks.filter((block) => ["wires", "glyphs", "switches", "big-button", "maze", "path"].includes(block.t));
+    for (const { kind } of t.state.parts) {
+      t.act(0, "open", kind);
+      assert.ok(kinds(0).every((block) => block.do && !block.open), "no walls, no rules on the bomb");
+      assert.doesNotMatch(JSON.stringify(t.view(0)), /"want"|"digit"|"order"|"open":\[/);
+      [1, 2].forEach((seat) => { t.act(seat, "open", kind); assert.ok(kinds(seat).every((block) => !block.do)); });
+    }
+    assert.equal(kinds(null).length, 0, "nothing on the shared screen");
+    const pages = [1, 2].map((seat) => t.view(seat).blocks.find((block) => block.t === "pick").options.map((option) => option.value));
+    assert.equal(new Set(pages.flat()).size, 5, "between them, the experts have every page");
+    assert.ok(!t.act(1, "cut", 0), "experts can't touch the bomb");
+  }
+});
+
+test("defuse: three mistakes or no time ends it, and a phone can't end it early", async () => {
+  const t = await table(gameById("defuse"), 2);
+  t.act(0, "start");
+  t.act(0, "open", "signs");
+  const wrong = t.state.parts[t.state.open].order[1];
+  t.act(1, "timeup");
+  assert.equal(t.state.phase, "live", "the clock is still running");
+  for (let i = 0; i < 3; i++) assert.ok(t.act(0, "sign", wrong));
+  assert.equal(t.state.phase, "end");
+  assert.ok(!t.state.safe);
+  t.act(1, "next");
+  assert.equal(t.state.defuser, 1, "roles swap");
+  t.act(0, "start");
+  t.now = t.state.endsAt;
+  assert.ok(t.act(0, "timeup"));
+  assert.equal(t.state.phase, "end");
+});
+
+test("cards: every game deals, no card is ever lost or doubled, and hands stay private", async () => {
+  const { DEALS, makeDeck } = await import("../app/games/cards.js");
+  assert.equal(makeDeck({}).length, 52);
+  for (const [seed, kind] of Object.keys(DEALS).entries()) {
+    const t = await table(gameById("cards"), 4, { seed: seed + 1, options: { kind, hands: true } });
+    const count = () => {
+      const { pile, discard, table: laid, hands } = t.state;
+      const ids = [...pile, ...discard, ...laid.map((card) => card.id), ...hands.flat()];
+      assert.equal(new Set(ids).size, ids.length, `${kind}: a card was doubled`);
+      return ids.length;
+    };
+    const size = count();
+    if (kind === "hearts") assert.deepEqual(t.state.hands.map((hand) => hand.length), [13, 13, 13, 13]);
+    for (let i = 0; i < 300; i++) {
+      const seat = i % 4;
+      const moves = offers({ blocks: t.view(seat).blocks.filter((block) => block.t !== "buttons") }, t.rng);
+      const [type, value] = moves[Math.floor(t.rng() * moves.length)];
+      assert.ok(t.act(seat, type, value), `${kind}: ${type} ${JSON.stringify(value)}`);
+      assert.equal(count(), size, kind);
+      const hidden = [...t.state.pile, ...t.state.hands[seat], ...t.state.table.filter((card) => !card.up).map((card) => card.id)];
+      const others = screens(t, all(t).filter((s) => s !== seat).concat(null));
+      hidden.forEach((id) => assert.ok(!others.includes(`"${id}"`), `${kind}: ${id} was visible`));
+    }
+  }
+});
+
+test("cards: you can't play or give away a card you don't hold", async () => {
+  const t = await table(gameById("cards"), 3, { options: { hands: true } });
+  const [mine, theirs] = t.state.hands;
+  assert.ok(!t.act(0, "hand", { move: "play", cards: [theirs[0]] }));
+  assert.ok(!t.act(0, "hand", { move: "play", cards: [mine[0], mine[0]] }));
+  assert.ok(!t.act(0, "hand", { move: "give", cards: [mine[0]], to: 0 }));
+  assert.ok(!t.act(0, "hand", { move: "steal", cards: [mine[0]] }));
+  assert.ok(t.act(0, "hand", { move: "give", cards: [mine[0]], to: 1 }));
+  assert.ok(t.state.hands[1].includes(mine[0]));
+  assert.ok(!t.act(0, "ask"), "only the host deals again");
+});
+
+const spoken = GAMES.filter((game) => game.aloud);
+
+test("out loud: every game that asks people to type says so, unless writing is the game", () => {
+  assert.deepEqual(spoken.map((game) => game.id).sort(), ["ballpark", "bet", "dial", "fibs", "meld", "question", "same"]);
+  for (const game of spoken) assert.equal(game.options[0].id, "aloud", game.id);
+});
+
+test("out loud: nobody types, and switching at any moment never gets a game stuck", async () => {
+  for (const game of spoken) for (let seed = 1; seed < 12; seed++) {
+    const n = game.min + (seed % (game.max - game.min + 1));
+    const t = await table(game, n, { seed, options: { aloud: seed % 2 === 0 } });
+    let score = 0;
+    for (let i = 0; i < 300 && !t.state.over; i++) {
+      const where = `${game.id} n=${n} seed=${seed} ${t.state.phase}`;
+      if (t.rng() < 0.08) {
+        assert.ok(!t.act(0, "aloud"), "guests can't switch");
+        const before = t.state.aloud;
+        assert.ok(t.act(null, "aloud"));
+        assert.equal(t.state.aloud, !before);
+      }
+      const [seat = null] = t.pending();
+      const view = t.view(seat);
+      checkView(view, where);
+      if (t.state.aloud) assert.ok(!view.blocks.some((block) => block.t === "input"), `${where} still asks for typing`);
+      const moves = offers(view, t.rng);
+      assert.ok(t.act(seat, ...moves[Math.floor(t.rng() * moves.length)]), where);
+      const total = (t.state.scores ?? []).reduce((a, b) => a + b, 0);
+      assert.ok(total >= score, `${where}: switching lost points`);
+      score = total;
+    }
+  }
+});
+
+test("out loud: the game scores what the table taps", async () => {
+  const start = (id, n, options) => table(gameById(id), n, { options: { aloud: true, ...options } });
+  const same = await start("same", 4);
+  assert.deepEqual(same.pending(), []);
+  assert.ok(!same.act(null, "herd", [0]), "a herd is at least two");
+  assert.ok(!same.act(null, "herd", [0, 0]));
+  assert.ok(same.act(null, "herd", [0, 1, 3]));
+  assert.deepEqual(same.state.scores, [1, 1, 0, 1]);
+  assert.equal(same.state.sheep, 2);
+
+  const guess = await start("ballpark", 3);
+  assert.ok(!screens(guess, [0, null]).replace(/\D/g, " ").split(/\s+/).includes(String(guess.state.item.answer)), "the answer waits for the tap");
+  guess.act(null, "reveal");
+  guess.act(null, "closest", [0, 2]);
+  assert.deepEqual(guess.state.scores, [2, 0, 2]);
+
+  const meld = await start("meld", 2);
+  meld.act(null, "miss");
+  meld.act(null, "miss");
+  meld.act(null, "hit");
+  assert.equal(meld.state.best, 3);
+});
+
+test("out loud: only the reader sees the truth in Fibs, and earns a point per person fooled", async () => {
+  const t = await table(gameById("fibs"), 4, { options: { aloud: true } });
+  const truth = JSON.stringify(t.state.item.truth).slice(1, -1).split('"')[3];
+  assert.deepEqual(t.pending(), [0]);
+  assert.ok(screens(t, [0]).toLowerCase().includes(truth.toLowerCase()));
+  assert.ok(!screens(t, [1, 2, 3, null]).toLowerCase().includes(`"${truth.toLowerCase()}"`));
+  t.act(0, "voted");
+  assert.ok(!t.act(null, "found", [0]), "the reader can't find their own truth");
+  t.act(null, "found", [2]);
+  assert.deepEqual(t.state.scores, [2, 0, 2, 0]);
+  t.act(null, "next");
+  assert.deepEqual(t.pending(), [1], "someone else reads next");
+});
+
+test("out loud: in Wrong Question the odd one out still isn't told", async () => {
+  const t = await table(gameById("question"), 4, { seed: 2, options: { aloud: true } });
+  const { odd } = t.state;
+  const [fake, real] = [t.state.item.fake, t.state.item.real].map((text) => JSON.stringify(text));
+  const others = all(t).filter((seat) => seat !== odd);
+  const shape = (seat) => { const view = structuredClone(t.view(seat).blocks); view[1].text = null; return JSON.stringify(view); };
+  assert.equal(shape(odd), shape(others[0]));
+  all(t).forEach((seat) => t.act(seat, "ready"));
+  assert.equal(t.state.phase, "table");
+  assert.ok(!screens(t, [odd, null]).includes(real));
+  assert.ok(!screens(t, [...others, null]).includes(fake));
+  t.act(null, "show");
+  assert.ok(!screens(t, [...others, null]).includes(fake));
 });

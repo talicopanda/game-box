@@ -38,6 +38,9 @@ export function setMe(patch) {
 const look = ({ name, emoji, color }) => ({ name, emoji, color });
 export const people = () => (session.role === "solo" ? session.crew : session.room?.people ?? []);
 
+// Games that need a phone each can't seat people who are sharing the host's.
+export const seatable = (game) => people().filter((person, i) => !game.phones || session.role !== "host" || i === 0 || !person.local);
+
 async function loadContent(game) {
   if (!game.content) return {};
   if (!contents.has(game.id)) {
@@ -112,11 +115,23 @@ function remember() {
   store.set("seen", all);
 }
 
+// Remembered for "play again" and for the next time this game is opened.
+export function switchAloud() {
+  const { game } = session;
+  const aloud = !game.state.aloud;
+  game.options = { ...game.options, aloud };
+  const all = store.get("options", {});
+  store.set("options", { ...all, [game.id]: { ...all[game.id], aloud } });
+  apply(null, { type: "aloud" }, { host: true });
+  settleDown(); // whoever switched is already showing everyone the phone
+}
+
 export function playAgain() {
   const { id, options, pids, players } = session.game;
   if (session.role === "solo") return startGame(id, options, players);
-  const before = people().filter((p) => pids.includes(p.pid));
-  const newcomers = people().filter((p) => !pids.includes(p.pid));
+  const present = seatable(gameById(id));
+  const before = present.filter((p) => pids.includes(p.pid));
+  const newcomers = present.filter((p) => !pids.includes(p.pid));
   const everyone = [...before, ...newcomers];
   const { min, max } = gameById(id);
   if (before.length < min && everyone.length < min) return putAway();
@@ -174,6 +189,11 @@ export function screen() {
   if (mine.length === 1) return show(mine[0]);
   const next = pending.find((seat) => mine.includes(seat));
   if (next != null) return session.unlocked === next ? show(next) : { ...base, mode: "handoff", seat: next };
+  // Where everyone holds their own phone, a host looking after a dropped guest keeps their own screen.
+  if (rules.phones && session.role === "host") {
+    const own = game.pids.indexOf(session.room.people[0].pid);
+    if (own >= 0) return show(own);
+  }
   if (session.settle) return { ...base, mode: "middle" };
   return { ...show(null), peekers: mine.filter((seat) => secretFor(rules, game.state, seat)) };
 }

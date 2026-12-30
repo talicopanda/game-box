@@ -12,13 +12,13 @@ function nextRound(s) {
   newStory(s);
 }
 
-const riddle = (s) => ({ t: "card", label: L("{t} · {d}", "{t} · {d}", { t: s.item.title, d: levelName(s.item) }), text: s.item.riddle, big: true });
-const truth = (s) => ({ t: "secret", label: L("What really happened", "O que aconteceu de verdade"), text: s.item.twist, sub: s.item.solution });
+const riddle = (s) => ({ t: "card", label: L("{t} · {d}", "{t} · {d}", "{t} · {d}", { t: s.item.title, d: levelName(s.item) }), text: s.item.riddle, big: true });
+const truth = (s) => ({ t: "secret", label: L("What really happened", "O que aconteceu de verdade", "Lo que pasó de verdad"), text: s.item.twist, sub: s.item.solution });
 
 export default {
   id: "dead",
-  name: L("Dead Ends", "Fim da Linha"),
-  tagline: L("A strange ending. Only yes or no can explain it.", "Um final estranho. Só sim ou não explica."),
+  name: L("Dead Ends", "Fim da Linha", "Sin salida"),
+  tagline: L("One person knows how a strange story ends that way. The rest solve it with yes-or-no questions.", "Uma pessoa sabe a explicação de uma história estranha. O resto descobre só com perguntas de sim ou não.", "Una persona sabe la explicación de una historia extraña. Los demás la descubren con preguntas de sí o no."),
   min: 2,
   max: 12,
   best: [2, 8],
@@ -26,13 +26,13 @@ export default {
   vibes: ["couples", "brain", "talk", "team"],
   content: "dead.json",
   how: [
-    L("One person reads how a strange story ends, and secretly learns what really happened.", "Uma pessoa lê o final de uma história estranha e descobre em segredo o que aconteceu."),
-    L("Everyone else asks questions. The only answers are “yes”, “no” and “doesn't matter”.", "Os outros fazem perguntas. As únicas respostas são “sim”, “não” e “não importa”."),
-    L("Piece it together. If you hit a wall, ask for a clue.", "Montem o quebra-cabeça. Se travarem, peçam uma pista."),
+    L("One person reads how a strange story ends, and secretly finds out what really happened.", "Uma pessoa lê como uma história estranha termina e descobre, em segredo, o que aconteceu de verdade.", "Una persona lee cómo termina una historia extraña y descubre en secreto qué pasó de verdad."),
+    L("Everyone else asks questions. The only answers are “yes”, “no” and “doesn't matter”.", "O resto faz perguntas. Só vale responder “sim”, “não” ou “não importa”.", "Los demás hacen preguntas. Solo se vale responder “sí”, “no” o “no importa”."),
+    L("Piece it together. If you hit a wall, ask for a clue.", "Vão juntando as peças. Se travarem, peçam uma dica.", "Vayan juntando las piezas. Si se quedan sin ideas, pidan una pista."),
   ],
   options: [
-    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade"), default: null },
-    { id: "categories", type: "categories", label: L("Stories", "Histórias"), default: null },
+    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade", "Dificultad"), default: null },
+    { id: "categories", type: "categories", label: L("Stories", "Histórias", "Historias"), default: null },
   ],
 
   setup({ players, deck, rng }) {
@@ -44,14 +44,14 @@ export default {
   pending: (s) => (s.phase === "read" ? [s.teller] : []),
   secret: (s, seat) => (s.phase === "ask" && seat === s.teller ? [truth(s)] : null),
   aside: (s) => [
-    { t: "eyebrow", text: L("Story {n}", "História {n}", { n: s.round }) },
-    { t: "title", text: L("{who} is finding out what happened.", "{who} está descobrindo o que aconteceu.", { who: s.players[s.teller].name }) },
+    { t: "eyebrow", text: L("Story {n}", "História {n}", "Historia {n}", { n: s.round }) },
+    { t: "title", text: L("{who} is finding out what happened.", "{who} está descobrindo o que aconteceu.", "{who} está descubriendo qué pasó.", { who: s.players[s.teller].name }) },
   ],
 
   finale: (s) => [
     { t: "fx", kind: s.solved ? "confetti" : "none" },
-    { t: "eyebrow", text: L("Case closed", "Caso encerrado") },
-    { t: "title", big: true, text: s.solved === 1 ? L("1 story solved", "1 história resolvida") : L("{n} stories solved", "{n} histórias resolvidas", { n: s.solved }) },
+    { t: "eyebrow", text: L("Case closed", "Caso encerrado", "Caso cerrado") },
+    { t: "title", big: true, text: s.solved === 1 ? L("1 story solved", "1 história resolvida", "1 historia resuelta") : L("{n} stories solved", "{n} histórias resolvidas", "{n} historias resueltas", { n: s.solved }) },
   ],
 
   view(s) {
@@ -62,8 +62,8 @@ export default {
           blocks: [
             riddle(s), truth(s),
             { t: "buttons", items: [
-              { label: L("I know what happened", "Já sei o que aconteceu"), do: { type: "ready" }, kind: "primary", peek: true },
-              { label: L("Different story", "Outra história"), do: { type: "swap" }, kind: "quiet" },
+              { label: L("I know what happened", "Já sei o que aconteceu", "Ya sé qué pasó"), do: { type: "ready" }, kind: "primary", peek: true },
+              { label: L("Different story", "Outra história", "Otra historia"), do: { type: "swap" }, kind: "quiet" },
             ] },
           ],
         };
@@ -75,12 +75,12 @@ export default {
             // Newest clue first: on a small phone the rest may be below the fold.
             ...(s.clues
               ? s.item.clues.slice(0, s.clues).reverse().map((text) => ({ t: "note", text }))
-              : [{ t: "text", text: L("Ask **{who}** anything. Only “yes”, “no” or “doesn't matter”.", "Perguntem o que quiserem a **{who}**. Só vale “sim”, “não” ou “não importa”.", { who }) }]),
+              : [{ t: "text", text: L("Ask **{who}** anything. Only “yes”, “no” or “doesn't matter”.", "Perguntem o que quiserem pra **{who}**. Só vale “sim”, “não” ou “não importa”.", "Pregúntenle lo que quieran a **{who}**. Solo se vale “sí”, “no” o “no importa”.", { who }) }]),
             { t: "buttons", items: [
-              { label: L("They cracked it", "Descobriram"), do: { type: "solved", value: true }, by: s.teller, kind: "primary" },
+              { label: L("They cracked it", "Descobriram", "Lo descubrieron"), do: { type: "solved", value: true }, by: s.teller, kind: "primary" },
               left
-                ? { label: L("Give a clue ({n} left)", "Dar uma pista (restam {n})", { n: left }), do: { type: "clue" }, by: s.teller, kind: "quiet" }
-                : { label: L("We give up", "Desistimos"), do: { type: "solved", value: false }, by: s.teller, kind: "quiet" },
+                ? { label: L("Give a clue ({n} left)", "Dar uma dica (tem {n})", "Dar una pista (hay {n})", { n: left }), do: { type: "clue" }, by: s.teller, kind: "quiet" }
+                : { label: L("We give up", "Desistimos", "Nos rendimos"), do: { type: "solved", value: false }, by: s.teller, kind: "quiet" },
             ] },
           ],
         };
@@ -90,9 +90,9 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.won ? "confetti" : "boom" },
-            { t: "eyebrow", text: !s.won ? L("It got away", "Escapou") : s.clues ? L("Solved with a little help", "Resolvido com uma ajudinha") : L("Solved without a single clue", "Resolvido sem nenhuma pista") },
-            { t: "card", label: L("What really happened", "O que aconteceu de verdade"), text: s.item.twist, sub: s.item.solution, big: true },
-            { t: "buttons", items: [{ label: L("Next story", "Próxima história"), do: { type: "next" }, kind: "primary" }] },
+            { t: "eyebrow", text: !s.won ? L("This one got away", "Essa escapou", "Esta se escapó") : s.clues ? L("Solved with a little help", "Resolvida com uma ajudinha", "Resuelta con un poco de ayuda") : L("Solved without a single clue", "Resolvida sem nenhuma dica", "Resuelta sin una sola pista") },
+            { t: "card", label: L("What really happened", "O que aconteceu de verdade", "Lo que pasó de verdad"), text: s.item.twist, sub: s.item.solution, big: true },
+            { t: "buttons", items: [{ label: L("Next story", "Próxima história", "Siguiente historia"), do: { type: "next" }, kind: "primary" }] },
           ],
         };
     }

@@ -23,25 +23,31 @@ const listeners = new Set();
 export const subscribe = (fn) => (listeners.add(fn), () => listeners.delete(fn));
 export const emit = () => listeners.forEach((fn) => fn());
 
-export const LANGS = ["en", "pt"];
+export const LANGS = [
+  { id: "en", name: "English", tag: "en-US" },
+  { id: "pt", name: "Português", tag: "pt-BR" },
+  { id: "es", name: "Español", tag: "es-419" },
+];
+// The first language on the phone's own list that we speak.
 export function detectLang(nav = globalThis.navigator) {
-  return nav?.language?.toLowerCase().startsWith("pt") ? "pt" : "en";
+  const wanted = (nav?.languages?.length ? nav.languages : [nav?.language ?? ""]).map((tag) => tag.toLowerCase().split("-")[0]);
+  return wanted.find((id) => LANGS.some((lang) => lang.id === id)) ?? "en";
 }
 
 export const prefs = { lang: "en", sound: true, ...store.get("prefs", { lang: detectLang() }) };
 export function setPref(key, value) {
   prefs[key] = value;
   store.set("prefs", prefs);
-  if (key === "lang" && globalThis.document) document.documentElement.lang = value === "pt" ? "pt-BR" : "en";
+  if (key === "lang" && globalThis.document) document.documentElement.lang = LANGS.find((lang) => lang.id === value)?.tag ?? "en-US";
   emit();
 }
 
-// Resolves a { en, pt } pair (or a plain string) for this device.
+// Resolves { en, pt, es } (or a plain string) for this device.
 export function tx(text) {
   if (text == null) return "";
   return typeof text === "object" ? text[prefs.lang] ?? text.en ?? "" : String(text);
 }
-export const _ = (en, pt) => (prefs.lang === "pt" ? pt : en);
+export const _ = (en, pt, es) => ({ en, pt, es })[prefs.lang] ?? en;
 
 export function randomId(length = 16) {
   const bytes = crypto.getRandomValues(new Uint8Array(length));
@@ -95,6 +101,7 @@ const SOUNDS = {
   tick: () => note(900, 0, 0.05, { type: "square", gain: 0.04 }),
   buzz: () => [0, 0.16, 0.32].forEach((at) => note(170, at, 0.14, { type: "sawtooth", gain: 0.12 })),
   confetti: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.09, 0.28)),
+  win: () => [659, 988].forEach((f, i) => note(f, i * 0.08, 0.2, { gain: 0.08 })),
   boom: () => { note(150, 0, 0.7, { type: "sawtooth", to: 45, gain: 0.14 }); note(311, 0.05, 0.4, { to: 233, gain: 0.08 }); },
 };
 export function play(sound) {

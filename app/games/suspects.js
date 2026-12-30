@@ -9,8 +9,8 @@ const suspects = (state) => everyone(state).filter((seat) => !state.cleared?.inc
 export const voteButtons = () => ({
   t: "buttons",
   items: [
-    { label: L("3, 2, 1… point!", "3, 2, 1… aponta!"), do: { type: "point" }, kind: "primary" },
-    { label: L("Secret ballot", "Voto secreto"), do: { type: "ballot" }, kind: "quiet" },
+    { label: L("3, 2, 1… point!", "3, 2, 1… aponta!", "3, 2, 1… ¡señalen!"), do: { type: "point" }, kind: "primary" },
+    { label: L("Secret ballot", "Voto secreto", "Voto secreto"), do: { type: "ballot" }, kind: "quiet" },
   ],
 });
 
@@ -21,25 +21,25 @@ export function voteView(state, seat, title) {
   if (state.phase === "vote") {
     return {
       blocks: [
-        { t: "eyebrow", text: L("Secret ballot", "Voto secreto") },
+        { t: "eyebrow", text: L("Secret ballot", "Voto secreto", "Voto secreto") },
         { t: "title", text: title },
-        { t: "pick", do: "vote", options: seatOptions(state, suspects(state).filter((other) => other !== seat)), confirm: L("Cast my vote", "Votar") },
+        { t: "pick", do: "vote", options: seatOptions(state, suspects(state).filter((other) => other !== seat)), confirm: L("Cast my vote", "Votar", "Votar") },
       ],
     };
   }
   const tie = state.candidates.length < suspects(state).length;
   return {
     blocks: [
-      { t: "eyebrow", text: tie ? L("It's a tie", "Deu empate") : L("On three, everyone points", "No três, todo mundo aponta") },
+      { t: "eyebrow", text: tie ? L("It's a tie", "Deu empate", "Hay empate") : L("On three, everyone points", "No três, todo mundo aponta", "A la cuenta de tres, todos señalan") },
       {
         t: "title",
         text: tie
-          ? L("{who} are level. Argue it out, then decide together.", "{who} empataram. Discutam e decidam juntos.", { who: names(state, state.candidates) })
+          ? L("{who} are tied. Argue it out, then decide together.", "{who} empataram. Discutam e decidam juntos.", "{who} empataron. Discutan y decidan entre todos.", { who: names(state, state.candidates) })
           : state.need > 1
-            ? L("Which {n} got the most fingers?", "Quais {n} receberam mais dedos?", { n: state.need })
-            : L("Who got the most fingers?", "Quem recebeu mais dedos?"),
+            ? L("Who got pointed at the most? Pick {n}.", "Pra quem mais gente apontou? Escolham {n}.", "¿A quiénes señalaron más? Elijan {n}.", { n: state.need })
+            : L("Who got pointed at the most?", "Pra quem mais gente apontou?", "¿A quién señalaron más?"),
       },
-      { t: "pick", do: "accuse", many: state.need > 1 ? state.need : undefined, options: seatOptions(state, state.candidates), confirm: L("Lock it in", "Confirmar") },
+      { t: "pick", do: "accuse", many: state.need > 1 ? state.need : undefined, options: seatOptions(state, state.candidates), confirm: L("Lock it in", "Confirmar", "Confirmar") },
     ],
   };
 }

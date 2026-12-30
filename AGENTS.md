@@ -2,12 +2,13 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 24 social games in English and Portuguese, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 30 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
 | Add or edit cards, prompts, words | [Editing content](#editing-content) below |
 | Add a game, or change a game's rules | [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md) |
+| Write or change any text | [docs/VOICE.md](docs/VOICE.md) |
 | Screens, rooms, saving, offline, the server | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | "Why is it like this?", known gaps, ideas | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Host the optional server | [README.md](README.md#rooms-and-the-optional-server) |
@@ -18,7 +19,7 @@ Instructions for AI agents (and people) changing this repository. Read this page
 
 1. **Never leak a secret.** A player's screen comes only from `view`, `aside` and `secret` in the game file. Seat `null` is the shared screen that everyone can see, so it must never contain anything private.
 2. **Games are pure.** Files in `app/games/` never touch the DOM, storage, network, `Math.random()` or `Date.now()`. Use the `rng` and `now` they are given. State must survive `JSON.stringify`.
-3. **All copy is bilingual.** Use `L("English", "Português")` in games and `_("English", "Português")` in `app/ui/`. Never ship one language.
+3. **All copy is in three languages:** American English, Brazilian Portuguese and Latin American Spanish. Use `L("English", "Português", "Español")` in games and `_("English", "Português", "Español")` in `app/ui/`. Never leave one out. Read [docs/VOICE.md](docs/VOICE.md) before writing any text.
 4. **Never rename an `id`** of a game or a card. They are stored on people's phones.
 5. **Run `npm run stamp` last,** after every change under `app/`, `content/`, `icons/`, `vendor/` or to `index.html`. Skip it and returning visitors keep the old version forever.
 6. **Leave `CNAME` and `/couples/index.html` alone.** The first is the live domain; `couples.scopinho.com` forwards to the second.
@@ -37,10 +38,12 @@ Browser checks, for anything visual. First time: `cd tools/browser && npm run se
 ```sh
 cd tools/browser
 npm run play -- --games impostor    # plays it on a fake iPhone; look at the images in tools/browser/shots/
+npm run play -- --aloud             # the games that can be played out loud, without typing
 npm run touch                       # dragging, undo, refresh, offline
 npm run cards                       # secret cards look alike until opened, in both engines
 npm run rooms                       # real multi-phone room; needs Google Chrome and internet
 npm run rooms -- --relay            # same, through server/ (run npm install there first)
+npm run phones                      # Defuse It, Card Table, Broken Telephone and Murder Night on four phones
 ```
 
 Playwright's own browsers can make macOS ask "accept incoming network connections?" if they are used for phone-to-phone rooms. `npm run rooms` uses installed Chrome to avoid that. Don't change it.
@@ -50,8 +53,8 @@ On a Mac laptop, a run that freezes or times out at random usually means the mac
 ## Finishing a change
 
 1. `npm test` passes.
-2. If a screen changed: `npm run play -- --games <id>` reports no problems, **and you looked at the screenshots**. Repeat with `--lang pt --device "iPhone SE"`; Portuguese is longer and that phone is the smallest.
-3. If `app/session.js` or `app/net/` changed: `npm run rooms` and `npm run rooms -- --relay`.
+2. If a screen changed: `npm run play -- --games <id>` reports no problems, **and you looked at the screenshots**. Repeat with `--lang es --device "iPhone SE"` (and `--lang pt`); they are longer than English and that phone is the smallest.
+3. If `app/session.js` or `app/net/` changed: `npm run rooms` and `npm run rooms -- --relay`. If that, a game with `phones`, a drawing or a card changed: `npm run phones`.
 4. If you added or renamed a game, block, file or storage key: update the guide that lists it.
 5. `npm run stamp`, then `npm test` again, then commit.
 
@@ -70,6 +73,9 @@ app/net/room.js         room codes, heartbeats, reconnecting
 app/net/peer.js         phone to phone (WebRTC through PeerJS)
 app/net/relay.js        through the optional server
 app/ui/blocks.js        draws the blocks that games return
+app/ui/draw.js          drawing pad and finished drawings
+app/ui/bomb.js          the bomb and manual in Defuse It
+app/ui/cards.js         playing cards: the table and your hand
 app/ui/play.js          in-game screen: handing over the phone, menu, peeking
 app/ui/home.js setup.js crew.js room.js sheet.js    the other screens
 app/ui/art.js           box covers and each game's colours
@@ -85,11 +91,12 @@ vendor/                 third-party code, copied in. Don't edit.
 
 Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 
-- Every text is `{ "en": "...", "pt": "..." }`. Portuguese is Brazilian and should sound natural, not translated word for word.
+- Every text is `{ "en": "...", "pt": "...", "es": "..." }`. Follow [docs/VOICE.md](docs/VOICE.md): each language is written for its own speakers, not translated word for word.
 - New items get the next free number: if the last is `likely_070`, use `likely_071`. Never reuse or renumber ids: phones remember which cards they have seen.
 - `category` must exist in the file's `categories`, and a test requires at least five items in each category.
-- `duel` and `inside` use `impostor.json`, and `meld` uses `fishbowl.json`. Editing one changes every game that uses it.
-- `fibs.json` and `ballpark.json` must be **true**. Check each new fact against a reliable source, and avoid numbers that change. In `fibs.json`, `truth` and `decoys` must fit the gap in both languages.
+- `duel` and `inside` use `impostor.json`, `meld` uses `fishbowl.json`, and `artist` and `telephone` share `sketch.json`. Editing one changes every game that uses it.
+- `murder.json` is different: each item is a whole case. The first four of its seven characters must be enough to solve it, because small tables only get those. `culprit` is the murderer's position in `cast`, so 0 to 3. Every clue must agree with every other, so reread the whole case after any edit. Keep names, and the Portuguese and Spanish wording, free of gender: anyone may get any part. A new case also needs a line in the `story` option in `app/games/murder.js`.
+- `fibs.json` and `ballpark.json` must be **true**. Check each new fact against a reliable source, and avoid numbers that change. In `fibs.json`, `truth` and `decoys` must fit the gap in all three languages.
 - `dead.json` and `auction.json` items need a `level`: 1 easy, 2 medium, 3 hard. Every category needs at least three of each.
   - Dead Ends: 1 = one good question away; 2 = needs a wrong assumption to fall; 3 = two things to work out, or a detail that's easy to dismiss.
   - Going Once: 1 = anyone can name ten in 30 seconds; 2 = about six; 3 = three or four is impressive.
