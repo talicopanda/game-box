@@ -41,6 +41,12 @@ export const THEMES = {
   mole: { bg: "#85553a", ink: CREAM, pop: "#efae7f" },
   agenda: { bg: "#f6cfe0", ink: INK },
   double: { bg: "#23304f", ink: CREAM, pop: "#ffa3b5" },
+  quiet: { bg: "#0f5257", ink: CREAM, pop: "#5fd6d2" },
+  regift: { bg: "#ffc2a6", ink: INK },
+  plate: { bg: "#ffe08a", ink: INK },
+  last: { bg: "#e23b4e", ink: CREAM, pop: "#ff8b97" },
+  bag: { bg: "#b5cf6b", ink: INK },
+  dice: { bg: "#40369c", ink: CREAM, pop: "#aaa0ff" },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
@@ -51,6 +57,10 @@ const sheep = (x, y, wool, skin, s = 1) => html`<g transform=${`translate(${x} $
   <path d="M-34 14a15 15 0 0 1-2-28a17 17 0 0 1 24-16a18 18 0 0 1 30 2a16 16 0 0 1 18 24a14 14 0 0 1-8 22a18 18 0 0 1-30 6a18 18 0 0 1-32-10Z" fill=${wool} />
   <ellipse cx="-34" cy="-6" rx="13" ry="17" fill=${skin} /><circle cx="-39" cy="-9" r="2.8" fill=${wool} /><circle cx="-29" cy="-9" r="2.8" fill=${wool} /></g>`;
 const ace = (rotate, fill, suit, color) => html`<g transform=${`rotate(${rotate} 100 196)`}><rect x="60" y="46" width="80" height="116" rx="11" fill=${fill} stroke=${INK} stroke-width="4" /><path d=${suit} fill=${color} transform="translate(100 102)" /></g>`;
+
+const pips = (n) => ({ 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] })[n];
+const cube = (x, y, r, n, fill, dot) => html`<g transform=${`translate(${x} ${y}) rotate(${r})`}><rect x="-30" y="-30" width="60" height="60" rx="13" fill=${fill} />${pips(n).map(([a, b]) => html`<circle cx=${a * 15} cy=${b * 15} r="6" fill=${dot} />`)}</g>`;
+const slab = (x, y, r, fill, inside) => html`<g transform=${`translate(${x} ${y}) rotate(${r})`}><rect x="-34" y="-50" width="68" height="100" rx="12" fill=${fill} stroke=${INK} stroke-width="5" />${inside}</g>`;
 
 const ART = {
   impostor: html`
@@ -205,6 +215,28 @@ const ART = {
     ${pawn(46, 128, CREAM, 1.3)}${pawn(154, 128, CREAM, 1.3)}<path d="M24 72H68L62 54Q46 44 30 54ZM14 72H78V80H14Z" fill=${INK} /><path d="M132 72H176L170 54Q154 44 138 54ZM122 72H186V80H122Z" fill=${INK} />
     <path d="M32 84H60V92Q52 98 47 90H45Q40 98 32 92ZM140 84H168V92Q160 98 155 90H153Q148 98 140 92Z" fill=${INK} />
     <rect x="95" y="116" width="10" height="44" rx="3" fill=${CREAM} /><path d="M100 84C109 97 109 110 100 112C91 110 91 97 100 84Z" fill="#ffb52e" /><path d="M66 176h24M110 176h24" stroke=${CREAM} stroke-width="6" stroke-linecap="round" />`,
+  quiet: html`
+    ${[[50, 108, -14, 12], [100, 92, 0, 47], [150, 108, 14, 86]].map(([x, y, r, n]) => slab(x, y, r, CREAM, html`<text y="15" text-anchor="middle" font-size="42" font-weight="800" fill=${INK}>${n}</text>`))}
+    <path d="M78 172Q100 160 122 172Q100 186 78 172Z" fill="#ff8b97" /><rect x="92" y="136" width="17" height="50" rx="8.5" fill="#ffd84a" stroke=${INK} stroke-width="5" />`,
+  regift: html`
+    <rect x="42" y="84" width="116" height="90" rx="8" fill="#e2374f" /><rect x="34" y="66" width="132" height="30" rx="8" fill="#c7274f" /><rect x="90" y="66" width="20" height="108" fill="#ffd84a" />
+    <path d="M100 66C70 66 54 48 66 36C80 26 96 44 100 66C104 44 120 26 134 36C146 48 130 66 100 66Z" fill="none" stroke="#ffd84a" stroke-width="11" stroke-linejoin="round" />
+    <path d="M20 118A84 84 0 0 0 60 188" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" /><path d="M62 170L64 192L42 190" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><path d="M180 92A84 84 0 0 0 150 20" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" /><path d="M150 40L146 16L170 18" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />`,
+  plate: html`
+    <ellipse cx="100" cy="128" rx="88" ry="42" fill=${INK} opacity=".18" /><ellipse cx="100" cy="118" rx="88" ry="42" fill=${CREAM} /><ellipse cx="100" cy="114" rx="60" ry="26" fill="#ecdcbc" />
+    <path d="M30 112A34 34 0 0 1 98 112Z" fill="#ffb52e" stroke=${INK} stroke-width="5" stroke-linejoin="round" /><path d="M36 92q8-12 14-4q8-12 15-3q9-10 15 3q8-4 12 6" fill="none" stroke="#1c8f6c" stroke-width="9" stroke-linecap="round" />
+    <path d="M104 118L170 100L140 50Z" fill="#ffd84a" stroke=${INK} stroke-width="5" stroke-linejoin="round" /><path d="M136 46L176 100" stroke="#c2703a" stroke-width="13" stroke-linecap="round" /><circle cx="138" cy="84" r="8" fill="#e2374f" /><circle cx="126" cy="104" r="6" fill="#e2374f" /><circle cx="152" cy="94" r="6" fill="#e2374f" />
+    <path d="M52 176h96M126 160l24 16l-24 16" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />`,
+  last: html`
+    ${slab(54, 116, -24, "#ffd23f", html`<path d="M0-26L24 18H-24Z" fill=${INK} />`)}${slab(146, 116, 24, "#5aa9ff", html`<path d="M0-28L8-9L28-8L12 5L18 25L0 14L-18 25L-12 5L-28-8L-8-9Z" fill=${INK} />`)}
+    ${slab(100, 98, 0, CREAM, html`<text y="16" text-anchor="middle" font-size="46" font-weight="800" fill="#e23b4e">+2</text>`)}<path d="M100 14V32M60 22L68 38M140 22L132 38" stroke="#ffd84a" stroke-width="8" stroke-linecap="round" />`,
+  bag: html`
+    <path d="M52 92C24 122 22 182 60 184H140C178 182 176 122 148 92Z" fill="#c2703a" /><path d="M46 84Q100 108 154 84L148 100Q100 122 52 100Z" fill="#8a4a22" />
+    <path d="M62 88L56 34L82 52Q100 46 118 52L144 34L138 88Q100 106 62 88Z" fill=${INK} /><ellipse cx="82" cy="72" rx="8" ry="9" fill="#ffd84a" /><ellipse cx="118" cy="72" rx="8" ry="9" fill="#ffd84a" /><circle cx="84" cy="73" r="3.4" fill=${INK} /><circle cx="116" cy="73" r="3.4" fill=${INK} /><path d="M95 84h10l-5 6Z" fill="#ff8fa8" />
+    <text x="100" y="164" text-anchor="middle" font-size="46" font-weight="800" fill=${CREAM}>?</text>`,
+  dice: html`
+    <path d="M40 24H124L112 106Q82 118 52 106Z" fill="#8a4a22" /><ellipse cx="82" cy="24" rx="42" ry="10" fill="#c2703a" /><path d="M45 58Q82 70 119 58" fill="none" stroke="#ffd84a" stroke-width="8" />
+    ${cube(56, 146, -14, 5, CREAM, INK)}${cube(118, 154, 9, 6, "#ffd84a", INK)}${cube(160, 98, 24, 2, "#ff5f48", CREAM)}`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />

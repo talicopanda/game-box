@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { letter, links, readLinks, shouldAsk } from "../app/feedback.js";
+import { letter, links, readLinks, sendFeedback, shouldAsk } from "../app/feedback.js";
 import { gameById } from "../app/games/index.js";
 
 const DAY = 86_400_000;
@@ -24,6 +24,16 @@ test("feedback: links stay off unless they are real https addresses", () => {
 test("feedback: the message carries the form's key but no names", () => {
   links.feedback = { url: "https://form.test", access_key: "k" };
   const sent = letter({ game: gameById("fibs"), players: 4, rating: "great", message: " hi ", email: "" });
-  assert.deepEqual(sent, { access_key: "k", subject: "Game Box: Fibs (great)", message: "hi", rating: "great", game: "fibs", players: 4, ended_early: false, language: "en" });
+  assert.deepEqual(sent, { access_key: "k", subject: "Game Box: Fibs (great)", _subject: "Game Box: Fibs (great)", message: "hi", rating: "great", game: "fibs", players: 4, ended_early: false, language: "en" });
+  links.feedback = null;
+});
+
+test("feedback: a polite refusal still counts as a failure", async (t) => {
+  links.feedback = { url: "https://form.test" };
+  let reply = { success: "false" };
+  t.mock.method(globalThis, "fetch", async () => Response.json(reply));
+  await assert.rejects(sendFeedback({ message: "hi", email: "" }));
+  reply = { success: "true" };
+  await sendFeedback({ message: "hi", email: "" });
   links.feedback = null;
 });

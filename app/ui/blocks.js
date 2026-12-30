@@ -1,8 +1,9 @@
 // Draws the blocks that games describe. Games never touch the DOM.
-import { buzz, COLORS, play, tx, _ } from "../lib.js";
+import { buzz, COLORS, deliberate, play, tx, _ } from "../lib.js";
 import { clockOffset } from "../session.js";
 import { BigButton, Glyphs, Maze, Switches, Wires } from "./bomb.js";
 import { Hand, Rules, Table } from "./cards.js";
+import { Bid, Dice, Ring, Tiles, Turn } from "./deck.js";
 import { Draw, Sketch } from "./draw.js";
 import { cx, html, useEffect, useRef, useState } from "./h.js";
 import { ROLES } from "../games/werewolf.js";
@@ -22,9 +23,9 @@ function Buttons({ block, ctx }) {
   const items = block.items.filter((item) => allowed(ctx, item));
   if (!items.length && block.items.every((item) => item.kind === "quiet")) return null; // nothing worth waiting for
   if (!items.length) return html`<${Waiting} ctx=${ctx} thing=${block.items[0]} />`;
-  return html`<div class=${cx("foot", block.row && "row")}>
+  return html`<div class=${cx("foot", block.row && "row", block.row === "even" && "even")}>
     ${items.map((item) => html`<button key=${JSON.stringify(item.do)} class=${cx("btn", item.kind)} disabled=${item.peek && !ctx.peeked}
-      onClick=${() => { play("tap"); buzz(); ctx.act(item.do); }}>${tx(item.label)}</button>`)}
+      onClick=${() => { if (!deliberate(item.do)) return; play("tap"); buzz(); ctx.act(item.do); }}>${tx(item.label)}</button>`)}
     ${items.some((item) => item.peek) && !ctx.peeked && html`<p class="hint">${_("Tap the card first", "Primeiro, toque na carta", "Primero toca la carta")}</p>`}
   </div>`;
 }
@@ -312,6 +313,11 @@ const VIEWS = {
   table: Table,
   hand: Hand,
   rules: Rules,
+  tiles: gated(Tiles),
+  bid: gated(Bid),
+  turn: Turn,
+  dice: Dice,
+  ring: Ring,
   eyebrow: ({ block }) => html`<p class="eyebrow">${tx(block.text)}</p>`,
   title: ({ block }) => html`<h1 class=${cx("title", block.big && "big")}>${rich(block.text)}</h1>`,
   text: ({ block }) => html`<p class="text">${rich(block.text)}</p>`,

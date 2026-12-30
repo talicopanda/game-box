@@ -2,7 +2,7 @@
 // screen, and reports anything stuck, cut off, covered up or throwing errors.
 //
 //   npm run play                                  every game, iPhone 13, English
-// Games that need a phone each (Defuse It) are skipped here: see phones.js.
+// Games that need a phone each (Defuse It) are skipped here: see phones.js and decks.js.
 //
 //   npm run play -- --aloud                       the games that can be played without typing
 //   npm run play -- --games peas,duel --lang pt --device "iPhone SE" --engine chromium

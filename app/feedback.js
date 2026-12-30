@@ -41,9 +41,11 @@ export const closeFeedback = () => { feedback.about = null; emit(); };
 // service that takes JSON works. Names and typed answers from games are never included.
 export function letter({ game, players, quick, rating, message, email }) {
   const { url: _url, ...form } = links.feedback;
+  const subject = `Game Box: ${game?.name.en ?? "general"}${rating ? ` (${rating})` : ""}`;
   return {
     ...form,
-    subject: `Game Box: ${game?.name.en ?? "general"}${rating ? ` (${rating})` : ""}`,
+    subject,
+    _subject: subject, // what FormSubmit calls it
     message: message.trim() || "(no message)",
     ...(email.trim() ? { email: email.trim() } : {}),
     ...(rating ? { rating } : {}),
@@ -59,5 +61,7 @@ export async function sendFeedback(answer) {
     body: JSON.stringify(letter(answer)),
     signal: AbortSignal.timeout?.(15000),
   });
-  if (!res.ok) throw new Error(`feedback ${res.status}`);
+  // FormSubmit says 200 even when it refuses a message.
+  const reply = await res.json().catch(() => ({}));
+  if (!res.ok || String(reply.success) === "false") throw new Error(`feedback ${res.status}`);
 }

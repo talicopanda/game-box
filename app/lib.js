@@ -107,6 +107,14 @@ const SOUNDS = {
 export function play(sound) {
   if (prefs.sound && audio?.state === "running") SOUNDS[sound]?.();
 }
+// A quick double tap must not land on whatever replaced the button. The same action again is fine.
+let last = { what: "", at: 0 };
+export function deliberate(action, now = Date.now()) {
+  const what = JSON.stringify(action);
+  const ok = what === last.what || now - last.at > 300;
+  if (ok) last = { what, at: now };
+  return ok;
+}
 export const buzz = (pattern = 12) => navigator.vibrate?.(pattern);
 
 let lock;

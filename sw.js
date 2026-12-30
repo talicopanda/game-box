@@ -1,6 +1,6 @@
 // Offline support. The whole app is cached as one version and swapped in one go, so
 // files from two releases never mix. `npm run stamp` updates VERSION and FILES.
-const VERSION = "cd866fcb6d36";
+const VERSION = "a0e82541b9c5";
 const FILES = [
   "./",
   "index.html",
@@ -12,6 +12,7 @@ const FILES = [
   "app/games/alibi.js",
   "app/games/artist.js",
   "app/games/auction.js",
+  "app/games/bag.js",
   "app/games/ballpark.js",
   "app/games/bet.js",
   "app/games/campfire.js",
@@ -22,6 +23,7 @@ const FILES = [
   "app/games/dead.js",
   "app/games/defuse.js",
   "app/games/dial.js",
+  "app/games/dice.js",
   "app/games/double.js",
   "app/games/duel.js",
   "app/games/fibs.js",
@@ -30,6 +32,7 @@ const FILES = [
   "app/games/index.js",
   "app/games/inside.js",
   "app/games/interrogation.js",
+  "app/games/last.js",
   "app/games/likely.js",
   "app/games/loop.js",
   "app/games/meld.js",
@@ -38,7 +41,10 @@ const FILES = [
   "app/games/mole.js",
   "app/games/murder.js",
   "app/games/peas.js",
+  "app/games/plate.js",
   "app/games/question.js",
+  "app/games/quiet.js",
+  "app/games/regift.js",
   "app/games/same.js",
   "app/games/suspects.js",
   "app/games/tall.js",
@@ -59,6 +65,7 @@ const FILES = [
   "app/ui/bomb.js",
   "app/ui/cards.js",
   "app/ui/crew.js",
+  "app/ui/deck.js",
   "app/ui/draw.js",
   "app/ui/feedback.js",
   "app/ui/h.js",
@@ -91,6 +98,7 @@ const FILES = [
   "content/murder.json",
   "content/peas.json",
   "content/question.json",
+  "content/regift.json",
   "content/same.json",
   "content/sketch.json",
   "content/tall.json",

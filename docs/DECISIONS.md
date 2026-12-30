@@ -35,6 +35,9 @@ Add an entry when you decide something a later agent might undo by accident.
 | In The Interrogation the innocent hide something too | Otherwise an innocent suspect would simply tell everything, and silence would prove guilt. |
 | In Who's the Mole? the loyal also get two choices | Everyone on a mission taps the same number of times, so nobody gives themselves away. |
 | Feedback is asked for quietly | At most one small card a week, after a game, never during one. Money is only mentioned after somebody says they had fun. Keep it that way. |
+| Games inspired by published ones get their own name, theme and cards | Rules are free to use; names, art and text aren't, and this site is public. Don't mention the originals on the site. |
+| Last Card enforces its rules, Card Table doesn't | Last Card is one game with one set of rules. Card Table is a deck. |
+| Two different taps within 0.3 seconds count as one | A double tap must not play the next card. Repeating the same action, like counting, still works. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |
 
 ## Known limits
@@ -55,4 +58,5 @@ Add an entry when you decide something a later agent might undo by accident.
 - More murder cases, and more kinds of bomb parts.
 - A spectator mode for a TV. Someone without a seat already gets the shared screen.
 - Players adding their own cards.
+- More games that link phones, competitive or not. The owner passed on Mission Control, The Heist, One Big Picture, Ghost Story, Orchestra, Lost Signal and Kitchen Rush, so don't suggest those again.
 - More couples questions in `campfire.json` (category `us`) and more cards in `wheel.json`, the smallest deck.

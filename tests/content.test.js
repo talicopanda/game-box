@@ -11,7 +11,7 @@ const files = (await readdir(dir)).filter((file) => file.endsWith(".json"));
 // The translated fields every item must have.
 const FIELDS = {
   impostor: ["word", "near"], loop: ["word"], question: ["real", "fake"], thread: ["theme", "low", "high"], dial: ["left", "right"],
-  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], cold: ["title", "scene", "question", "hint", "solution"], alibi: ["crime", "alibi"], interrogation: ["crime", "guilty", "innocent", "secret"], mole: ["plan", "win", "fail"], fibs: ["fact", "truth"],
+  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], cold: ["title", "scene", "question", "hint", "solution"], alibi: ["crime", "alibi"], interrogation: ["crime", "guilty", "innocent", "secret"], mole: ["plan", "win", "fail"], regift: ["name"], fibs: ["fact", "truth"],
 };
 
 function assertTranslated(field, where) {
@@ -87,6 +87,10 @@ for (const file of files) {
         assert.ok(proofs.filter((clues) => new Set(clues.map((clue) => clue % 2)).size === 2).length >= 2, `${item.id}: with two players, both must be needed`);
       }
       assert.ok(new Set(data.items.map((item) => item.culprit)).size > 2, "the culprit is always in the same place");
+    }
+    if (data.game === "regift") {
+      assert.ok(data.items.length >= 40);
+      assert.equal(new Set(data.items.map((item) => item.emoji)).size, data.items.length, "two gifts look the same");
     }
     if (data.game === "alibi") {
       for (const item of data.items) {

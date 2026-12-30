@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 36 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 42 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -45,6 +45,7 @@ npm run cards                       # secret cards look alike until opened, in b
 npm run rooms                       # real multi-phone room; needs Google Chrome and internet
 npm run rooms -- --relay            # same, through server/ (run npm install there first)
 npm run phones                      # the games that need or love a phone each, on four phones
+npm run decks                       # the card and dice games, on four phones
 ```
 
 Playwright's own browsers can make macOS ask "accept incoming network connections?" if they are used for phone-to-phone rooms. `npm run rooms` uses installed Chrome to avoid that. Don't change it.
@@ -55,7 +56,7 @@ On a Mac laptop, a run that freezes or times out at random usually means the mac
 
 1. `npm test` passes.
 2. If a screen changed: `npm run play -- --games <id>` reports no problems, **and you looked at the screenshots**. Repeat with `--lang es --device "iPhone SE"` (and `--lang pt`); they are longer than English and that phone is the smallest.
-3. If `app/session.js` or `app/net/` changed: `npm run rooms` and `npm run rooms -- --relay`. If that, a game with `phones`, a drawing or a card changed: `npm run phones`.
+3. If `app/session.js` or `app/net/` changed: `npm run rooms` and `npm run rooms -- --relay`. If that, a game with `phones`, a drawing or a card changed: `npm run phones` and `npm run decks`.
 4. If you added or renamed a game, block, file or storage key: update the guide that lists it.
 5. `npm run stamp`, then `npm test` again, then commit.
 
@@ -78,6 +79,7 @@ app/ui/blocks.js        draws the blocks that games return
 app/ui/draw.js          drawing pad and finished drawings
 app/ui/bomb.js          the bomb and manual in Defuse It
 app/ui/cards.js         playing cards: the table and your hand
+app/ui/deck.js          cards with a picture or number, dice, whose turn it is, the ring of gifts
 app/ui/play.js          in-game screen: handing over the phone, menu, peeking
 app/ui/home.js setup.js crew.js room.js sheet.js    the other screens
 app/ui/art.js           box covers and each game's colours

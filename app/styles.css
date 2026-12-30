@@ -100,6 +100,7 @@ main {
 .foot.row { flex-direction: row; }
 .foot.row .btn { flex: 1; min-height: 84px; }
 .foot.row .btn:last-child { flex: 1.9; }
+.foot.row.even .btn { flex: 1; min-width: 0; min-height: 60px; padding-inline: 10px; }
 
 .eyebrow { font-weight: 650; font-size: 0.98rem; color: color-mix(in srgb, currentColor 72%, transparent); }
 .title { font-size: clamp(1.55rem, 6.6vw, 2rem); font-weight: 750; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
@@ -211,6 +212,83 @@ input:focus, textarea:focus { outline: none; border-color: var(--p); }
 .colophon { padding: 12px 8px 4px; text-align: center; font-size: 0.88rem; color: var(--muted); text-wrap: balance; }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-bottom: 4px; }
 .footer-links > * { min-height: 44px; display: inline-flex; align-items: center; font-weight: 650; color: var(--cream); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 5px; }
+
+/* ---- Decks, dice and gifts ---- */
+
+.tiles > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tiles-label { margin-bottom: 8px; font-weight: 700; font-size: 0.98rem; }
+.tile { --t: var(--cream); position: relative; flex: none; width: 74px; min-height: 100px; padding: 8px 4px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--t); color: var(--ink); text-align: center; box-shadow: inset 0 0 0 3px #ffffff59, 0 3px 0 #0005; transition: transform 0.15s var(--spring), opacity 0.15s; }
+.tile b { font-size: 1.95rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.tile.wide b { font-size: 1.5rem; }
+.tile i { position: absolute; top: 7px; left: 9px; font-style: normal; font-weight: 800; font-size: 0.95rem; line-height: 1; }
+.tile span { font-weight: 750; font-size: 0.8rem; line-height: 1.05; }
+.tile small { font-weight: 600; font-size: 0.7rem; line-height: 1.1; }
+button.tile:active { transform: scale(0.94); }
+.tile.on { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--p); z-index: 1; }
+.tile.dim { opacity: 0.42; }
+.tiles.s > div { gap: 5px; }
+.tiles.s .tile { width: 44px; min-height: 56px; border-radius: 10px; padding: 4px 2px; }
+.tiles.s .tile b { font-size: 1.4rem; } .tiles.s .tile.wide b { font-size: 0.95rem; } .tiles.s .tile i { top: 3px; left: 5px; font-size: 0.75rem; }
+.tiles.m > div { display: grid; grid-template-columns: repeat(5, 1fr); }
+.tiles.m .tile { width: auto; min-height: 84px; }
+.tiles.m .tile b { font-size: 1.8rem; } .tiles.m .tile.wide b { font-size: 1.4rem; }
+.tiles.l > div { justify-content: center; }
+.tiles.l .tile { width: 98px; min-height: 128px; border-radius: 18px; animation: deal 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.tiles.l .tile b { font-size: 3.1rem; } .tiles.l .tile i { top: 10px; left: 12px; font-size: 1.2rem; }
+.tone-color .tile { box-shadow: 0 4px 0 #0004; }
+@media (max-height: 600px) {
+  .tiles.l .tile { width: 72px; min-height: 90px; border-radius: 14px; }
+  .tiles.l .tile b { font-size: 2.3rem; } .tiles.l .tile i { top: 7px; left: 8px; font-size: 0.95rem; }
+  .tiles.m .tile { min-height: 68px; } .tiles.m > div { gap: 6px; }
+}
+@media (max-width: 350px) {
+  .tiles:not(.s, .m, .l) > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tiles:not(.s, .m, .l) .tile { width: auto; min-height: 88px; }
+  .tiles:not(.s, .m, .l) .tile span { font-size: 0.72rem; } .tiles:not(.s, .m, .l) .tile small { font-size: 0.64rem; }
+}
+.turn { display: flex; align-items: center; gap: 10px; align-self: flex-start; padding: 6px 16px 6px 8px; border-radius: 99px; background: var(--raised); font-weight: 750; }
+.turn span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 34%; background: var(--c); font-size: 1.2rem; }
+.turn.mine { background: var(--p); color: var(--ink); animation: pop 0.35s var(--spring); }
+.die { width: 38px; height: 38px; flex: none; display: inline-grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; padding: 5px; border-radius: 10px; background: var(--cream); box-shadow: inset 0 -3px 0 #0002; }
+.die i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.die.lit { box-shadow: 0 0 0 3px var(--good); }
+.die.dim { opacity: 0.45; }
+.dice { display: grid; gap: 10px; }
+.dice li { display: grid; gap: 6px; }
+.dice li > span { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.dice em { font-style: normal; font-weight: 800; }
+.dice.big li { padding: 14px 18px 16px; border-radius: 22px; background: var(--raised); }
+.dice.big em { font-size: 2.6rem; line-height: 1; margin-right: 4px; }
+.dice.big .die { width: 58px; height: 58px; border-radius: 15px; padding: 8px; } .dice.big .die i { width: 11px; height: 11px; }
+.bid { display: grid; gap: 12px; padding: 14px; border-radius: 22px; background: var(--raised); }
+.bid-count { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; text-align: center; }
+.bid-count b { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+.bid-count button { height: 50px; border-radius: 16px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 1.7rem; font-weight: 700; }
+.bid-faces { display: flex; justify-content: center; gap: 2px; }
+.bid-faces button { flex: 1; max-width: 56px; min-height: 50px; display: grid; place-items: center; border-radius: 14px; }
+.bid-faces button[aria-pressed="true"] { background: var(--p); }
+.ring { position: relative; width: 100%; height: min(330px, 54dvh); flex: none; }
+.ring.crowd { height: min(400px, 60dvh); }
+.ring::before { content: ""; position: absolute; inset: 24% 26%; border-radius: 50%; border: 3px dashed var(--line); }
+.ring-seat { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; width: max-content; max-width: 124px; }
+.ring-name { padding: 3px 10px; border-radius: 99px; background: var(--raised); font-weight: 700; font-size: 0.86rem; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ring-seat.from .ring-name { background: var(--c); color: var(--ink); }
+.ring-seat.to .ring-name { box-shadow: 0 0 0 3px var(--c); }
+.ring-marks { color: var(--bad); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.12em; line-height: 1; }
+.ring-gifts { display: flex; justify-content: center; gap: 4px; }
+.gift { position: relative; display: grid; justify-items: center; padding: 3px 12px 3px 3px; }
+.gift b { font-size: 1.9rem; line-height: 1.15; font-weight: 400; }
+.gift i { position: absolute; right: 0; top: -2px; font-style: normal; font-weight: 800; font-size: 1.05rem; color: var(--p); }
+.gift small { max-width: 84px; overflow-wrap: anywhere; font-weight: 650; font-size: 0.74rem; line-height: 1.1; text-align: center; }
+.gift.out b { animation: throb 0.6s infinite alternate; }
+.ring.crowd .ring-seat { max-width: 96px; }
+.ring.crowd .ring-gifts { gap: 0; flex-wrap: wrap; }
+.ring.crowd .gift b { font-size: 1.55rem; }
+@media (max-width: 350px) {
+  .ring.crowd .ring-seat { max-width: 78px; gap: 2px; }
+  .ring.crowd .ring-name { font-size: 0.72rem; padding: 2px 7px; } .ring.crowd .gift small { font-size: 0.62rem; max-width: 68px; }
+  .ring.crowd .gift { padding-right: 9px; } .ring.crowd .gift b { font-size: 1.3rem; } .ring.crowd .gift i { font-size: 0.9rem; }
+}
 
 /* ---- Feedback ---- */
 
