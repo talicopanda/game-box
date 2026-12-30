@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 30 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 36 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -43,7 +43,7 @@ npm run touch                       # dragging, undo, refresh, offline
 npm run cards                       # secret cards look alike until opened, in both engines
 npm run rooms                       # real multi-phone room; needs Google Chrome and internet
 npm run rooms -- --relay            # same, through server/ (run npm install there first)
-npm run phones                      # Defuse It, Card Table, Broken Telephone and Murder Night on four phones
+npm run phones                      # the games that need or love a phone each, on four phones
 ```
 
 Playwright's own browsers can make macOS ask "accept incoming network connections?" if they are used for phone-to-phone rooms. `npm run rooms` uses installed Chrome to avoid that. Don't change it.
@@ -96,6 +96,9 @@ Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 - `category` must exist in the file's `categories`, and a test requires at least five items in each category.
 - `duel` and `inside` use `impostor.json`, `meld` uses `fishbowl.json`, and `artist` and `telephone` share `sketch.json`. Editing one changes every game that uses it.
 - `murder.json` is different: each item is a whole case. The first four of its seven characters must be enough to solve it, because small tables only get those. `culprit` is the murderer's position in `cast`, so 0 to 3. Every clue must agree with every other, so reread the whole case after any edit. Keep names, and the Portuguese and Spanish wording, free of gender: anyone may get any part. A new case also needs a line in the `story` option in `app/games/murder.js`.
+- `cold.json` is logic. `culprit` is a position in `suspects`. `proof` lists, for every innocent, the clues that together rule them out, and a test checks its shape but **not whether it's true**. Solve the case from the clues alone after any edit. Clues are dealt in turns, so keep their order: pairs that belong together must land in different hands.
+- `interrogation.json`: everything in `file` and `truth` must fit both the `guilty` and the `innocent` version.
+- `agenda.json`: every secret goal must fit every plan. `double.json`: topics must be clearly different from each other.
 - `fibs.json` and `ballpark.json` must be **true**. Check each new fact against a reliable source, and avoid numbers that change. In `fibs.json`, `truth` and `decoys` must fit the gap in all three languages.
 - `dead.json` and `auction.json` items need a `level`: 1 easy, 2 medium, 3 hard. Every category needs at least three of each.
   - Dead Ends: 1 = one good question away; 2 = needs a wrong assumption to fall; 3 = two things to work out, or a detail that's easy to dismiss.

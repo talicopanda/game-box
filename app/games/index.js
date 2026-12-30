@@ -1,24 +1,30 @@
+import agenda from "./agenda.js";
+import alibi from "./alibi.js";
 import artist from "./artist.js";
 import auction from "./auction.js";
 import ballpark from "./ballpark.js";
 import bet from "./bet.js";
 import campfire from "./campfire.js";
 import cards from "./cards.js";
+import cold from "./cold.js";
 import court from "./court.js";
 import date from "./date.js";
 import dead from "./dead.js";
 import defuse from "./defuse.js";
 import dial from "./dial.js";
+import double from "./double.js";
 import duel from "./duel.js";
 import fibs from "./fibs.js";
 import fishbowl from "./fishbowl.js";
 import impostor from "./impostor.js";
 import inside from "./inside.js";
+import interrogation from "./interrogation.js";
 import likely from "./likely.js";
 import loop from "./loop.js";
 import meld from "./meld.js";
 import mind from "./mind.js";
 import missions from "./missions.js";
+import mole from "./mole.js";
 import murder from "./murder.js";
 import peas from "./peas.js";
 import question from "./question.js";
@@ -30,7 +36,7 @@ import werewolf from "./werewolf.js";
 import wheel from "./wheel.js";
 
 // Shelf order.
-export const GAMES = [impostor, dead, peas, artist, werewolf, defuse, auction, telephone, thread, tall, same, likely, fibs, murder, meld, loop, dial, ballpark, wheel, question, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
+export const GAMES = [impostor, dead, cold, peas, mole, artist, alibi, werewolf, defuse, auction, telephone, double, thread, agenda, tall, same, likely, interrogation, fibs, murder, meld, loop, dial, ballpark, wheel, question, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
 export const gameById = (id) => GAMES.find((game) => game.id === id);
 
 // How well a game suits a head count: 2 = at its best, 1 = playable, 0 = not possible.

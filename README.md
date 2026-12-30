@@ -41,6 +41,12 @@ Rather talk than type? Games that ask for written answers can also be played out
 | Murder Night | 4–7 | 5–7 | An hour, three acts, and one of you did it. Three cases. |
 | Defuse It | 2–4 | 2–4 | One sees the bomb, the others see the manual. A phone each. |
 | Card Table | 2–8 | 2–6 | A real deck for when nobody brought one. Hands need a phone each. |
+| Cold Case | 2–6 | 2–4 | Everyone's a detective with different evidence. Solve it together. |
+| Two Alibis | 3–8 | 3–6 | Two suspects agree on a story, then get questioned apart. |
+| The Interrogation | 2–4 | 2–3 | Ten questions: guilty, or innocent and hiding something else? |
+| Who's the Mole? | 4–10 | 5–8 | Five ridiculous missions, and somebody keeps ruining them. |
+| Hidden Agenda | 3–7 | 3–6 | Plan something together while everyone sneaks in something absurd. |
+| Double Life | 2 | 2 | Two spies at dinner. Finish your mission before you're found out. |
 | Two Peas | 2 | 2 | Quick either-or picks, then guess theirs. |
 | Date Night Draft | 2 | 2 | Secret picks become an actual plan. |
 

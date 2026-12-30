@@ -87,8 +87,10 @@ for (const game of wanted) {
       if (instant || (await page.$(".pick .btn.primary:not([disabled])"))) break;
     }
     if (instant) continue;
+    const awake = await page.$$(".stage .foot .btn:not([disabled])");
     const buttons = [];
-    for (const button of await page.$$(".stage .foot .btn:not([disabled])")) if (!REROLL.test(await button.textContent())) buttons.push(button);
+    for (const button of awake) if (!REROLL.test(await button.textContent())) buttons.push(button);
+    if (!buttons.length && awake.length === 1) buttons.push(awake[0]); // "Swap roles" is the way on, not a reroll
     if (!buttons.length) { report(game.id, `stuck on "${kind}"`); break; }
     await pickOne(buttons).tap();
   }

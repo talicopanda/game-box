@@ -11,7 +11,7 @@ const files = (await readdir(dir)).filter((file) => file.endsWith(".json"));
 // The translated fields every item must have.
 const FIELDS = {
   impostor: ["word", "near"], loop: ["word"], question: ["real", "fake"], thread: ["theme", "low", "high"], dial: ["left", "right"],
-  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], fibs: ["fact", "truth"],
+  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], cold: ["title", "scene", "question", "hint", "solution"], alibi: ["crime", "alibi"], interrogation: ["crime", "guilty", "innocent", "secret"], mole: ["plan", "win", "fail"], fibs: ["fact", "truth"],
 };
 
 function assertTranslated(field, where) {
@@ -71,6 +71,43 @@ for (const file of files) {
         assert.equal(item.evidence.length, 3, item.id);
         assert.equal(item.solution.length, 2, item.id);
         [...item.scene, ...item.evidence.flat(), ...item.solution].forEach((text) => assertTranslated(text, item.id));
+      }
+    }
+    if (data.game === "cold") {
+      for (const item of data.items) {
+        assert.equal(item.suspects.length, item.level === 3 ? 5 : 4, item.id);
+        assert.equal(item.clues.length, 6, item.id);
+        assert.ok(item.suspects[item.culprit], item.id);
+        item.suspects.forEach((one, i) => { assertTranslated(one.name, `${item.id} suspects[${i}]`); assertTranslated(one.about, `${item.id} suspects[${i}]`); });
+        item.clues.forEach((clue, i) => { assertTranslated(clue.kind, `${item.id} clues[${i}]`); assertTranslated(clue.text, `${item.id} clues[${i}]`); });
+        const innocent = item.suspects.map((_one, i) => String(i)).filter((i) => Number(i) !== item.culprit);
+        assert.deepEqual(Object.keys(item.proof).sort(), innocent, `${item.id} needs a proof for each innocent, and none for the culprit`);
+        const proofs = Object.values(item.proof);
+        assert.ok(proofs.flat().every((clue) => item.clues[clue]), item.id);
+        assert.ok(proofs.filter((clues) => new Set(clues.map((clue) => clue % 2)).size === 2).length >= 2, `${item.id}: with two players, both must be needed`);
+      }
+      assert.ok(new Set(data.items.map((item) => item.culprit)).size > 2, "the culprit is always in the same place");
+    }
+    if (data.game === "alibi") {
+      for (const item of data.items) {
+        assert.equal(item.questions.length, 5, item.id);
+        item.questions.forEach((question, i) => assertTranslated(question, `${item.id} questions[${i}]`));
+      }
+    }
+    if (data.game === "interrogation") {
+      for (const item of data.items) for (const field of ["file", "truth"]) {
+        assert.equal(item[field].length, 3, item.id);
+        item[field].forEach((fact, i) => assertTranslated(fact, `${item.id} ${field}[${i}]`));
+      }
+    }
+    if (data.game === "agenda") {
+      data.plans.forEach((plan, i) => { assertTranslated(plan.title, `plans[${i}]`); assert.equal(plan.questions.length, 4); plan.questions.forEach((question) => assertTranslated(question, `plans[${i}]`)); });
+    }
+    if (data.game === "double") {
+      for (const [field, least] of [["covers", 12], ["spies", 10], ["topics", 20]]) {
+        assert.ok(data[field].length >= least, field);
+        assert.equal(new Set(data[field].map((text) => text.en)).size, data[field].length, `${field} repeats itself`);
+        data[field].forEach((text, i) => assertTranslated(text, `${field}[${i}]`));
       }
     }
     if (data.game === "fibs") {

@@ -844,3 +844,187 @@ test("out loud: in Wrong Question the odd one out still isn't told", async () =>
   t.act(null, "show");
   assert.ok(!screens(t, [...others, null]).includes(fake));
 });
+
+const has = (t, seats, text) => screens(t, seats).includes(JSON.stringify(text));
+
+test("cold: every clue is dealt once, stays with its owner, and wrong accusations run out", async () => {
+  const { cluesOf } = await import("../app/games/cold.js");
+  for (let n = 2; n <= 6; n++) {
+    const t = await table(gameById("cold"), n, { seed: n });
+    for (let round = 0; round < 3; round++) {
+      const hands = all(t).map((seat) => cluesOf(t.state, seat).map((clue) => clue.text));
+      assert.equal(new Set(hands.flat()).size, 6);
+      assert.ok(hands.every((hand) => hand.length), "nobody is left without evidence");
+      t.act(null, "deal");
+      const check = () => hands.forEach((hand, seat) => hand.forEach((text) => {
+        assert.ok(!has(t, all(t).filter((other) => other !== seat).concat(null), text), `n=${n} leaked in ${t.state.phase}`);
+      }));
+      check();
+      all(t).forEach((seat) => t.act(seat, "seen"));
+      check();
+      assert.ok(!has(t, [null, ...all(t)], t.state.item.solution));
+      const wrong = t.state.item.suspects.map((_one, i) => i).filter((i) => i !== t.state.item.culprit);
+      t.act(null, "accuse", wrong[0]);
+      assert.equal(t.state.phase, "solve");
+      assert.ok(!t.act(null, "accuse", wrong[0]), "already ruled out");
+      t.act(null, "accuse", round ? t.state.item.culprit : wrong[1]);
+      assert.equal(t.state.phase, "result");
+      t.act(null, "next");
+    }
+    assert.equal(t.state.solved, 2);
+  }
+});
+
+test("alibi: the suspect outside can't read the questions on their own phone", async () => {
+  const t = await table(gameById("alibi"), 4);
+  t.act(null, "plan");
+  const { questions } = t.state.item;
+  const hidden = (seats) => questions.forEach((question) => assert.ok(!has(t, seats, question)));
+  hidden([0, 1, 2, 3, null]);
+  t.act(null, "first");
+  hidden([1]);
+  assert.ok(has(t, [2], questions[0]));
+  t.act(null, "second");
+  [true, true, false, true, false].forEach((same) => t.act(null, "mark", same));
+  assert.deepEqual(t.state.scores, [3, 3, 2, 2]);
+});
+
+test("interrogation: neither side sees the other's file, and every verdict scores right", async () => {
+  const cases = { "true true": [0, 2], "true false": [2, 0], "false true": [0, 0], "false false": [1, 1] };
+  const met = new Set();
+  for (let seed = 1; seed < 30; seed++) for (const verdict of [true, false]) {
+    const t = await table(gameById("interrogation"), 2, { seed });
+    const { item, guilty } = t.state;
+    t.act(null, "prep");
+    const check = () => {
+      item.file.forEach((fact) => assert.ok(!has(t, [0, null], fact)));
+      [item.guilty, item.innocent, ...item.truth].forEach((fact) => assert.ok(!has(t, [1, null], fact)));
+    };
+    check();
+    assert.ok(!has(t, [0], guilty ? item.innocent : item.guilty), "only the version that happened");
+    t.act(0, "seen");
+    t.act(1, "seen");
+    check();
+    for (let i = 0; i < 10; i++) assert.ok(t.act(null, "asked"));
+    assert.ok(!t.act(null, "asked"), "ten and no more");
+    t.act(null, "judge");
+    t.act(1, "verdict", verdict);
+    if (t.state.phase === "leak") { assert.deepEqual(t.state.scores, [1, 1]); t.act(null, "leak", false); assert.deepEqual(t.state.scores, [2, 1]); }
+    else assert.deepEqual(t.state.scores, cases[`${guilty} ${verdict}`]);
+    met.add(`${guilty} ${verdict}`);
+  }
+  assert.equal(met.size, 4);
+});
+
+test("mole: crews always fit, nobody is exposed before the end, and only moles can sabotage", async () => {
+  const { CREWS, molesFor, needed } = await import("../app/games/mole.js");
+  const wins = { loyal: 0, moles: 0 };
+  for (let n = 4; n <= 10; n++) {
+    CREWS[n].forEach((crew) => assert.ok(crew <= n - molesFor(n) , `${n} people can't send an honest crew of ${crew}`));
+    for (let seed = 1; seed < 12; seed++) {
+      const t = await table(gameById("mole"), n, { seed });
+      const moles = [...t.state.moles];
+      const honest = all(t).filter((seat) => !moles.includes(seat));
+      const safe = () => assert.doesNotMatch(screens(t, [...honest, null]), /"A mole"|Working with you|"ruin"|"moles"/, `n=${n} exposed in ${t.state.phase}`);
+      safe();
+      all(t).forEach((seat) => t.act(seat, "seen"));
+      while (t.state.phase !== "end") {
+        safe();
+        if (t.state.phase === "crew") {
+          const { leader } = t.state;
+          assert.ok(!t.act((leader + 1) % n, "crew", all(t).slice(0, 2)), "only the leader picks");
+          const size = CREWS[n][t.state.log.length];
+          const pick = [...all(t)].sort(() => t.rng() - 0.5).slice(0, size);
+          assert.ok(t.act(leader, "crew", pick));
+        } else if (t.state.phase === "vote") {
+          const { vetoes } = t.state;
+          if (t.rng() < 0.4) assert.equal(t.act(null, "veto"), vetoes > 0);
+          else t.act(null, "send");
+        } else if (t.state.phase === "mission") {
+          const need = needed(t.state);
+          const { crew } = t.state;
+          let bad = 0;
+          for (const seat of crew) {
+            if (!moles.includes(seat)) assert.ok(!t.act(seat, "move", "ruin"));
+            const ruin = moles.includes(seat) && t.rng() < 0.7;
+            bad += ruin;
+            assert.ok(t.act(seat, "move", ruin ? "ruin" : "help"));
+          }
+          assert.equal(t.state.log.at(-1), bad < need);
+        } else t.act(null, "next");
+      }
+      const loyal = t.state.log.filter(Boolean).length === 3;
+      wins[loyal ? "loyal" : "moles"] += 1;
+      assert.ok(all(t).every((seat) => t.state.scores[seat] === (moles.includes(seat) !== loyal ? 1 : 0)));
+    }
+  }
+  assert.ok(wins.loyal > 3 && wins.moles > 3, JSON.stringify(wins));
+});
+
+test("agenda: goals stay private until each one is revealed", async () => {
+  const t = await table(gameById("agenda"), 4);
+  t.act(null, "deal");
+  const goal = (seat) => t.state.agendas[seat].prompt;
+  const hidden = (seat) => assert.ok(!has(t, all(t).filter((other) => other !== seat).concat(null), goal(seat)), `leaked in ${t.state.phase}`);
+  const before = goal(1);
+  t.act(1, "swap");
+  assert.notDeepEqual(goal(1), before);
+  assert.ok(!t.act(1, "swap"), "one swap each");
+  all(t).forEach(hidden);
+  all(t).forEach((seat) => t.act(seat, "seen"));
+  all(t).forEach(hidden);
+  t.act(null, "recap");
+  t.act(null, "guess");
+  all(t).forEach(hidden);
+  t.act(null, "show");
+  [1, 2, 3].forEach(hidden);
+  t.act(null, "mark", 3);
+  [[1, 1], [2, 0], [3, 3]].forEach(([, points]) => { t.act(null, "show"); t.act(null, "mark", points); });
+  assert.deepEqual(t.state.scores, [3, 1, 0, 3]);
+});
+
+test("double: one topic leaves two suspects, two topics settle it", async () => {
+  const { makeSpies } = await import("../app/games/double.js");
+  const words = (n, w) => Array.from({ length: n }, (_, i) => `${w}${i}`);
+  for (let seed = 1; seed < 40; seed++) {
+    const spies = makeSpies(words(12, "spy"), words(30, "topic"), seeded(seed));
+    assert.equal(spies.length, 6);
+    const topics = spies.flatMap((spy) => spy.topics);
+    assert.equal(new Set(topics).size, 9);
+    new Set(topics).forEach((topic) => assert.equal(topics.filter((other) => other === topic).length, 2));
+    spies.forEach((a, i) => spies.slice(i + 1).forEach((b) => assert.ok(a.topics.filter((topic) => b.topics.includes(topic)).length <= 1)));
+  }
+});
+
+test("double: identities stay secret, and a mistake hands the win to the other spy", async () => {
+  const start = async (seed) => {
+    const t = await table(gameById("double"), 2, { seed });
+    t.act(null, "deal");
+    t.act(0, "seen");
+    t.act(1, "seen");
+    return t;
+  };
+  const t = await start(3);
+  assert.notEqual(t.state.secret[0], t.state.secret[1]);
+  const shared = JSON.stringify(t.view(null));
+  assert.equal(shared, JSON.stringify(t.view(0)).replace('"seat":0', '"seat":null'), "the dinner screen gives nothing away");
+  assert.doesNotMatch(JSON.stringify(t.secret(0)), new RegExp(`"en":"${t.state.spies[t.state.secret[1]].name.en}"`));
+  assert.ok(t.act(1, "stop"));
+  assert.equal(t.state.stopper, 1);
+  assert.ok(!t.act(0, "claim", "caught"), "only whoever stopped it");
+  t.act(1, "claim", "caught");
+  t.act(1, "accuse", t.state.secret[0]);
+  assert.deepEqual(t.state.scores, [0, 2]);
+  const wrong = await start(4);
+  wrong.act(null, "stop");
+  wrong.act(null, "who", 0);
+  wrong.act(0, "claim", "caught");
+  wrong.act(0, "accuse", wrong.state.secret[0]);
+  assert.deepEqual(wrong.state.scores, [0, 2]);
+  const done = await start(5);
+  done.act(0, "stop");
+  done.act(0, "claim", "done");
+  assert.ok(!done.act(0, "judge", true), "you can't judge your own mission");
+  done.act(1, "judge", true);
+  assert.deepEqual(done.state.scores, [2, 0]);
+});

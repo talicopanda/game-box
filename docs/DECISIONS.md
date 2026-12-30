@@ -30,6 +30,10 @@ Add an entry when you decide something a later agent might undo by accident.
 | Copy sits inline, not in translation files | You see all three languages where you change the text, so none is forgotten. |
 | Games with typing can also be played out loud | From real play: passing a phone around to type was slower than just saying it. The switch is in the menu too, because groups decide this halfway through. |
 | Spoken rounds don't record what was said | The app would have to ask, which is the slow part. The table taps who scored. |
+| Cold Case deals clues in a fixed order | Cases are written so that clues that belong together end up with different people. Shuffling would let one person solve it alone. |
+| In Double Life every topic belongs to two spies | One topic narrows it to two people and two topics settle it, so there is always something to bluff about. |
+| In The Interrogation the innocent hide something too | Otherwise an innocent suspect would simply tell everything, and silence would prove guilt. |
+| In Who's the Mole? the loyal also get two choices | Everyone on a mission taps the same number of times, so nobody gives themselves away. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |
 
 ## Known limits

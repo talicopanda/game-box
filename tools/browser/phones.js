@@ -1,5 +1,5 @@
-// The games that come alive with a phone each: Defuse It, Card Table, Broken Telephone and
-// Murder Night. Plays them in a room of three or four phones and photographs both sides.
+// The games that come alive with a phone each: Defuse It, Card Table, Broken Telephone,
+// Murder Night, Cold Case, Two Alibis and Who's the Mole?. Plays them in a room of three or four phones and photographs both sides.
 // Uses server/, so nothing listens on the network (run npm install in server/ first).
 // With --peer it connects phone to phone instead, which needs Google Chrome and internet.
 //
@@ -141,6 +141,43 @@ await gil.tap(".pill");
 await picture(gil, "murder-notes");
 await gil.keyboard.press("Escape");
 done("Murder Night: everyone got a part, and can look at it again");
+await finish();
+
+await start("cold");
+await host.tap(".view > .foot .btn.primary");
+const evidence = [];
+for (const page of phones) { await page.waitForSelector(".view > .card"); evidence.push(await page.locator(".view > .card p").allTextContents()); await page.tap(".foot .btn.primary"); }
+assert.equal(new Set(evidence.flat()).size, 6);
+await gil.waitForSelector(".options.list");
+await picture(gil, "cold-solve");
+done("Cold Case: six clues, spread over four phones, none of them twice");
+await finish();
+
+await start("alibi");
+await host.tap(".view > .foot .btn.primary");
+await host.waitForSelector(".timer");
+await host.tap(".view > .foot .btn.primary");
+await gus.waitForSelector(".path");
+assert.equal(await gil.locator(".path").count(), 0);
+await picture(gil, "alibi-outside");
+await picture(gus, "alibi-questions");
+done("Two Alibis: the suspect outside can't see the questions");
+await finish();
+
+await start("mole");
+for (const page of phones) { await page.waitForSelector(".flip"); await page.tap(".flip"); await page.tap(".foot .btn.primary:not([disabled])"); }
+await gil.waitForSelector(".pick");
+const leads = await Promise.all(guests.map((page) => page.locator(".option:not([disabled])").count()));
+const leader = guests[leads.findIndex((count) => count > 0)] ?? host;
+await leader.tap(".option >> nth=0");
+await leader.tap(".option >> nth=1");
+await leader.tap(".pick .btn.primary");
+await host.waitForSelector(".btn.good");
+await host.tap(".btn.good");
+for (const page of phones.slice(0, 2)) { await page.waitForSelector(".options.sides"); await page.tap(".option >> nth=0"); await page.tap(".pick .btn.primary"); }
+await bia.waitForSelector(".tone-color");
+await picture(bia, "mole-report");
+done("Who's the Mole?: only the crew acts, and everyone sees how it went");
 await finish();
 
 await start("cards");

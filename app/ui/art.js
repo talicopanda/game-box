@@ -35,6 +35,12 @@ export const THEMES = {
   defuse: { bg: "#3b3f46", ink: CREAM, pop: "#ffb52e" },
   murder: { bg: "#5a2a86", ink: CREAM, pop: "#c79bff" },
   cards: { bg: "#226b3f", ink: CREAM, pop: "#63d38c" },
+  cold: { bg: "#2f4a5c", ink: CREAM, pop: "#8fcbe8" },
+  alibi: { bg: "#ec7391", ink: INK },
+  interrogation: { bg: "#d3cbbb", ink: INK },
+  mole: { bg: "#85553a", ink: CREAM, pop: "#efae7f" },
+  agenda: { bg: "#f6cfe0", ink: INK },
+  double: { bg: "#23304f", ink: CREAM, pop: "#ffa3b5" },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
@@ -170,6 +176,35 @@ const ART = {
     ${ace(-30, CREAM, "M0 24C-26 6-30-10-20-19C-11-26-2-20 0-12C2-20 11-26 20-19C30-10 26 6 0 24Z", "#e2374f")}
     ${ace(-4, "#ffd84a", "M0-26L20 0L0 26L-20 0Z", "#e2374f")}
     ${ace(22, CREAM, "M0-26C24-6 30 6 20 14C12 20 4 16 3 11L8 26H-8L-3 11C-4 16-12 20-20 14C-30 6-24-6 0-26Z", INK)}`,
+  cold: html`
+    <path d="M20 58H78L92 74H180Q188 74 188 82V166Q188 176 178 176H22Q12 176 12 166V66Q12 58 20 58Z" fill="#c99b5f" />
+    <g transform="rotate(-7 70 84)"><rect x="34" y="34" width="66" height="78" rx="4" fill=${CREAM} /><rect x="41" y="41" width="52" height="48" fill="#8fcbe8" /><circle cx="67" cy="62" r="11" fill=${INK} /><path d="M48 89Q50 74 67 74T86 89Z" fill=${INK} /></g>
+    <g transform="rotate(9 136 82)"><rect x="108" y="40" width="56" height="74" rx="4" fill=${CREAM} /><path d="M118 56H154M118 68H154M118 80H142" stroke=${INK} stroke-width="5" stroke-linecap="round" /></g>
+    <path d="M8 98H192L182 168Q181 178 170 178H30Q19 178 18 168Z" fill="#e8bd80" /><path d="M66 70Q100 40 136 74" fill="none" stroke="#e2374f" stroke-width="5" /><circle cx="66" cy="70" r="6" fill="#e2374f" /><circle cx="136" cy="74" r="6" fill="#e2374f" />
+    <g transform="rotate(-8 100 140)"><rect x="52" y="122" width="96" height="34" rx="5" fill="none" stroke="#c7274f" stroke-width="6" /><text x="100" y="149" text-anchor="middle" font-size="30" font-weight="800" fill="#c7274f">???</text></g>`,
+  alibi: html`
+    <path d="M6 40Q6 26 20 26H84Q98 26 98 40V74Q98 88 84 88H64L46 108V88H20Q6 88 6 74Z" fill=${CREAM} /><path d="M102 40Q102 26 116 26H180Q194 26 194 40V74Q194 88 180 88H154V108L136 88H116Q102 88 102 74Z" fill="#ffd84a" />
+    <path d="M30 58L46 72L74 42" fill="none" stroke="#1c8f6c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /><path d="M132 42L164 72M164 42L132 72" stroke="#c7274f" stroke-width="11" stroke-linecap="round" />
+    ${pawn(52, 164, INK, 1.25)}${pawn(148, 164, INK, 1.25)}<path d="M78 166H122" stroke=${CREAM} stroke-width="6" stroke-dasharray="9 8" /><circle cx="78" cy="166" r="9" fill="none" stroke=${CREAM} stroke-width="6" /><circle cx="122" cy="166" r="9" fill="none" stroke=${CREAM} stroke-width="6" />`,
+  interrogation: html`
+    <path d="M100 58L176 200H24Z" fill="#ffe27a" /><path d="M100 -4V28" stroke=${INK} stroke-width="7" /><path d="M64 60Q66 26 100 26T136 60Z" fill=${INK} /><circle cx="100" cy="62" r="11" fill=${CREAM} />
+    ${pawn(100, 146, "#c7274f", 1.35)}<rect x="22" y="164" width="156" height="16" rx="6" fill=${INK} /><path d="M40 180V200M160 180V200" stroke=${INK} stroke-width="11" />
+    <circle cx="92" cy="100" r="4" fill=${INK} /><circle cx="109" cy="100" r="4" fill=${INK} /><path d="M126 84q9 8 0 14q-9-6 0-14Z" fill="#3db9f5" />`,
+  mole: html`
+    <path d="M0 146Q50 126 100 140T200 134V200H0Z" fill="#5b3824" />
+    <path d="M44 158C40 92 62 52 100 52S160 92 156 158Z" fill=${INK} /><path d="M62 92Q64 82 78 82H122Q136 82 138 92V104Q138 116 124 116Q108 116 103 104H97Q92 116 76 116Q62 116 62 104Z" fill="#ffd84a" /><path d="M71 98H89M111 98H129" stroke=${INK} stroke-width="6" stroke-linecap="round" />
+    <ellipse cx="100" cy="126" rx="15" ry="11" fill="#ff8fa8" /><path d="M88 142H112V152Q100 158 88 152Z" fill=${CREAM} /><path d="M100 143V154" stroke=${INK} stroke-width="3" />
+    <path d="M28 148q14-16 32-2l-4 18H30ZM172 148q-14-16-32-2l4 18H170Z" fill="#ff8fa8" /><path d="M56 58Q58 22 100 22T144 58Z" fill="#ffc531" /><rect x="46" y="54" width="108" height="11" rx="5" fill="#ffc531" /><circle cx="100" cy="42" r="11" fill=${CREAM} />
+    <path d="M0 170Q34 152 66 166T134 164T200 160V200H0Z" fill="#3f2618" />`,
+  agenda: html`
+    <rect x="34" y="26" width="132" height="152" rx="12" fill=${CREAM} stroke=${INK} stroke-width="6" /><rect x="70" y="14" width="60" height="24" rx="8" fill=${INK} />
+    ${[[66, "#1c8f6c"], [96, "#1c8f6c"]].map(([y, c]) => html`<path d=${`M52 ${y}l7 7l13-14`} fill="none" stroke=${c} stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d=${`M86 ${y + 1}H146`} stroke=${INK} stroke-width="7" stroke-linecap="round" />`)}
+    <g transform="rotate(-7 100 138)"><rect x="42" y="114" width="122" height="48" rx="8" fill="#ff5f48" /><path d="M70 150C62 150 58 138 66 134C66 124 80 122 84 130H112Q118 130 120 124L124 116L132 122L130 142Q128 150 118 150V156H110V150H84V156H76V150Z" fill=${CREAM} /><circle cx="125" cy="127" r="2.6" fill=${INK} /></g>`,
+  double: html`
+    <circle cx="150" cy="44" r="22" fill="#ffe9a8" /><path d="M0 158H200V200H0Z" fill="#c7274f" /><path d="M0 158H200V168H0Z" fill="#8e1f3d" />
+    ${pawn(46, 128, CREAM, 1.3)}${pawn(154, 128, CREAM, 1.3)}<path d="M24 72H68L62 54Q46 44 30 54ZM14 72H78V80H14Z" fill=${INK} /><path d="M132 72H176L170 54Q154 44 138 54ZM122 72H186V80H122Z" fill=${INK} />
+    <path d="M32 84H60V92Q52 98 47 90H45Q40 98 32 92ZM140 84H168V92Q160 98 155 90H153Q148 98 140 92Z" fill=${INK} />
+    <rect x="95" y="116" width="10" height="44" rx="3" fill=${CREAM} /><path d="M100 84C109 97 109 110 100 112C91 110 91 97 100 84Z" fill="#ffb52e" /><path d="M66 176h24M110 176h24" stroke=${CREAM} stroke-width="6" stroke-linecap="round" />`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />
