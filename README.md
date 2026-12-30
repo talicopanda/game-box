@@ -53,6 +53,12 @@ Rather talk than type? Games that ask for written answers can also be played out
 | Pass the Plate | 2–6 | 3–5 | Take one snack, pass the rest, build the best plate. A phone each. |
 | Cat in the Bag | 2–7 | 3–6 | "It's a hare." True or a lie? A phone each. |
 | Liar's Dice | 2–8 | 3–6 | The classic: hidden dice and rising bids. A phone each. |
+| Stop! | 2–10 | 3–8 | One letter, odd categories, and somebody yelling stop. Or shout the answers. |
+| Two Faces | 2–6 | 3–6 | Two secret animals, any power you dare to claim. A phone each. |
+| Blind Auction | 3–8 | 4–6 | Everyone knows one thing in the box. Talk, lie, bid. |
+| Trading Floor | 3–8 | 4–7 | No turns, just shouting and swapping. A phone each. |
+| Pig | 3–10 | 4–8 | Pass cards, get four of a kind, touch your nose. A phone each. |
+| Bingo | 2–16 | 4–16 | Numbers, or things that happen tonight. A phone each. |
 | Two Peas | 2 | 2 | Quick either-or picks, then guess theirs. |
 | Date Night Draft | 2 | 2 | Secret picks become an actual plan. |
 

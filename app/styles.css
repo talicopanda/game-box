@@ -231,7 +231,9 @@ button.tile:active { transform: scale(0.94); }
 .tiles.s .tile b { font-size: 1.4rem; } .tiles.s .tile.wide b { font-size: 0.95rem; } .tiles.s .tile i { top: 3px; left: 5px; font-size: 0.75rem; }
 .tiles.m > div { display: grid; grid-template-columns: repeat(5, 1fr); }
 .tiles.m .tile { width: auto; min-height: 84px; }
-.tiles.m .tile b { font-size: 1.8rem; } .tiles.m .tile.wide b { font-size: 1.4rem; }
+.tiles.m .tile span { font-size: 0.7rem; letter-spacing: -0.02em; } .tiles.m .tile b { font-size: 1.8rem; } .tiles.m .tile.wide b { font-size: 1.4rem; }
+.tiles.w > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tiles.w .tile { width: auto; } .tiles.w .tile span { max-width: 100%; font-size: clamp(0.7rem, 3.4vw, 0.86rem); overflow-wrap: anywhere; hyphens: auto; } .tiles.w .tile small { font-size: 0.95rem; font-weight: 800; }
 .tiles.l > div { justify-content: center; }
 .tiles.l .tile { width: 98px; min-height: 128px; border-radius: 18px; animation: deal 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
 .tiles.l .tile b { font-size: 3.1rem; } .tiles.l .tile i { top: 10px; left: 12px; font-size: 1.2rem; }
@@ -242,9 +244,9 @@ button.tile:active { transform: scale(0.94); }
   .tiles.m .tile { min-height: 68px; } .tiles.m > div { gap: 6px; }
 }
 @media (max-width: 350px) {
-  .tiles:not(.s, .m, .l) > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .tiles:not(.s, .m, .l) .tile { width: auto; min-height: 88px; }
-  .tiles:not(.s, .m, .l) .tile span { font-size: 0.72rem; } .tiles:not(.s, .m, .l) .tile small { font-size: 0.64rem; }
+  .tiles:not(.s, .m, .l, .w) > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tiles:not(.s, .m, .l, .w) .tile { width: auto; min-height: 88px; }
+  .tiles:not(.s, .m, .l, .w) .tile span { font-size: 0.72rem; } .tiles:not(.s, .m, .l, .w) .tile small { font-size: 0.64rem; }
 }
 .turn { display: flex; align-items: center; gap: 10px; align-self: flex-start; padding: 6px 16px 6px 8px; border-radius: 99px; background: var(--raised); font-weight: 750; }
 .turn span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 34%; background: var(--c); font-size: 1.2rem; }
@@ -289,6 +291,33 @@ button.tile:active { transform: scale(0.94); }
   .ring.crowd .ring-name { font-size: 0.72rem; padding: 2px 7px; } .ring.crowd .gift small { font-size: 0.62rem; max-width: 68px; }
   .ring.crowd .gift { padding-right: 9px; } .ring.crowd .gift b { font-size: 1.3rem; } .ring.crowd .gift i { font-size: 0.9rem; }
 }
+
+.stock { display: grid; gap: 8px; }
+.stock li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 16px; background: var(--raised); }
+.stock li.on { box-shadow: 0 0 0 3px var(--p); }
+.stock-what { display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 700; line-height: 1.1; }
+.stock-what > b { font-size: 1.7rem; font-weight: 400; line-height: 1; }
+.stock-what > span { min-width: 0; font-size: clamp(0.84rem, 3.8vw, 1rem); }
+.stock-what small { display: block; font-size: 0.95rem; font-weight: 800; color: var(--p); }
+.stock-offer { display: grid; grid-template-columns: repeat(4, clamp(34px, 11.4vw, 48px)); gap: 5px; flex: none; }
+.stock-offer button { height: 46px; border-radius: 12px; background: color-mix(in srgb, currentColor 13%, transparent); font-weight: 800; font-size: 1.15rem; }
+.stock-offer button[aria-pressed="true"] { background: var(--p); color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; width: 100%; max-width: 26rem; margin: 0 auto; }
+.grid > b { text-align: center; font-weight: 800; font-size: 1.15rem; line-height: 1.2; color: var(--p); }
+.tone-color .grid > b { color: inherit; }
+.grid > :is(button, span) { display: grid; place-items: center; min-width: 0; height: clamp(38px, 7.2dvh, 62px); padding: 3px; border-radius: 12px; background: var(--cream); color: var(--ink); font-weight: 800; font-size: 1.35rem; text-align: center; transition: transform 0.12s var(--spring); }
+.grid.words > :is(button, span) { height: auto; min-height: clamp(96px, 17dvh, 128px); padding: 6px 4px; font-size: clamp(0.72rem, 3.45vw, 0.92rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.grid > :is([aria-pressed="true"], .on) { background: var(--p); transform: scale(0.94); box-shadow: inset 0 0 0 4px var(--ink); }
+.tone-color .grid > .on { background: var(--ink); color: var(--cream); }
+.form { display: grid; gap: 12px; }
+.form label { display: grid; gap: 5px; }
+.form span { font-weight: 700; line-height: 1.15; }
+.form input { min-height: 50px; }
+.option:has(.person) strong { overflow-wrap: anywhere; line-height: 1.05; }
+.option.struck strong { text-decoration: line-through; opacity: 0.5; }
+.timer.calm span { display: none; }
+.timer:has(+ .form) { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
+.timer:has(+ .form) span { font-size: 2rem; }
 
 /* ---- Feedback ---- */
 

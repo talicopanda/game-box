@@ -1,4 +1,5 @@
-// Cards with a picture or a number, dice, whose turn it is, and gifts going around a table.
+// Cards with a picture or a number, dice, whose turn it is, gifts going around a table,
+// goods to trade, bingo cards, and a sheet of answers that saves itself while people type.
 import { buzz, COLORS, deliberate, play, tx, _ } from "../lib.js";
 import { cx, html, useEffect, useRef, useState } from "./h.js";
 
@@ -68,4 +69,50 @@ export function Ring({ block, ctx }) {
       <span class="ring-name">${person.emoji} ${person.name}</span>${item.marks > 0 && html`<span class="ring-marks" aria-label=${item.marks}>${"✕".repeat(item.marks)}</span>`}
     </div>`;
   })}</div>`;
+}
+
+// Trading Floor: one row per kind, and one tap to offer that many. Tapping the same number takes it back.
+export const Stock = ({ block, ctx, can }) => html`<ul class="stock">${block.items.map((item) => html`<li key=${item.value} class=${cx(item.on > 0 && "on")}>
+  <span class="stock-what"><b aria-hidden="true">${item.big}</b><span>${tx(item.name)}<small>× ${item.count}</small></span></span>
+  <span class="stock-offer">${Array.from({ length: item.most }, (_v, i) => i + 1).map((n) => html`<button type="button" key=${n} disabled=${!can} aria-pressed=${item.on === n} aria-label=${`${n} × ${tx(item.name)}`}
+    onClick=${() => { play("tap"); buzz(); ctx.act({ type: block.do, value: `${item.value}:${item.on === n ? 0 : n}` }); }}>${n}</button>`)}</span>
+</li>`)}</ul>`;
+
+export const Grid = ({ block, ctx, can }) => html`<div class=${cx("grid", block.size === 3 && "words")} style=${`--n:${block.size}`}>
+  ${block.size === 5 && [..."BINGO"].map((letter) => html`<b key=${letter} aria-hidden="true">${letter}</b>`)}
+  ${block.items.map((item) => {
+    const value = `${item.value}:${item.on ? 0 : 1}`;
+    const inside = item.text ? tx(item.text) : item.big;
+    return can && block.do
+      ? html`<button type="button" key=${item.value} aria-pressed=${item.on} onClick=${() => { if (!block.values.includes(value)) return; play("tap"); buzz(); ctx.act({ type: block.do, value }); }}>${inside}</button>`
+      : html`<span key=${item.value} class=${cx(item.on && "on")}>${inside}</span>`;
+  })}
+</div>`;
+
+// What people type is saved every moment, so nothing is lost when somebody else ends the round.
+export function Form({ block, ctx, can }) {
+  const [values, setValues] = useState(block.values);
+  const latest = useRef(values);
+  const act = useRef();
+  act.current = ctx.act;
+  const timer = useRef();
+  const send = () => { clearTimeout(timer.current); timer.current = null; act.current({ type: block.do, value: latest.current }); };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { if (block.hurry && timer.current) send(); }, [block.hurry]);
+  const set = (i, text) => {
+    latest.current = latest.current.map((old, j) => (i === j ? text : old));
+    setValues(latest.current);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(send, block.hurry ? 150 : latest.current.every((one) => one.trim()) ? 250 : 700);
+  };
+  const next = (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const inputs = [...event.currentTarget.closest(".form").querySelectorAll("input")];
+    const after = inputs.slice(inputs.indexOf(event.currentTarget) + 1).find((input) => !input.value.trim());
+    if (after) after.focus(); else event.currentTarget.blur();
+  };
+  if (!can) return null;
+  return html`<div class="form">${block.fields.map((field, i) => html`<label key=${i}><span>${tx(field)}</span><input value=${values[i]} maxlength=${block.max} onInput=${(event) => set(i, event.currentTarget.value)} onBlur=${() => timer.current && send()} onKeyDown=${next}
+    enterkeyhint=${i < block.fields.length - 1 ? "next" : "done"} autocomplete="off" autocorrect="off" spellcheck="false" /></label>`)}</div>`;
 }

@@ -25,6 +25,10 @@ Add an entry when you decide something a later agent might undo by accident.
 | In Murder Night only the murderer may lie | Otherwise no clue can be trusted, and the case can't be solved by thinking. |
 | Same Brain lets the table merge answers | "Soda" and "coke" may or may not be the same. People should argue about it, not the code. |
 | The drawing pad and dial cancel touches themselves | iPhones ignore `touch-action: none` on an `<svg>`, so a vertical line scrolled the page away. `useStill` in `app/ui/h.js` fixes it; use it for anything new that is dragged on an `<svg>`. |
+| In Pig, nothing on screen shows that somebody touched their nose | Noticing is the game. People who already did keep passing cards by themselves, so it doesn't freeze and give them away. |
+| Stop! shouts by default on one phone, and types in a room | Passing a phone around to fill in five answers would take forever. With typing switched off by choice, one phone just shows the letter for people with paper. |
+| Two Faces, Trading Floor and the other known games have their own names, animals and art | Rules are free to use; names, characters and artwork aren't, and the site is public. |
+| Same Brain has a black sheep | The person with the only unmatched answer holds it and can't win until someone else gets it. The owner once asked for this as a new game, so its description now says so. |
 | Drawings are lists of points, not images | Small enough to send, sharp on any screen, and they can be replayed. |
 | Spanish is Latin American, and "ustedes" | It reads naturally from Mexico to Argentina. One neutral Spanish is easier to keep good than several. |
 | Shelf descriptions explain the game | People choose from the shelf without opening each box. A test keeps them between 60 and 120 characters. |

@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 42 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 48 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -79,7 +79,7 @@ app/ui/blocks.js        draws the blocks that games return
 app/ui/draw.js          drawing pad and finished drawings
 app/ui/bomb.js          the bomb and manual in Defuse It
 app/ui/cards.js         playing cards: the table and your hand
-app/ui/deck.js          cards with a picture or number, dice, whose turn it is, the ring of gifts
+app/ui/deck.js          cards with a picture or number, dice, turns, the ring of gifts, trading, bingo, the Stop form
 app/ui/play.js          in-game screen: handing over the phone, menu, peeking
 app/ui/home.js setup.js crew.js room.js sheet.js    the other screens
 app/ui/art.js           box covers and each game's colours

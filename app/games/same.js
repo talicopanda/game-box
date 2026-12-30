@@ -64,7 +64,7 @@ const groupBars = (s) => ({ t: "bars", items: s.groups.map((group) => ({ label: 
 export default {
   id: "same",
   name: L("Same Brain", "Maria Vai com as Outras", "¿A dónde va Vicente?"),
-  tagline: L("Everyone secretly answers the same question. You score if yours is the most common answer.", "Todo mundo responde em segredo à mesma pergunta. Pontua quem der a resposta mais comum.", "Todos responden en secreto la misma pregunta. Suma quien dé la respuesta más común."),
+  tagline: L("Give the most common answer to score. If nobody else matches yours, you're stuck with the black sheep.", "Pontua quem der a resposta mais comum. Se só você pensou na sua, a ovelha negra fica com você.", "Suma quien dé la respuesta más común. Si nadie más dio la tuya, te quedas con la oveja negra."),
   min: 3,
   max: 16,
   best: [4, 12],

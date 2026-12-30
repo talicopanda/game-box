@@ -51,6 +51,7 @@ export function offers(view, rng) {
       const line = () => (block.mode === "number" ? String(Math.floor(rng() * 90)) : `typed-${Math.floor(rng() * 1e6)}`);
       list.push([block.do, block.lines ? Array.from({ length: block.lines }, line) : line()]);
     }
+    if (block.t === "form") list.push([block.do, block.fields.map(() => (rng() < 0.8 ? `${"abcdefg"[Math.floor(rng() * 7)]}-${Math.floor(rng() * 4)}` : ""))]);
     if (block.t === "dial") list.push([block.do, Math.floor(rng() * 101)]);
     if (block.t === "order") list.push([block.do, block.items.map((item) => item.id).reverse()]);
     if (block.t === "timer") list.push([block.do, undefined]);

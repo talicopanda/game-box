@@ -5,6 +5,8 @@ import auction from "./auction.js";
 import bag from "./bag.js";
 import ballpark from "./ballpark.js";
 import bet from "./bet.js";
+import bingo from "./bingo.js";
+import blind from "./blind.js";
 import campfire from "./campfire.js";
 import cards from "./cards.js";
 import cold from "./cold.js";
@@ -16,6 +18,7 @@ import dial from "./dial.js";
 import dice from "./dice.js";
 import double from "./double.js";
 import duel from "./duel.js";
+import faces from "./faces.js";
 import fibs from "./fibs.js";
 import fishbowl from "./fishbowl.js";
 import impostor from "./impostor.js";
@@ -24,17 +27,20 @@ import interrogation from "./interrogation.js";
 import last from "./last.js";
 import likely from "./likely.js";
 import loop from "./loop.js";
+import market from "./market.js";
 import meld from "./meld.js";
 import mind from "./mind.js";
 import missions from "./missions.js";
 import mole from "./mole.js";
 import murder from "./murder.js";
 import peas from "./peas.js";
+import pig from "./pig.js";
 import plate from "./plate.js";
 import question from "./question.js";
 import quiet from "./quiet.js";
 import regift from "./regift.js";
 import same from "./same.js";
+import stop from "./stop.js";
 import tall from "./tall.js";
 import telephone from "./telephone.js";
 import thread from "./thread.js";
@@ -42,7 +48,7 @@ import werewolf from "./werewolf.js";
 import wheel from "./wheel.js";
 
 // Shelf order.
-export const GAMES = [impostor, last, dead, cold, regift, peas, quiet, mole, artist, alibi, werewolf, defuse, bag, auction, telephone, double, plate, thread, agenda, tall, dice, same, likely, interrogation, fibs, murder, meld, loop, dial, ballpark, wheel, question, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
+export const GAMES = [impostor, last, stop, dead, faces, cold, regift, peas, quiet, mole, artist, alibi, werewolf, defuse, bag, pig, auction, blind, telephone, double, plate, thread, market, agenda, tall, dice, same, bingo, likely, interrogation, fibs, murder, meld, loop, dial, ballpark, wheel, question, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
 export const gameById = (id) => GAMES.find((game) => game.id === id);
 
 // How well a game suits a head count: 2 = at its best, 1 = playable, 0 = not possible.

@@ -47,6 +47,12 @@ export const THEMES = {
   last: { bg: "#e23b4e", ink: CREAM, pop: "#ff8b97" },
   bag: { bg: "#b5cf6b", ink: INK },
   dice: { bg: "#40369c", ink: CREAM, pop: "#aaa0ff" },
+  faces: { bg: "#0d7a8a", ink: CREAM, pop: "#6fdcea" },
+  blind: { bg: "#b98be8", ink: INK },
+  market: { bg: "#f0a92b", ink: INK },
+  pig: { bg: "#ffb3c7", ink: INK },
+  stop: { bg: "#d63a2f", ink: CREAM, pop: "#ff9186" },
+  bingo: { bg: "#6fc3ff", ink: INK },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
@@ -237,6 +243,25 @@ const ART = {
   dice: html`
     <path d="M40 24H124L112 106Q82 118 52 106Z" fill="#8a4a22" /><ellipse cx="82" cy="24" rx="42" ry="10" fill="#c2703a" /><path d="M45 58Q82 70 119 58" fill="none" stroke="#ffd84a" stroke-width="8" />
     ${cube(56, 146, -14, 5, CREAM, INK)}${cube(118, 154, 9, 6, "#ffd84a", INK)}${cube(160, 98, 24, 2, "#ff5f48", CREAM)}`,
+  faces: html`
+    <g transform="rotate(-10 72 100)"><path d="M26 52Q72 28 118 52Q124 128 72 160Q20 128 26 52Z" fill="#ffc531" stroke=${INK} stroke-width="6" stroke-linejoin="round" /><path d="M42 88q12-14 24 0M78 88q12-14 24 0M50 118q22 24 44 0" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" /></g>
+    <g transform="rotate(12 134 112)"><path d="M88 66Q134 42 180 66Q186 142 134 174Q82 142 88 66Z" fill=${CREAM} stroke=${INK} stroke-width="6" stroke-linejoin="round" /><path d="M104 96l24 8M164 96l-24 8M114 142q20-20 40 0" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" /><circle cx="118" cy="112" r="6" fill=${INK} /><circle cx="150" cy="112" r="6" fill=${INK} /></g>`,
+  blind: html`
+    <path d="M36 92L100 68L164 92V158L100 184L36 158Z" fill="#c2703a" /><path d="M100 116V184L164 158V92Z" fill="#8a4a22" /><path d="M36 92L100 116L164 92L100 68Z" fill="#e0a06a" /><path d="M60 82L124 107V130" fill="none" stroke="#ffd84a" stroke-width="12" stroke-linejoin="round" />
+    <text x="68" y="154" text-anchor="middle" font-size="40" font-weight="800" fill=${CREAM}>?</text>
+    <g transform="rotate(24 146 44)"><rect x="118" y="26" width="58" height="30" rx="7" fill=${INK} /><rect x="142" y="56" width="11" height="48" rx="5" fill=${INK} /><rect x="112" y="22" width="11" height="38" rx="5" fill="#ffd84a" /><rect x="171" y="22" width="11" height="38" rx="5" fill="#ffd84a" /></g>`,
+  market: html`
+    <path d="M28 44H172L186 90H14Z" fill=${CREAM} /><path d="M57 44H86L82 90H42ZM114 44H143L158 90H118Z" fill="#d63a2f" /><path d="M14 90a14 14 0 0 0 28 0a14 14 0 0 0 38 0a14 14 0 0 0 38 0a14 14 0 0 0 40 0a14 14 0 0 0 28 0" fill=${INK} opacity=".22" />
+    <rect x="26" y="134" width="148" height="46" rx="8" fill="#8a4a22" /><path d="M26 156H174" stroke="#c2703a" stroke-width="6" /><circle cx="54" cy="124" r="17" fill="#e2374f" /><circle cx="86" cy="124" r="17" fill="#7fb53a" /><circle cx="118" cy="124" r="17" fill="#ff8a3d" /><circle cx="148" cy="124" r="17" fill="#8b4fe0" />`,
+  pig: html`
+    <path d="M44 78L38 34L82 50ZM156 78L162 34L118 50Z" fill="#e2708f" /><circle cx="100" cy="106" r="66" fill="#ff8fa8" /><circle cx="76" cy="88" r="7" fill=${INK} /><circle cx="124" cy="88" r="7" fill=${INK} />
+    <ellipse cx="100" cy="118" rx="30" ry="22" fill="#e2708f" /><ellipse cx="90" cy="118" rx="5" ry="8" fill=${INK} /><ellipse cx="110" cy="118" rx="5" ry="8" fill=${INK} /><path d="M106 122L150 186" stroke=${INK} stroke-width="30" stroke-linecap="round" /><path d="M106 122L150 186" stroke="#ffd2ae" stroke-width="19" stroke-linecap="round" />`,
+  stop: html`
+    <path d="M66 22H134L178 66V134L134 178H66L22 134V66Z" fill=${CREAM} /><path d="M72 36H128L164 72V128L128 164H72L36 128V72Z" fill="#a81f2b" />
+    <text x="100" y="134" text-anchor="middle" font-size="96" font-weight="800" fill=${CREAM}>S</text><g transform="rotate(38 158 158)"><rect x="150" y="112" width="18" height="66" fill="#ffd84a" /><path d="M150 178H168L159 198Z" fill=${INK} /><rect x="150" y="102" width="18" height="13" fill="#ff8fa8" /></g>`,
+  bingo: html`
+    <rect x="22" y="40" width="112" height="136" rx="12" fill=${CREAM} transform="rotate(-7 78 108)" /><g transform="rotate(-7 78 108)">${[0, 1, 2, 3].flatMap((y) => [0, 1, 2].map((x) => html`<rect x=${34 + x * 32} y=${54 + y * 29} width="25" height="22" rx="5" fill=${x + y === 2 || (x === 0 && y === 3) ? "#e2374f" : "#e3d4b8"} />`))}</g>
+    <circle cx="144" cy="132" r="42" fill="#ffd84a" stroke=${INK} stroke-width="6" /><circle cx="144" cy="132" r="25" fill=${CREAM} /><text x="144" y="144" text-anchor="middle" font-size="32" font-weight="800" fill=${INK}>42</text>`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />
