@@ -89,6 +89,16 @@ export const Grid = ({ block, ctx, can }) => html`<div class=${cx("grid", block.
   })}
 </div>`;
 
+// Minefield. Colour is never the only sign: every kind has its own mark.
+const MARKS = { pink: "▲", blue: "●", free: "–", mine: "💣" };
+export const Field = ({ block, ctx, can }) => html`<div class="field">${block.items.map((item) => {
+  const inside = html`<b>${tx(item.text)}</b>${item.kind && html`<i aria-hidden="true">${MARKS[item.kind]}</i>`}`;
+  const look = cx(item.kind, item.open && "open", item.aim && "aim");
+  return can && block.values.includes(item.value)
+    ? html`<button type="button" key=${item.value} class=${look} aria-pressed=${item.aim} onClick=${() => send(ctx, { type: block.do, value: item.value })}>${inside}</button>`
+    : html`<span key=${item.value} class=${look}>${inside}</span>`;
+})}</div>`;
+
 // What people type is saved every moment, so nothing is lost when somebody else ends the round.
 export function Form({ block, ctx, can }) {
   const [values, setValues] = useState(block.values);

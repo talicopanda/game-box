@@ -3,7 +3,7 @@ import { buzz, COLORS, deliberate, play, tx, _ } from "../lib.js";
 import { clockOffset } from "../session.js";
 import { BigButton, Glyphs, Maze, Switches, Wires } from "./bomb.js";
 import { Hand, Rules, Table } from "./cards.js";
-import { Bid, Dice, Form, Grid, Ring, Stock, Tiles, Turn } from "./deck.js";
+import { Bid, Dice, Field, Form, Grid, Ring, Stock, Tiles, Turn } from "./deck.js";
 import { Draw, Sketch } from "./draw.js";
 import { cx, html, useEffect, useRef, useState, useStill } from "./h.js";
 import { ROLES } from "../games/werewolf.js";
@@ -317,6 +317,7 @@ const VIEWS = {
   tiles: gated(Tiles),
   stock: gated(Stock),
   grid: gated(Grid),
+  field: gated(Field),
   form: gated(Form),
   bid: gated(Bid),
   turn: Turn,
@@ -356,7 +357,7 @@ const VIEWS = {
   matches: ({ block, ctx }) => html`<ul class="matches">${block.items.map((item) => html`<li>
     ${[item.a, item.b].map((text, side) => html`<div class=${item.picks.includes(side) ? "on" : ""}><span>${tx(text)}</span><span class="faces">${[0, 1].filter((seat) => item.picks[seat] === side).map((seat) => html`<${Face} person=${ctx.players[seat]} size="s" />`)}</span></div>`)}
     ${item.fooled.length > 0 && html`<small>${item.fooled.length === 2 ? _("You both missed this one", "Ninguém acertou essa", "Nadie acertó esta") : _(`${ctx.players[item.fooled[0]].name} didn't see that coming`, `${ctx.players[item.fooled[0]].name} não esperava por essa`, `${ctx.players[item.fooled[0]].name} no se lo esperaba`)}</small>`}</li>`)}</ul>`,
-  chips: ({ block }) => html`<ul class="wordlist">${block.items.map((item) => html`<li>${tx(item)}</li>`)}</ul>`,
+  chips: ({ block }) => html`<ul class=${cx("wordlist", block.big && "big")}>${block.items.map((item) => html`<li>${tx(item)}</li>`)}</ul>`,
   crown: ({ block, ctx }) => html`<div class=${cx("crown", block.plain && "plain")}>${block.seats.map((seat) => html`<span>${!block.plain && html`<i aria-hidden="true">👑</i>`}<${Face} person=${ctx.players[seat]} size="xl" /></span>`)}</div>`,
   embers: ({ block }) => html`<p class="embers"><span aria-hidden="true">${"🔥".repeat(block.level)}</span> ${tx(block.text)}</p>`,
   starter: ({ block, ctx }) => html`<p class="starter"><${Face} person=${ctx.players[block.seat]} size="s" /> ${tx(block.text)}</p>`,

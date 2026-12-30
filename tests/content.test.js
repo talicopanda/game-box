@@ -11,7 +11,7 @@ const files = (await readdir(dir)).filter((file) => file.endsWith(".json"));
 // The translated fields every item must have.
 const FIELDS = {
   impostor: ["word", "near"], loop: ["word"], question: ["real", "fake"], thread: ["theme", "low", "high"], dial: ["left", "right"],
-  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], cold: ["title", "scene", "question", "hint", "solution"], alibi: ["crime", "alibi"], interrogation: ["crime", "guilty", "innocent", "secret"], mole: ["plan", "win", "fail"], regift: ["name"], blind: ["name"], fibs: ["fact", "truth"],
+  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], cold: ["title", "scene", "question", "hint", "solution"], alibi: ["crime", "alibi"], interrogation: ["crime", "guilty", "innocent", "secret"], mole: ["plan", "win", "fail"], regift: ["name"], blind: ["name"], field: ["word"], fibs: ["fact", "truth"],
 };
 
 function assertTranslated(field, where) {
@@ -91,6 +91,13 @@ for (const file of files) {
     if (data.game === "regift") {
       assert.ok(data.items.length >= 40);
       assert.equal(new Set(data.items.map((item) => item.emoji)).size, data.items.length, "two gifts look the same");
+    }
+    if (data.game === "field") {
+      for (const lang of LANGS) {
+        const words = data.items.map((item) => item.word[lang]);
+        assert.equal(new Set(words).size, words.length, `two cards read the same in ${lang}`);
+        words.forEach((word) => assert.ok(word.length <= 10 && !/\s/.test(word), `${word} doesn't fit on the board`));
+      }
     }
     if (data.game === "alibi") {
       for (const item of data.items) {

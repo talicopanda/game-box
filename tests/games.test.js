@@ -4,7 +4,7 @@ import { fit, GAMES, gameById } from "../app/games/index.js";
 import { optionValues } from "../app/engine.js";
 import { LANGS, offers, seeded, table } from "./helpers.js";
 
-const BLOCKS = new Set(["eyebrow", "title", "text", "note", "card", "secret", "buttons", "pick", "input", "dial", "order", "order-line", "people", "bars", "timer", "scores", "podium", "pair", "sides", "split", "teams", "hearts", "scale", "numbers", "answers", "chips", "crown", "embers", "starter", "fx", "matches", "path", "draw", "sketch", "wires", "glyphs", "switches", "big-button", "maze", "table", "hand", "rules", "tiles", "turn", "dice", "bid", "ring", "stock", "grid", "form"]);
+const BLOCKS = new Set(["eyebrow", "title", "text", "note", "card", "secret", "buttons", "pick", "input", "dial", "order", "order-line", "people", "bars", "timer", "scores", "podium", "pair", "sides", "split", "teams", "hearts", "scale", "numbers", "answers", "chips", "crown", "embers", "starter", "fx", "matches", "path", "draw", "sketch", "wires", "glyphs", "switches", "big-button", "maze", "table", "hand", "rules", "tiles", "turn", "dice", "bid", "ring", "stock", "grid", "form", "field"]);
 
 function assertCopy(value, where) {
   if (value == null || typeof value !== "object") return;
@@ -763,7 +763,7 @@ test("cards: you can't play or give away a card you don't hold", async () => {
 const spoken = GAMES.filter((game) => game.aloud);
 
 test("out loud: every game that asks people to type says so, unless writing is the game", () => {
-  assert.deepEqual(spoken.map((game) => game.id).sort(), ["ballpark", "bet", "dial", "fibs", "meld", "question", "same", "stop"]);
+  assert.deepEqual(spoken.map((game) => game.id).sort(), ["ballpark", "bet", "dial", "echo", "fibs", "meld", "question", "same", "stop"]);
   for (const game of spoken) assert.equal(game.options[0].id, "aloud", game.id);
 });
 
@@ -1474,4 +1474,115 @@ test("bingo: tonight's version announces what people spot", async () => {
   for (let at = 0; at < 9; at++) if (at !== 3) t.act(0, "mark", `${at}:1`);
   t.act(0, "bingo");
   assert.equal(t.state.phase, "result");
+});
+
+test("field: only clue-givers ever see what a closed word is", async () => {
+  for (let seed = 1; seed < 40; seed++) {
+    const n = 2 + (seed % 11);
+    const t = await table(gameById("field"), n, { seed, options: { mode: seed % 3 ? "teams" : "together", size: seed % 2 ? 20 : 24 } });
+    for (let i = 0; i < 200; i++) {
+      const { phase, teams, round, open, key } = t.state;
+      if (["clue", "guess", "over"].includes(phase)) {
+        const givers = teams.filter((team) => team.length).map((team) => team[(round - 1) % team.length]);
+        for (const seat of all(t).filter((one) => !givers.includes(one)).concat(null)) {
+          assert.equal(t.secret(seat), null);
+          const board = t.view(seat).blocks.find((block) => block.t === "field");
+          assert.ok(board.items.every((item) => open.includes(item.value) === ("kind" in item)), `${phase}: seat ${seat} sees the key`);
+        }
+        assert.equal(key.filter((kind) => kind === 3).length, 1);
+      }
+      const [seat = null] = t.pending();
+      const moves = offers(t.view(seat), t.rng);
+      assert.ok(t.act(seat, ...moves[Math.floor(t.rng() * moves.length)]));
+    }
+  }
+});
+
+test("field: right, wrong, the mine, the last word, and stopping", async () => {
+  const deal = async (n, options) => {
+    const t = await table(gameById("field"), n, { options });
+    if (t.state.phase === "teams") t.act(null, "begin");
+    t.at = (kind) => t.state.key.findIndex((one, i) => one === kind && !t.state.open.includes(i));
+    t.pick = (kind, seat = null) => { const at = t.at(kind); t.act(seat, "aim", at); return t.act(seat, "open", at); };
+    return t;
+  };
+  let t = await deal(4);
+  const [pink, blue] = t.state.teams;
+  assert.ok(!t.act(pink[1], "clue", 2), "only the clue-giver");
+  t.act(pink[0], "clue", 2);
+  assert.equal(t.state.tries, 3);
+  for (const seat of [pink[0], ...blue]) assert.ok(!t.act(seat, "aim", 0), "not their turn to tap");
+  assert.ok(!t.act(pink[1], "stop", null), "open at least one");
+  const at = t.at(0);
+  assert.ok(!t.act(pink[1], "open", at), "point first");
+  assert.ok(t.pick(0, pink[1]));
+  assert.ok(!t.act(pink[1], "open", at), "already open");
+  assert.ok(t.act(pink[1], "stop", at));
+  assert.equal(t.state.phase, "over");
+  t.act(pink[1], "next");
+  assert.deepEqual(t.pending(), [blue[0]]);
+  t.act(blue[0], "clue", 1);
+  t.pick(2);
+  assert.equal(t.state.phase, "over");
+  t.act(null, "next");
+  t.act(pink[0], "clue", 1);
+  t.pick(3);
+  assert.deepEqual([t.state.phase, t.state.points], ["result", [0, 1]], "the mine hands it to the other team");
+  t.act(null, "again");
+  assert.deepEqual([t.state.team, t.pending()], [1, [blue[1]]], "the other team starts, with a new clue-giver");
+  t.act(blue[1], "clue", 7);
+  for (let i = 0; i < 7; i++) t.pick(1);
+  assert.deepEqual(t.state.points, [0, 2]);
+
+  t = await deal(2);
+  assert.equal(t.state.mode, "together");
+  for (let i = 0; i < 6; i++) {
+    t.act(t.pending()[0], "clue", 1);
+    t.pick(2);
+    if (i < 5) t.act(null, "next");
+  }
+  assert.deepEqual([t.state.phase, t.state.winner], ["result", 1], "the clock took its last word");
+});
+
+test("echo: the guesser never sees the word, or a clue before it's checked", async () => {
+  for (let seed = 1; seed < 40; seed++) {
+    const t = await table(gameById("echo"), 3 + (seed % 8), { seed, options: { aloud: seed % 4 === 0 } });
+    for (let i = 0; i < 150 && !t.state.over; i++) {
+      const { phase, guesser, item, clues, out, sheets } = t.state;
+      if (phase !== "result") {
+        const seen = screens(t, [guesser, null]);
+        assert.ok(!seen.includes(JSON.stringify(item.word)), `the word leaked in ${phase}`);
+        const hidden = phase === "guess" ? clues.filter((_clue, at) => out.includes(at)).map(({ text }) => text) : Object.values(sheets).flat();
+        hidden.forEach((text) => assert.ok(!seen.includes(`"${text}"`), `a clue leaked in ${phase}`));
+        assert.ok(!t.pending().includes(guesser));
+      }
+      const [seat = null] = t.pending();
+      const moves = offers(t.view(seat), t.rng);
+      assert.ok(t.act(seat, ...moves[Math.floor(t.rng() * moves.length)]));
+    }
+  }
+});
+
+test("echo: matching clues cancel, the checker can overrule, and a miss costs two", async () => {
+  const { echoes } = await import("../app/games/echo.js");
+  const beach = { en: "Beach", pt: "Praia", es: "Playa" };
+  const clues = (...texts) => texts.map((text, seat) => ({ seat, text }));
+  assert.deepEqual(echoes(clues("Sand", "the sand", "waves", "Wave", "sun"), beach), [0, 1, 2, 3]);
+  assert.deepEqual(echoes(clues("sol", "praia", "calor"), beach), [1], "the word itself is no clue");
+
+  const t = await table(gameById("echo"), 4, { options: { total: 5 } });
+  t.state.guesser = 0;
+  t.state.item = { word: beach };
+  assert.ok(!t.act(0, "clue", "sand"), "the guesser doesn't write");
+  ["sand", "Sand", "sun"].forEach((text, i) => t.act(i + 1, "clue", text));
+  assert.deepEqual([t.state.phase, t.state.out, t.pending()], ["check", [0, 1], [3]]);
+  assert.ok(!t.act(1, "strike", "2:1"), "one person checks");
+  t.act(3, "strike", "1:0");
+  t.act(3, "show");
+  assert.ok(screens(t, [0]).includes("Sand"));
+  assert.ok(!t.act(0, "end", "got"), "the guesser can't award it");
+  assert.ok(t.act(2, "end", "wrong"));
+  assert.deepEqual([t.state.used, t.state.won], [2, 0]);
+  t.act(1, "next");
+  assert.equal(t.state.guesser, 1, "someone else guesses");
 });

@@ -28,6 +28,9 @@ Add an entry when you decide something a later agent might undo by accident.
 | In Pig, nothing on screen shows that somebody touched their nose | Noticing is the game. People who already did keep passing cards by themselves, so it doesn't freeze and give them away. |
 | Stop! shouts by default on one phone, and types in a room | Passing a phone around to fill in five answers would take forever. With typing switched off by choice, one phone just shows the letter for people with paper. |
 | Two Faces, Trading Floor and the other known games have their own names, animals and art | Rules are free to use; names, characters and artwork aren't, and the site is public. |
+| In Minefield, clues are spoken, not typed | Typing slowed real games down. The clue-giver only taps the number. |
+| With 2 or 3 people, Minefield is played against a clock | Two teams need four people. After every turn the clock opens one of its own words, so there is still a race. |
+| In No Echo, one writer checks the clues, and guesses are spoken | A shared screen can't show the clues before they are checked, because the guesser may be looking at it. |
 | Same Brain has a black sheep | The person with the only unmatched answer holds it and can't win until someone else gets it. The owner once asked for this as a new game, so its description now says so. |
 | Drawings are lists of points, not images | Small enough to send, sharp on any screen, and they can be replayed. |
 | Spanish is Latin American, and "ustedes" | It reads naturally from Mexico to Argentina. One neutral Spanish is easier to keep good than several. |
