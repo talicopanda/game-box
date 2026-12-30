@@ -93,8 +93,8 @@ export function Play() {
   const tone = now.mode === "handoff" ? "person" : now.mode === "middle" ? "color" : now.view.tone ?? "dark";
   return html`<main class=${cx("play", `tone-${tone}`)} style=${`${themeStyle(now.id)};${now.mode === "handoff" ? `--g:${COLORS[now.players[now.seat].color]};--g-ink:#1b1226` : ""}`}>
     <header class="topbar">
-      <span class="topbar-game"><${Art} id=${now.id} />${tx(gameById(now.id).name)}</span>
-      ${canPeek && html`<button class="pill" onClick=${() => setSheet("peek")}>👀 ${_("My card", "Minha carta")}</button>`}
+      <span class="topbar-game"><${Art} id=${now.id} /><span>${tx(gameById(now.id).name)}</span></span>
+      ${canPeek && html`<button class="pill" onClick=${() => setSheet("peek")}>👀 ${_("My card", "Carta")}</button>`}
       <button class="icon-btn" onClick=${() => setSheet("menu")} aria-label="Menu"><${Icon} name="menu" /></button>
     </header>
     ${session.room && session.room.status === "reconnecting" && html`<p class="banner" role="status">${_("Reconnecting…", "Reconectando…")}</p>`}

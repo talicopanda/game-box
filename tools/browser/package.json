@@ -6,7 +6,8 @@
     "setup": "npm install && playwright install webkit chromium",
     "play": "node play.js",
     "rooms": "node rooms.js",
-    "touch": "node touch.js"
+    "touch": "node touch.js",
+    "cards": "node cards.js"
   },
   "dependencies": { "playwright": "^1.60.0" }
 }

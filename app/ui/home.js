@@ -6,7 +6,7 @@ import { Face } from "./blocks.js";
 import { cx, go, html, Icon, useState } from "./h.js";
 
 const VIBES = [
-  ["all", _t("Everything", "Tudo")], ["couples", _t("Couples", "Casais")], ["bluff", _t("Bluffing", "Blefe")],
+  ["all", _t("Everything", "Tudo")], ["couples", _t("Couples", "Casais")], ["brain", _t("Brainy", "Quebra-cuca")], ["bluff", _t("Bluffing", "Blefe")],
   ["talk", _t("Good talks", "Boas conversas")], ["team", _t("Team up", "Em equipe")], ["loud", _t("Loud", "Agito")],
 ];
 function _t(en, pt) { return { en, pt }; }

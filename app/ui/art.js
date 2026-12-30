@@ -24,6 +24,11 @@ export const THEMES = {
   tall: { bg: "#56cddd", ink: INK },
   wheel: { bg: "#f3dc4b", ink: INK },
   duel: { bg: "#a7bbf7", ink: INK },
+  dead: { bg: "#8e1f3d", ink: CREAM, pop: "#ff7d97" },
+  auction: { bg: "#e08a52", ink: INK },
+  fibs: { bg: "#54e0b5", ink: INK },
+  ballpark: { bg: "#cdbb8f", ink: INK },
+  inside: { bg: "#4f5d78", ink: CREAM, pop: "#a9bbdf" },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
@@ -108,6 +113,25 @@ const ART = {
   duel: html`
     <path d="M10 46H84V22L128 62L84 102V78H10Z" fill="#ff8fd0" /><path d="M190 122H116V98L72 138L116 178V154H190Z" fill="#2b5bd8" />
     <g font-size="24" font-weight="800" text-anchor="middle"><text x="54" y="70" fill=${INK}>AB</text><text x="148" y="146" fill=${CREAM}>AB</text></g>`,
+  dead: html`
+    <circle cx="146" cy="52" r="30" fill="#ffe9a8" /><path d="M0 164Q50 144 100 158T200 152V200H0Z" fill="#5c1027" />
+    <path d="M46 174V86Q46 40 92 40T138 86V174Z" fill=${CREAM} /><text x="92" y="136" text-anchor="middle" font-size="84" font-weight="800" fill=${INK}>?</text>
+    <path d="M128 40q4-22 24-20q12 2 14 12l14 4l-14 4q-2 18-22 20l-18 10l4-16Z" fill=${INK} /><circle cx="156" cy="31" r="3" fill="#ffd84a" />
+    <rect x="156" y="136" width="18" height="38" rx="4" fill="#ffd84a" /><path d="M165 106c9 12 9 24 0 26c-9-2-9-14 0-26Z" fill="#ff7a3c" />`,
+  auction: html`
+    ${[[42, 116, -12, "#fff3dc", 5], [100, 84, 0, "#ffd84a", 7], [158, 52, 12, "#ff5f48", 9]].map(([x, y, r, c, n]) => html`
+      <g transform=${`translate(${x} ${y}) rotate(${r})`}><rect x="-7" y="22" width="14" height="116" rx="7" fill=${INK} /><circle r="33" fill=${c} /><text y="15" text-anchor="middle" font-size="44" font-weight="800" fill=${INK}>${n}</text></g>`)}`,
+  fibs: html`
+    <circle cx="70" cy="108" r="54" fill=${CREAM} /><path d="M22 84Q34 46 74 48Q112 50 120 82Q70 64 22 84Z" fill=${INK} />
+    <path d="M96 100L182 86Q194 85 194 97T182 110L96 122Z" fill="#ff7461" /><circle cx="62" cy="102" r="7" fill=${INK} /><circle cx="90" cy="98" r="7" fill=${INK} />
+    <path d="M52 134q20 14 40 0" fill="none" stroke=${INK} stroke-width="7" stroke-linecap="round" /><path d="M186 84q-6-20 10-26q6 18-10 26Z" fill="#1c8f6c" />`,
+  ballpark: html`
+    <path d="M56 54H144V66Q168 78 168 104V158Q168 178 148 178H52Q32 178 32 158V104Q32 78 56 66Z" fill=${CREAM} /><rect x="50" y="34" width="100" height="22" rx="8" fill=${INK} />
+    ${[[54, 158], [80, 160], [106, 160], [132, 160], [150, 142], [64, 136], [92, 138], [120, 138], [50, 114], [78, 114], [106, 116], [134, 116], [152, 104]].map(([x, y], i) => html`<circle cx=${x} cy=${y} r="13" fill=${["#ff5f48", "#ffd84a", "#3db9f5", "#7fd35c", "#ff6fb1"][i % 5]} />`)}
+    <path d="M48 88Q50 78 62 74" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />`,
+  inside: html`
+    <rect x="42" y="18" width="116" height="164" rx="22" fill="#ffd84a" /><path d="M100 46A34 34 0 0 1 118 109L130 158H70L82 109A34 34 0 0 1 100 46Z" fill=${INK} />
+    <path d="M70 82Q100 56 130 82Q100 108 70 82Z" fill=${CREAM} /><circle cx="102" cy="82" r="11" fill="#ff5f48" /><circle cx="102" cy="82" r="5" fill=${INK} />`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />

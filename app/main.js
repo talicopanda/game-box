@@ -8,7 +8,7 @@ import { Play } from "./ui/play.js";
 import { Join, Room } from "./ui/room.js";
 import { Setup } from "./ui/setup.js";
 
-const VIBES = ["couples", "bluff", "talk", "team", "loud"];
+const VIBES = ["couples", "brain", "bluff", "talk", "team", "loud"];
 const route = () => location.hash.replace(/^#\/?/, "").split("/");
 
 function App() {

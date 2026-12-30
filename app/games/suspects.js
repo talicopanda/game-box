@@ -3,6 +3,8 @@
 import { L, go, leaders, missing, names, range, seatOptions, tally } from "../kit.js";
 
 const everyone = (state) => range(state.players.length);
+// A game can list seats in `state.cleared` when the table knows they are innocent.
+const suspects = (state) => everyone(state).filter((seat) => !state.cleared?.includes(seat));
 
 export const voteButtons = () => ({
   t: "buttons",
@@ -21,11 +23,11 @@ export function voteView(state, seat, title) {
       blocks: [
         { t: "eyebrow", text: L("Secret ballot", "Voto secreto") },
         { t: "title", text: title },
-        { t: "pick", do: "vote", options: seatOptions(state, everyone(state).filter((other) => other !== seat)), confirm: L("Cast my vote", "Votar") },
+        { t: "pick", do: "vote", options: seatOptions(state, suspects(state).filter((other) => other !== seat)), confirm: L("Cast my vote", "Votar") },
       ],
     };
   }
-  const tie = state.candidates.length < state.players.length;
+  const tie = state.candidates.length < suspects(state).length;
   return {
     blocks: [
       { t: "eyebrow", text: tie ? L("It's a tie", "Deu empate") : L("On three, everyone points", "No três, todo mundo aponta") },
@@ -46,7 +48,7 @@ export function voteView(state, seat, title) {
 export function voteAct(state, action, seat, { count, done }) {
   switch (action.type) {
     case "point":
-      Object.assign(state, { votes: null, sure: [], need: count, candidates: everyone(state) });
+      Object.assign(state, { votes: null, sure: [], need: count, candidates: suspects(state) });
       return go(state, "accuse");
     case "ballot":
       state.votes = {};

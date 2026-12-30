@@ -1,0 +1,145 @@
+import { L, addScore, draw, go, scoreBlock } from "../kit.js";
+
+const RAISES = [1, 2, 3, 4, 5, 8];
+const OPENERS = [2, 3, 4, 5, 6, 8];
+
+function newRound(s, starter) {
+  s.round += 1;
+  s.item = draw(s);
+  s.turn = starter;
+  s.bid = 0;
+  s.bidder = null;
+  s.got = 0;
+  s.gains = {};
+  go(s, "bid");
+}
+
+function settle(s, made) {
+  s.made = made;
+  s.winner = made ? s.bidder : s.turn;
+  addScore(s, s.winner, 1);
+  go(s, "result");
+}
+
+export default {
+  id: "auction",
+  name: L("Going Once", "Quem Dá Mais"),
+  tagline: L("“I can name seven.” Go higher, or make them prove it.", "“Eu digo sete.” Aumente ou mande provar."),
+  min: 2,
+  max: 10,
+  best: [2, 8],
+  minutes: 10,
+  vibes: ["couples", "brain", "loud"],
+  content: "auction.json",
+  how: [
+    L("A topic comes up. The first player says how many they could name before the clock runs out.", "Surge um tema. O primeiro diz quantos consegue citar antes de o tempo acabar."),
+    L("The next player goes higher or says “prove it”.", "O próximo aumenta ou diz “então prova”."),
+    L("If you're challenged, start listing. Make your number for a point; fall short and your challenger gets it.", "Se mandarem provar, comece a citar. Se conseguir, o ponto é seu; se não, é de quem desafiou."),
+  ],
+  options: [
+    { id: "seconds", label: L("Time to name them", "Tempo para citar"), default: 30, values: [20, 30, 45].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`) })) },
+    { id: "categories", type: "categories", label: L("Topics", "Temas"), default: null },
+  ],
+
+  setup({ players, options, deck, rng }) {
+    const s = { players, deck, pos: 0, round: 0, scores: players.map(() => 0), seconds: options.seconds };
+    newRound(s, Math.floor(rng() * players.length));
+    return s;
+  },
+
+  pending: () => [],
+
+  view(s, seat) {
+    const topic = { t: "card", label: L("How many can you name?", "Quantos você consegue citar?"), text: s.item.prompt, big: true };
+    const turn = s.players[s.turn].name;
+    const bidder = s.bidder == null ? null : s.players[s.bidder].name;
+    switch (s.phase) {
+      case "bid": {
+        const mine = seat == null || seat === s.turn;
+        const amounts = s.bid ? RAISES.map((more) => s.bid + more) : OPENERS;
+        return {
+          blocks: [
+            { t: "eyebrow", text: s.bid ? L("{who} says {n}", "{who} diz {n}", { who: bidder, n: s.bid }) : L("Round {n}", "Rodada {n}", { n: s.round }) },
+            topic,
+            { t: "title", text: s.bid ? L("{who}, higher or prove it?", "{who}, aumenta ou manda provar?", { who: turn }) : L("{who}, how many in {n} seconds?", "{who}, quantos em {n} segundos?", { who: turn, n: s.seconds }) },
+            ...(mine
+              ? [
+                  { t: "pick", do: "bid", by: s.turn, instant: true, layout: "trio", options: amounts.map((n) => ({ value: n, label: L(`${n}`, `${n}`) })) },
+                  { t: "buttons", items: [s.bid
+                    ? { label: L("{who}, prove it!", "{who}, então prova!", { who: bidder }), do: { type: "challenge" }, by: s.turn, kind: "bad" }
+                    : { label: L("Different topic", "Outro tema"), do: { type: "swap" }, by: s.turn, kind: "quiet" }] },
+                ]
+              : []),
+          ],
+        };
+      }
+      case "ready":
+        return {
+          tone: "color",
+          blocks: [
+            { t: "eyebrow", text: L("{who} isn't buying it", "{who} não acreditou", { who: turn }) },
+            { t: "title", big: true, text: L("{who}, name {n}", "{who}, cite {n}", { who: bidder, n: s.bid }) },
+            topic,
+            { t: "text", text: L("{who} counts. The table settles arguments.", "{who} conta. A mesa resolve as dúvidas.", { who: turn }) },
+            { t: "buttons", items: [{ label: L("Start the clock", "Começar"), do: { type: "start" }, by: s.bidder, kind: "primary" }] },
+          ],
+        };
+      case "list":
+        return {
+          blocks: [
+            { t: "timer", endsAt: s.endsAt, total: s.seconds },
+            { t: "title", big: true, text: L("{a} of {b}", "{a} de {b}", { a: s.got, b: s.bid }) },
+            { t: "card", text: s.item.prompt },
+            { t: "buttons", items: [
+              { label: L("That counts", "Valeu"), do: { type: "count" }, by: s.turn, kind: "good" },
+              { label: L("Time's up", "Acabou o tempo"), do: { type: "short" }, by: s.turn, kind: "plain" },
+              ...(s.got ? [{ label: L("Take one back", "Tirar um"), do: { type: "uncount" }, by: s.turn, kind: "quiet" }] : []),
+            ] },
+          ],
+        };
+      case "result":
+        return {
+          tone: "color",
+          blocks: [
+            { t: "fx", kind: s.made ? "confetti" : "boom" },
+            { t: "eyebrow", text: L("{a} of {b}", "{a} de {b}", { a: s.got, b: s.bid }) },
+            { t: "title", big: true, text: s.made ? L("{who} did it!", "{who} conseguiu!", { who: bidder }) : L("All talk, {who}", "Só papo, {who}", { who: bidder }) },
+            { t: "text", text: s.made ? L("{who} should have kept quiet.", "{who} devia ter ficado na sua.", { who: turn }) : L("{who} called it. Point taken.", "{who} percebeu o blefe e leva o ponto.", { who: turn }) },
+            { t: "card", text: s.item.prompt },
+            scoreBlock(s),
+            { t: "buttons", items: [{ label: L("Next topic", "Próximo tema"), do: { type: "next" }, kind: "primary", open: true }] },
+          ],
+        };
+    }
+  },
+
+  act(s, action, { now }) {
+    switch (action.type) {
+      case "swap":
+        s.item = draw(s);
+        return go(s, "bid");
+      case "bid":
+        s.bid = action.value;
+        s.bidder = s.turn;
+        s.turn = (s.turn + 1) % s.players.length;
+        return go(s, "bid");
+      case "challenge":
+        return go(s, "ready");
+      case "start":
+        s.endsAt = now + s.seconds * 1000;
+        return go(s, "list");
+      // Counting stays on the same screen, so quick taps all land.
+      case "count":
+        s.got += 1;
+        if (s.got >= s.bid) settle(s, true);
+        return;
+      case "uncount":
+        s.got -= 1;
+        return;
+      case "short":
+        return settle(s, false);
+      case "next":
+        return newRound(s, s.made ? s.turn : s.bidder);
+    }
+  },
+};

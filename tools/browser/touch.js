@@ -12,12 +12,12 @@ const browser = await launch(engine);
 const page = await phone(browser, site.url, { n: 5 });
 const done = (what) => console.log(`✔ ${what}`);
 const next = ".foot .btn.primary:not([disabled])";
-const begin = async (id) => { await go(page, `#/g/${id}`); await page.click(".start .btn.primary"); };
+const begin = async (id) => { await go(page, `#/g/${id}`); await page.tap(".start .btn.primary"); };
 
 await begin("thread");
-await page.click(next);
-for (let i = 0; i < 5; i++) { await page.click(".handoff .btn"); await page.click(".flip"); await page.click(next); }
-await page.click(".handoff.middle .btn");
+await page.tap(next);
+for (let i = 0; i < 5; i++) { await page.tap(".handoff .btn"); await page.tap(".flip"); await page.tap(next); }
+await page.tap(".handoff.middle .btn");
 const order = () => page.evaluate(() => [...document.querySelectorAll(".order-item")].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((el) => el.querySelector(".person-name").textContent));
 await page.waitForSelector(".order-item");
 await page.waitForTimeout(700);
@@ -35,15 +35,15 @@ await page.waitForSelector(".order-item");
 await page.waitForTimeout(400);
 assert.deepEqual(await order(), [b, c, a, ...rest]);
 done("a refresh goes back to the same game");
-await page.click('[aria-label="Menu"]');
-await page.click("text=Pause and see other games");
+await page.tap('[aria-label="Menu"]');
+await page.tap("text=Pause and see other games");
 await page.waitForSelector(".resume");
 
 await begin("dial");
-await page.click(".handoff .btn");
+await page.tap(".handoff .btn");
 await page.fill(".input input", "tepid");
-await page.click(".input .btn.primary");
-await page.click(".handoff .btn");
+await page.tap(".input .btn.primary");
+await page.tap(".handoff .btn");
 await page.waitForTimeout(700);
 const dial = await page.locator(".dial svg").boundingBox();
 await page.mouse.move(dial.x + dial.width / 2, dial.y + 40);
@@ -56,13 +56,13 @@ assert.ok(value > 60 && value < 90, `dial at ${value}`);
 done("the dial follows a finger");
 
 await begin("court");
-await page.click("text=Vote in secret");
-await page.click(".handoff .btn");
-await page.click(".option >> nth=0");
-await page.click(".pick .btn.primary");
+await page.tap("text=Vote in secret");
+await page.tap(".handoff .btn");
+await page.tap(".option >> nth=0");
+await page.tap(".pick .btn.primary");
 assert.equal(await page.textContent(".handoff h1"), "Beto");
-await page.click('[aria-label="Menu"]');
-await page.click("text=Undo the last answer");
+await page.tap('[aria-label="Menu"]');
+await page.tap("text=Undo the last answer");
 await page.waitForFunction(() => document.querySelector(".handoff h1")?.textContent === "Ana");
 done("undo hands the phone back");
 

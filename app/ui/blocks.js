@@ -31,7 +31,7 @@ function Secret({ block, ctx }) {
   return html`<button class=${cx("flip", open && "open")} onClick=${flip} aria-expanded=${open}>
     <span class="flip-in">
       <span class="flip-back" aria-hidden=${open}><span class="flip-eye">👀</span><b>${_("Tap to look", "Toque para ver")}</b><small>${_("Tap again to hide", "Toque de novo para esconder")}</small></span>
-      <span class=${cx("flip-front", block.tone)} aria-hidden=${!open}>${open && html`
+      <span class=${cx("flip-front", open && block.tone)} aria-hidden=${!open}>${open && html`
         ${block.icon && html`<${RoleIcon} role=${block.icon} />`}
         <small>${tx(block.label)}</small><strong class=${cx(block.huge && "huge", tx(block.text).length > 26 && "long")}>${tx(block.text)}</strong>${block.sub && html`<span>${rich(block.sub)}</span>`}`}
       </span>
@@ -56,10 +56,11 @@ function Pick({ block, ctx }) {
   const people = block.options.some((option) => option.seat != null);
   return html`<div class="pick">
     ${block.hint && html`<p class="hint">${tx(block.hint)}</p>`}
-    <div class=${cx("options", block.layout ?? (people ? "people" : "words"), block.options.length > 8 && "dense")} role="group">
+    <div class=${cx("options", block.layout ?? (people ? "people" : "words"), block.options.length > 8 && "dense", block.instant && "instant")} role="group">
       ${block.options.map((option) => html`<button key=${option.value} class=${cx("option", option.kind)} aria-pressed=${block.instant ? undefined : chosen.includes(option.value)} disabled=${!can}
         style=${option.seat != null ? `--c:${COLORS[ctx.players[option.seat].color]}` : ""} onClick=${() => toggle(option.value)}>
         ${option.seat != null ? html`<${Person} person=${ctx.players[option.seat]} />` : html`<span>${tx(option.label)}</span>`}
+        ${option.note && html`<strong>${tx(option.note)}</strong>`}
         ${option.sub && html`<small>${tx(option.sub)}</small>`}
       </button>`)}
     </div>
