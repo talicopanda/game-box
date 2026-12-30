@@ -24,12 +24,25 @@ Add an entry when you decide something a later agent might undo by accident.
 | Defuse It writes a new manual for every bomb | With a fixed manual, people learn it and the talking stops. Tests solve 150 bombs using only the manual. |
 | In Murder Night only the murderer may lie | Otherwise no clue can be trusted, and the case can't be solved by thinking. |
 | Same Brain lets the table merge answers | "Soda" and "coke" may or may not be the same. People should argue about it, not the code. |
+| The drawing pad and dial cancel touches themselves | iPhones ignore `touch-action: none` on an `<svg>`, so a vertical line scrolled the page away. `useStill` in `app/ui/h.js` fixes it; use it for anything new that is dragged on an `<svg>`. |
+| In Pig, nothing on screen shows that somebody touched their nose | Noticing is the game. People who already did keep passing cards by themselves, so it doesn't freeze and give them away. |
+| Stop! shouts by default on one phone, and types in a room | Passing a phone around to fill in five answers would take forever. With typing switched off by choice, one phone just shows the letter for people with paper. |
+| Two Faces, Trading Floor and the other known games have their own names, animals and art | Rules are free to use; names, characters and artwork aren't, and the site is public. |
+| Same Brain has a black sheep | The person with the only unmatched answer holds it and can't win until someone else gets it. The owner once asked for this as a new game, so its description now says so. |
 | Drawings are lists of points, not images | Small enough to send, sharp on any screen, and they can be replayed. |
 | Spanish is Latin American, and "ustedes" | It reads naturally from Mexico to Argentina. One neutral Spanish is easier to keep good than several. |
 | Shelf descriptions explain the game | People choose from the shelf without opening each box. A test keeps them between 60 and 120 characters. |
 | Copy sits inline, not in translation files | You see all three languages where you change the text, so none is forgotten. |
 | Games with typing can also be played out loud | From real play: passing a phone around to type was slower than just saying it. The switch is in the menu too, because groups decide this halfway through. |
 | Spoken rounds don't record what was said | The app would have to ask, which is the slow part. The table taps who scored. |
+| Cold Case deals clues in a fixed order | Cases are written so that clues that belong together end up with different people. Shuffling would let one person solve it alone. |
+| In Double Life every topic belongs to two spies | One topic narrows it to two people and two topics settle it, so there is always something to bluff about. |
+| In The Interrogation the innocent hide something too | Otherwise an innocent suspect would simply tell everything, and silence would prove guilt. |
+| In Who's the Mole? the loyal also get two choices | Everyone on a mission taps the same number of times, so nobody gives themselves away. |
+| Feedback is asked for quietly | At most one small card a week, after a game, never during one. Money is only mentioned after somebody says they had fun. Keep it that way. |
+| Games inspired by published ones get their own name, theme and cards | Rules are free to use; names, art and text aren't, and this site is public. Don't mention the originals on the site. |
+| Last Card enforces its rules, Card Table doesn't | Last Card is one game with one set of rules. Card Table is a deck. |
+| Two different taps within 0.3 seconds count as one | A double tap must not play the next card. Repeating the same action, like counting, still works. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |
 
 ## Known limits
@@ -50,4 +63,5 @@ Add an entry when you decide something a later agent might undo by accident.
 - More murder cases, and more kinds of bomb parts.
 - A spectator mode for a TV. Someone without a seat already gets the shared screen.
 - Players adding their own cards.
+- More games that link phones, competitive or not. The owner passed on Mission Control, The Heist, One Big Picture, Ghost Story, Orchestra, Lost Signal and Kitchen Rush, so don't suggest those again.
 - More couples questions in `campfire.json` (category `us`) and more cards in `wheel.json`, the smallest deck.

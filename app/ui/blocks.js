@@ -1,10 +1,11 @@
 // Draws the blocks that games describe. Games never touch the DOM.
-import { buzz, COLORS, play, tx, _ } from "../lib.js";
+import { buzz, COLORS, deliberate, play, tx, _ } from "../lib.js";
 import { clockOffset } from "../session.js";
 import { BigButton, Glyphs, Maze, Switches, Wires } from "./bomb.js";
 import { Hand, Rules, Table } from "./cards.js";
+import { Bid, Dice, Form, Grid, Ring, Stock, Tiles, Turn } from "./deck.js";
 import { Draw, Sketch } from "./draw.js";
-import { cx, html, useEffect, useRef, useState } from "./h.js";
+import { cx, html, useEffect, useRef, useState, useStill } from "./h.js";
 import { ROLES } from "../games/werewolf.js";
 
 // **bold** is the only markup copy may use.
@@ -22,9 +23,9 @@ function Buttons({ block, ctx }) {
   const items = block.items.filter((item) => allowed(ctx, item));
   if (!items.length && block.items.every((item) => item.kind === "quiet")) return null; // nothing worth waiting for
   if (!items.length) return html`<${Waiting} ctx=${ctx} thing=${block.items[0]} />`;
-  return html`<div class=${cx("foot", block.row && "row")}>
+  return html`<div class=${cx("foot", block.row && "row", block.row === "even" && "even")}>
     ${items.map((item) => html`<button key=${JSON.stringify(item.do)} class=${cx("btn", item.kind)} disabled=${item.peek && !ctx.peeked}
-      onClick=${() => { play("tap"); buzz(); ctx.act(item.do); }}>${tx(item.label)}</button>`)}
+      onClick=${() => { if (!deliberate(item.do)) return; play("tap"); buzz(); ctx.act(item.do); }}>${tx(item.label)}</button>`)}
     ${items.some((item) => item.peek) && !ctx.peeked && html`<p class="hint">${_("Tap the card first", "Primeiro, toque na carta", "Primero toca la carta")}</p>`}
   </div>`;
 }
@@ -120,6 +121,7 @@ function Dial({ block, ctx }) {
   const live = Boolean(block.do) && allowed(ctx, block);
   const [drag, setDrag] = useState(null);
   const svg = useRef();
+  useStill(svg, live);
   const sent = useRef(0);
   const value = drag ?? block.value;
   const send = (next, force) => {
@@ -231,23 +233,23 @@ export function Timer({ block, ctx }) {
   const rang = useRef(left() <= 0 && !block.do);
   useEffect(() => {
     let last = Math.ceil(left());
+    if (left() > 0) rang.current = false; // more time, or the next countdown
     const id = setInterval(() => {
       const now = left();
       setSeconds(now);
       const whole = Math.ceil(now);
-      if (whole !== last && whole > 0 && whole <= 5) { play("tick"); buzz(15); }
+      if (!block.quiet && whole !== last && whole > 0 && whole <= 5) { play("tick"); buzz(15); }
       last = whole;
       if (now <= 0 && !rang.current) {
         rang.current = true;
-        play("buzz");
-        buzz([120, 60, 120]);
+        if (!block.quiet) { play("buzz"); buzz([120, 60, 120]); }
         if (block.do && allowed(ctx, block)) ctx.act({ type: block.do });
       }
     }, 200);
     return () => clearInterval(id);
   }, [block.endsAt]);
   const whole = Math.ceil(seconds);
-  return html`<div class=${cx("timer", whole <= 5 && "hot")} role="timer" style=${`--left:${Math.min(1, seconds / block.total)}`}>
+  return html`<div class=${cx("timer", !block.quiet && whole <= 5 && "hot", block.quiet && "calm")} role="timer" style=${`--left:${Math.min(1, seconds / block.total)}`}>
     <span>${whole > 0 ? (block.total > 60 ? `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}` : whole) : _("Time!", "Acabou!", "¡Tiempo!")}</span><i></i>
   </div>`;
 }
@@ -312,6 +314,14 @@ const VIEWS = {
   table: Table,
   hand: Hand,
   rules: Rules,
+  tiles: gated(Tiles),
+  stock: gated(Stock),
+  grid: gated(Grid),
+  form: gated(Form),
+  bid: gated(Bid),
+  turn: Turn,
+  dice: Dice,
+  ring: Ring,
   eyebrow: ({ block }) => html`<p class="eyebrow">${tx(block.text)}</p>`,
   title: ({ block }) => html`<h1 class=${cx("title", block.big && "big")}>${rich(block.text)}</h1>`,
   text: ({ block }) => html`<p class="text">${rich(block.text)}</p>`,

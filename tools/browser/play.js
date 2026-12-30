@@ -2,7 +2,7 @@
 // screen, and reports anything stuck, cut off, covered up or throwing errors.
 //
 //   npm run play                                  every game, iPhone 13, English
-// Games that need a phone each (Defuse It) are skipped here: see phones.js.
+// Games that need a phone each (Defuse It) are skipped here: see phones.js and decks.js.
 //
 //   npm run play -- --aloud                       the games that can be played without typing
 //   npm run play -- --games peas,duel --lang pt --device "iPhone SE" --engine chromium
@@ -87,8 +87,10 @@ for (const game of wanted) {
       if (instant || (await page.$(".pick .btn.primary:not([disabled])"))) break;
     }
     if (instant) continue;
+    const awake = await page.$$(".stage .foot .btn:not([disabled])");
     const buttons = [];
-    for (const button of await page.$$(".stage .foot .btn:not([disabled])")) if (!REROLL.test(await button.textContent())) buttons.push(button);
+    for (const button of awake) if (!REROLL.test(await button.textContent())) buttons.push(button);
+    if (!buttons.length && awake.length === 1) buttons.push(awake[0]); // "Swap roles" is the way on, not a reroll
     if (!buttons.length) { report(game.id, `stuck on "${kind}"`); break; }
     await pickOne(buttons).tap();
   }

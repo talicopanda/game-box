@@ -10,6 +10,19 @@ export function useApp() {
   useEffect(() => subscribe(() => bump((n) => n + 1)), []);
 }
 
+// Keeps the page still while a finger is on this element. iPhones ignore `touch-action: none`
+// on an <svg>, so drawing a vertical line used to scroll the page away.
+export function useStill(ref, on) {
+  useEffect(() => {
+    const el = on && ref.current;
+    if (!el) return;
+    const stop = (event) => { if (event.cancelable) event.preventDefault(); };
+    const kinds = ["touchstart", "touchmove"];
+    kinds.forEach((kind) => el.addEventListener(kind, stop, { passive: false }));
+    return () => kinds.forEach((kind) => el.removeEventListener(kind, stop));
+  }, [on]);
+}
+
 export const go = (path) => { location.hash = `#/${path}`; };
 export const swap = (path) => { history.replaceState(null, "", `#/${path}`); dispatchEvent(new HashChangeEvent("hashchange")); };
 

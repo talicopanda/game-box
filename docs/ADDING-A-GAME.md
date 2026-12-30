@@ -111,7 +111,7 @@ Extra properties of a game:
 
 | Property | Meaning |
 | --- | --- |
-| `aloud(s)` | Lets people play without typing. See the recipe "Out loud instead of typing". |
+| `aloud(s, { rng, now })` | Lets people play without typing. See the recipe "Out loud instead of typing". |
 | `phones: true` | Impossible on one phone (Defuse It). The game page offers to open a room instead, and people without a phone are left out. Seat `null` must show a harmless message. |
 | `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so. |
 
@@ -184,6 +184,8 @@ case "lock":
 
 **Out loud instead of typing.** Typing is slow at a noisy table, so any game with an `input` should also work by talking, unless writing is the whole point (Broken Telephone). Put `aloudOption(note)` from the kit first in `options`, keep `aloud: options.aloud` in the state, and add `aloud(s)`, which restarts the current question when the host switches from the menu in the middle of a game. It must never touch the score. Copy how a round is shown into `s.said`, because `s.aloud` can change before the round ends. Avoid private screens in this mode unless somebody has a real secret, and score with a `pick` that has `atLeast`. See `app/games/same.js`.
 
+**Fast games where everyone acts at once.** Don't call `go()` between turns: it redraws the screen and drops taps already on their way. Change the state and keep the phase, and make every action name exactly what it does (`{ type: "play", value: 34 }`), so a late tap is refused by itself. See `app/games/quiet.js` and `app/games/last.js`. With `phones: true`, only put a person's own buttons in their view: the host may press anything their screen shows.
+
 **Drawing.** Use `draw` to draw and `sketch` to show it. See `app/games/telephone.js`, or `app/games/artist.js` for one drawing that everybody adds to.
 
 **Teams.** See `app/games/duel.js` (two teams) or `app/games/fishbowl.js` (turns against the clock).
@@ -209,12 +211,13 @@ Text is `L(english, portuguese, spanish)`, or a plain string such as something a
 | `note` | `text` | Highlighted aside. |
 | `card` | `text`, `label`, `sub`, `big`, `fill`, `tone: "bad"` | A card from the box. |
 | `secret` | `text`, `label`, `sub`, `tone: "bad"`, `huge`, `icon` | Face-down card, tap to flip. Pair it with a button that has `peek: true`. |
-| `buttons` | `items: [{ label, do: { type, value? }, kind, by, open, peek }]`, `row` | `kind` is `primary`, `quiet`, `good`, `bad` or `plain`. `peek` keeps it disabled until the secret card is flipped. |
+| `buttons` | `items: [{ label, do: { type, value? }, kind, by, open, peek }]`, `row` | `row: "even"` puts them side by side. `kind` is `primary`, `quiet`, `good`, `bad` or `plain`. `peek` keeps it disabled until the secret card is flipped. |
 | `pick` | `do`, `options: [{ value, seat or label, note, sub, kind }]`, `confirm`, `many`, `atLeast`, `instant`, `layout`, `hint`, `by`, `open` | Choose. `many` asks for exactly that number, `atLeast` for that number or more (both send a list). `instant` skips the confirm button. `note` is large text under the name, `sub` is small. `layout` is `list`, `sides`, `duo`, `trio` or `tabs` (with `instant`, and `kind` `now` or `done`). |
 | `input` | `do`, `max`, `placeholder`, `confirm`, `lines`, `mode: "number"`, `hints` | Typing. With `lines`, the value and `placeholder` are arrays. |
 | `dial` | `left`, `right`, `value`, `target`, `do`, `open`, `reveal` | Half-circle gauge, 0 to 100. Leave out `target` until everyone may see it. |
 | `order` | `do`, `items: [{ id, seat, note }]`, `low`, `high`, `open` | Drag into order. The value is the list of ids. |
-| `timer` | `endsAt`, `total`, `do`, `by`, `open` | Countdown. `endsAt` is `now + ms`. `do` fires at zero, from phones allowed to act. |
+| `form` | `do`, `by`, `fields`, `values`, `max`, `hurry` | Several lines of typing that save themselves, so somebody else can end the round. Lines may be empty. Never `go()` when they arrive. |
+| `timer` | `endsAt`, `total`, `do`, `by`, `open`, `quiet` | Countdown. `quiet` leaves out the ticking. `endsAt` is `now + ms`. `do` fires at zero, from phones allowed to act. |
 | `scores` | `items: [{ seat, score, delta }]` | Use `scoreBlock(s)`. |
 | `podium` | `items: [{ seat, score }]` | Final ranking. |
 | `answers` | `items: [{ seat, text }]` | What each person said. |
@@ -236,6 +239,13 @@ Text is `L(english, portuguese, spanish)`, or a plain string such as something a
 | `embers` | `level`, `text` | Campfire's mood line. |
 | `fx` | `kind` | `confetti`, `boom`, `win` (a small chime) or `none`. Plays once. |
 | `rules` | `title`, `items`, `open` | A list that folds away. |
+| `turn` | `seat` | Whose turn it is. Their phone says "Your turn" and buzzes. |
+| `tiles` | `items: [{ value, big, name, note, corner, color, on, dim }]`, `label`, `size: "s"`, `"m"` (five in a row, for a hand), `"w"` (three in a row, for long names) or `"l"`, `do`, `values`, `by`, `faded`, `pulse`, `focus` | Cards. With `do`, a tap sends the `value` at once. Leave out `do` when `values` is empty. `faded` dims what can't be played; `pulse` makes phones nod when the first card changes; `focus` scrolls to it when it appears. |
+| `dice` | `items: [{ seat or label, faces, times }]`, `big`, `mark`, `wild` | Rows of dice. `mark` lights up one number. |
+| `bid` | `do`, `by`, `values: ["3x5"]`, `confirm` | Liar's Dice: choose a count and a number. |
+| `stock` | `do`, `by`, `values: ["0:2"]`, `items: [{ value, big, name, count, most, on }]` | Trading Floor: what you have, and how many you offer. |
+| `grid` | `do`, `by`, `size: 5` or `3`, `values: ["0:1"]`, `items: [{ value, big or text, on }]` | A bingo card. A tap on anything not in `values` does nothing. |
+| `ring` | `items: [{ seat, gifts: [{ key, dir, emoji, name, out }], marks }]`, `from`, `to` | Regifted: everyone in a circle. Leave out `emoji` and `name` for a wrapped gift. |
 | `draw` | `do`, `confirm`, `by`, `open`, `one`, `ink`, `base` | Drawing pad. The value is a list of strokes. With `one`, a single line in the player's colour (`ink`) on top of `base`. |
 | `sketch` | `strokes`, `players`, `small`, `replay` | A finished drawing. `players` when the colours are player colours. |
 | `table` | `do`, `values`, `cards`, `seats`, `pile`, `discards`, `discard`, `open` | Card Table's shared table. |

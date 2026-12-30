@@ -50,6 +50,9 @@ export async function phone(browser, url, { n = 0, lang = "en", device = "iPhone
   }, [NAMES.slice(0, n).map((name, i) => ({ name, emoji: FACES[i], color: i })), lang]);
   const page = await context.newPage();
   page.errors = [];
+  // Tap like a person: the site ignores a different button within 300 ms, as a slip of the finger.
+  const tap = page.tap.bind(page);
+  page.tap = async (...what) => { await tap(...what); await page.waitForTimeout(320); };
   page.on("pageerror", (error) => {
     // Playwright's own click probe trips over moving elements in WebKit. Not our bug.
     if (!/elementsFromPoint/.test(error.stack)) page.errors.push(error.message);

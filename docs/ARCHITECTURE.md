@@ -49,6 +49,7 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 | `options` | Last options per game |
 | `room` | A host's room and game, for 6 hours, so a refresh can reopen it |
 | `joined` | The room a guest was in, for 6 hours |
+| `feedback` | How many games this phone finished, and when it was last asked for an opinion |
 
 Saved games contain raw game state. If you change the shape of a game's state, a game saved before your release may break for up to 24 hours. Prefer adding fields that can be missing.
 
@@ -71,6 +72,15 @@ Codes are four consonants. `openRoom` and `joinRoom` in `net/room.js` hide which
 - Timers use the host's clock. Guests correct for the difference with `clockOffset()`.
 
 The relay only forwards. Its own messages (`host`, `join`, `ok`, `taken`, `missing`, `full`, `busy`, `open`, `msg`, `close`, `drop`, `end`) are all in `server/server.js`. It keeps a room for two minutes after its host disappears, and only the same secret key can reclaim it.
+
+## Feedback and support
+
+`app/feedback.js` decides when to ask and sends the answer; `app/ui/feedback.js` draws it. Both links live in `config.json` and stay hidden while they are `null`:
+
+- `"feedback": { "url": "https://…", … }`: a form service that accepts JSON. Everything except `url` is sent along with the message.
+- `"support": "https://…"`: a donation page.
+
+The end screen asks after a phone's second finished game, then at most once a week. Ending a game within three minutes asks why instead, even the first time. The donation link is only in the footer, and in the thank-you after a good rating. Messages carry the game, number of players and language, never names or answers from a game. Self-hosted sites (`server/`) don't show either link, because the server writes its own `config.json`.
 
 ## Offline
 

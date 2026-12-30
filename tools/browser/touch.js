@@ -12,6 +12,8 @@ const browser = await launch(engine);
 const page = await phone(browser, site.url, { n: 5 });
 const done = (what) => console.log(`✔ ${what}`);
 const next = ".foot .btn.primary:not([disabled])";
+// Playwright can't scroll with a finger, so ask whether the page would let one.
+const still = (selector) => page.evaluate((what) => ["touchstart", "touchmove"].every((kind) => !document.querySelector(what).dispatchEvent(new Event(kind, { bubbles: true, cancelable: true }))), selector);
 const begin = async (id) => { await go(page, `#/g/${id}`); await page.tap(".start .btn.primary"); };
 
 await begin("thread");
@@ -53,7 +55,17 @@ await page.mouse.up();
 await page.waitForTimeout(250);
 const value = Number(await page.getAttribute(".dial svg", "aria-valuenow"));
 assert.ok(value > 60 && value < 90, `dial at ${value}`);
-done("the dial follows a finger");
+assert.ok(await still(".dial svg"));
+done("the dial follows a finger, and the page stays still");
+
+await begin("artist");
+for (let i = 0; i < 30 && !(await page.$(".paper.live")); i++) {
+  if (await page.$(".flip:not(.open)")) await page.tap(".flip");
+  await page.locator(`.handoff .btn, ${next}`).first().tap();
+  await page.waitForTimeout(400);
+}
+assert.ok(await still(".paper.live"));
+done("the page stays still under a finger that draws");
 
 await begin("court");
 await page.tap("text=Vote in secret");

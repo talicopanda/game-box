@@ -4,7 +4,7 @@ Social games for people in the same room, at [games.scopinho.com](https://games.
 
 Every game plays on one phone or on everyone's:
 
-- **One phone:** the app tells you who to pass it to and hides what others shouldn't see. (Defuse It is the exception: it needs a phone each.)
+- **One phone:** the app tells you who to pass it to and hides what others shouldn't see. (A few card and dice games need a phone each. Their boxes say so.)
 - **Everyone's phones:** one person hosts a room, the rest scan a code. The host's phone runs the game, so no server is needed.
 
 Rather talk than type? Games that ask for written answers can also be played out loud. Switch before you start, or from the menu halfway through.
@@ -41,6 +41,24 @@ Rather talk than type? Games that ask for written answers can also be played out
 | Murder Night | 4–7 | 5–7 | An hour, three acts, and one of you did it. Three cases. |
 | Defuse It | 2–4 | 2–4 | One sees the bomb, the others see the manual. A phone each. |
 | Card Table | 2–8 | 2–6 | A real deck for when nobody brought one. Hands need a phone each. |
+| Cold Case | 2–6 | 2–4 | Everyone's a detective with different evidence. Solve it together. |
+| Two Alibis | 3–8 | 3–6 | Two suspects agree on a story, then get questioned apart. |
+| The Interrogation | 2–4 | 2–3 | Ten questions: guilty, or innocent and hiding something else? |
+| Who's the Mole? | 4–10 | 5–8 | Five ridiculous missions, and somebody keeps ruining them. |
+| Hidden Agenda | 3–7 | 3–6 | Plan something together while everyone sneaks in something absurd. |
+| Double Life | 2 | 2 | Two spies at dinner. Finish your mission before you're found out. |
+| Last Card | 2–8 | 2–6 | Match the color or the number, and shout when you're down to one. A phone each. |
+| Not a Word | 2–8 | 2–5 | Play secret numbers in order without saying a thing. A phone each. |
+| Regifted | 3–8 | 4–6 | Wrapped gifts keep moving. Remember, or bluff. |
+| Pass the Plate | 2–6 | 3–5 | Take one snack, pass the rest, build the best plate. A phone each. |
+| Cat in the Bag | 2–7 | 3–6 | "It's a hare." True or a lie? A phone each. |
+| Liar's Dice | 2–8 | 3–6 | The classic: hidden dice and rising bids. A phone each. |
+| Stop! | 2–10 | 3–8 | One letter, odd categories, and somebody yelling stop. Or shout the answers. |
+| Two Faces | 2–6 | 3–6 | Two secret animals, any power you dare to claim. A phone each. |
+| Blind Auction | 3–8 | 4–6 | Everyone knows one thing in the box. Talk, lie, bid. |
+| Trading Floor | 3–8 | 4–7 | No turns, just shouting and swapping. A phone each. |
+| Pig | 3–10 | 4–8 | Pass cards, get four of a kind, touch your nose. A phone each. |
+| Bingo | 2–16 | 4–16 | Numbers, or things that happen tonight. A phone each. |
 | Two Peas | 2 | 2 | Quick either-or picks, then guess theirs. |
 | Date Night Draft | 2 | 2 | Secret picks become an actual plan. |
 
@@ -65,6 +83,21 @@ npm run stamp    # after any change to the app or its content, before committing
 **Add a game:** follow [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md), which has a complete example. The tests have bots play every game at every table size.
 
 **Secrets:** the engine sends each phone only its own screen, and only accepts actions that screen offers. The host's phone does hold the whole game, so hosts are on their honour.
+
+## Feedback and donations
+
+Both are off until `config.json` has an address for them. No stamp needed; that file is never cached.
+
+1. **Feedback:** messages arrive by email through [FormSubmit](https://formsubmit.co), with no account. After you confirm your address, it emails you a code to use instead of it. This repository is public, so put the code here, never the address. Other form services that take JSON work too.
+2. **Donations:** any `https` page works, such as [Ko-fi](https://ko-fi.com).
+
+```json
+{
+  "relay": null,
+  "feedback": { "url": "https://formsubmit.co/ajax/your-code", "_captcha": "false", "_template": "table" },
+  "support": "https://ko-fi.com/your-name"
+}
+```
 
 ## Rooms and the optional server
 

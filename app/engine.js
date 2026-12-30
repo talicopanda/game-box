@@ -137,6 +137,9 @@ export function authorise(view, action, { seat, host }) {
       if (lines.length !== (block.lines ?? 1) || lines.some((line) => !line)) continue;
       if (block.mode === "number" && !lines.every((line) => /^-?\d+([.,]\d+)?$/.test(line))) continue;
       return { type: action.type, value: block.lines ? lines : lines[0] };
+    } else if (block.t === "form") {
+      // Unlike an input, some lines may still be empty.
+      if (Array.isArray(value) && value.length === block.fields.length) return { type: action.type, value: value.map((line) => String(line ?? "").trim().slice(0, block.max)) };
     } else if (block.t === "dial") {
       if (Number.isFinite(value)) return { type: action.type, value: Math.min(100, Math.max(0, Math.round(value))) };
     } else if (block.t === "order") {
@@ -165,7 +168,7 @@ export function step(game, state, action, { seat = null, host = false, key, rng 
   if (action?.type === "aloud" && host && game.aloud) {
     const next = structuredClone(state);
     next.aloud = !next.aloud;
-    game.aloud(next);
+    game.aloud(next, { rng, now });
     return next;
   }
   const view = viewFor(game, state, seat);

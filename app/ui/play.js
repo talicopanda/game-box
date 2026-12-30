@@ -3,6 +3,7 @@ import { buzz, COLORS, keepAwake, play, tx, unlockAudio, _ } from "../lib.js";
 import { act, canUndo, switchAloud, finishGame, leaveRoom, peekAt, people, playAgain, putAway, screen, session, settleDown, takeOver, undo, unlock } from "../session.js";
 import { Art, themeStyle } from "./art.js";
 import { Blocks, Face } from "./blocks.js";
+import { Ask } from "./feedback.js";
 import { cx, html, Icon, swap, useEffect, usePaint, useState } from "./h.js";
 import { RoomBadge } from "./room.js";
 import { Toggles } from "./home.js";
@@ -75,6 +76,7 @@ function View({ now }) {
     ${view.waiting && !view.blocks.length && html`<p class="eyebrow">${_("All set", "Tudo certo", "Todo listo")}</p><h1 class="title big">${_("You're locked in.", "Sua parte tá feita.", "Tu parte está lista.")}</h1>`}
     <${Blocks} blocks=${view.blocks} ctx=${ctx} />
     ${view.waiting && html`<${Waiting} now=${now} />`}
+    ${view.over && html`<${Ask} now=${now} quick=${host && Boolean(session.game.quick)} />`}
     ${view.over && (host
       ? html`<div class="foot"><button class="btn primary" onClick=${playAgain}>${_("Play again", "Jogar de novo", "Jugar otra vez")}</button>
           <button class="btn quiet" onClick=${() => { putAway(); swap(""); }}>${_("Pick another game", "Escolher outro jogo", "Elegir otro juego")}</button></div>`

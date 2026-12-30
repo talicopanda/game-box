@@ -2,7 +2,7 @@
 // p: [x, y, x, y, ...] } on a 1000×1000 canvas, so it looks the same on every phone.
 import { INK } from "../engine.js";
 import { buzz, play, tx, _ } from "../lib.js";
-import { cx, html, useRef, useState } from "./h.js";
+import { cx, html, useRef, useState, useStill } from "./h.js";
 
 // Same order as the player colours in lib.js, but darker, so every line shows up on paper.
 export const INKS = ["#e8432f", "#1787d4", "#d99a00", "#1f9d57", "#8b4fe0", "#e04fa6", "#e27a00", "#0f9f95", "#7ba80f", "#4361d8", "#8a7348", "#b03ed6", "#9a6a2b", "#3d9c6b", "#3f7f9c", "#d8693f"];
@@ -26,6 +26,7 @@ export function Draw({ block, ctx, can }) {
   const [live, setLive] = useState(null);
   const [ink, setInk] = useState(0);
   const pad = useRef();
+  useStill(pad, can);
   const current = useRef(null);
   const inks = block.one ? INKS : PALETTE;
   const used = strokes.reduce((sum, stroke) => sum + stroke.p.length / 2, 0);
