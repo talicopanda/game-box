@@ -40,6 +40,7 @@ cd tools/browser
 npm run play -- --games impostor    # plays it on a fake iPhone; look at the images in tools/browser/shots/
 npm run play -- --aloud             # the games that can be played out loud, without typing
 npm run touch                       # dragging, undo, refresh, offline
+npm run feedback                    # the feedback card and donation link, with a pretend form service
 npm run cards                       # secret cards look alike until opened, in both engines
 npm run rooms                       # real multi-phone room; needs Google Chrome and internet
 npm run rooms -- --relay            # same, through server/ (run npm install there first)
@@ -66,6 +67,7 @@ app/main.js             address (#/...) -> screen; restores games after a refres
 app/engine.js           runs any game: start, viewFor, step, authorise. The contract is at the top.
 app/kit.js              small pure helpers for games: L, go, draw, missing, addScore...
 app/session.js          what this phone is doing: solo, host or guest. Saves, seats, room messages.
+app/feedback.js         when to ask for feedback, and sending it (screens in app/ui/feedback.js)
 app/lib.js              storage, language, sound, wake lock, avatars
 app/styles.css          all styling
 app/games/<id>.js       one game each; index.js lists them; suspects.js is a shared "who is it?" vote

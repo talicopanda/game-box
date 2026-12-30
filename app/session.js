@@ -1,5 +1,6 @@
 // What this phone is doing: playing alone (one shared phone), hosting a room, or a guest.
 import { cleanOptions, pendingSeats, secretFor, start, step, viewFor } from "./engine.js";
+import { QUICK } from "./feedback.js";
 import { gameById } from "./games/index.js";
 import { AVATARS, COLORS, cleanName, emit, freshLook, randomId, store, uniqueName } from "./lib.js";
 import { isLost, joinRoom, openRoom } from "./net/room.js";
@@ -12,7 +13,7 @@ export const session = {
   role: "solo",
   crew: store.get("crew", []),
   me: store.get("me") ?? { pid: randomId(24), name: "", ...freshLook([]) },
-  game: null, // { id, options, state, players, pids } on solo and host phones
+  game: null, // { id, options, state, players, pids, began, quick } on solo and host phones
   room: null, // { code, status, people, reason }
   frame: null, // the host's latest message, on guest phones
   unlocked: null, // whose private screen this shared phone is showing
@@ -90,7 +91,7 @@ export async function startGame(id, options, list = people()) {
   const seen = store.get("seen", {})[id] ?? [];
   const state = start(game, { players, options: settings, content, seen, room });
   history = [];
-  Object.assign(session, { game: { id, options: settings, state, players, pids: list.map((p) => p.pid) }, unlocked: null, settle: false });
+  Object.assign(session, { game: { id, options: settings, state, players, pids: list.map((p) => p.pid), began: Date.now() }, unlocked: null, settle: false });
   remember();
   sync();
 }
@@ -219,6 +220,7 @@ export function undo() {
 }
 
 export function finishGame() {
+  session.game.quick = Date.now() - session.game.began < QUICK;
   apply(null, { type: "finish" }, { host: true });
   session.settle = false;
   session.unlocked = null;

@@ -34,6 +34,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | In Double Life every topic belongs to two spies | One topic narrows it to two people and two topics settle it, so there is always something to bluff about. |
 | In The Interrogation the innocent hide something too | Otherwise an innocent suspect would simply tell everything, and silence would prove guilt. |
 | In Who's the Mole? the loyal also get two choices | Everyone on a mission taps the same number of times, so nobody gives themselves away. |
+| Feedback is asked for quietly | At most one small card a week, after a game, never during one. Money is only mentioned after somebody says they had fun. Keep it that way. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |
 
 ## Known limits

@@ -1,8 +1,10 @@
+import { feedback, loadLinks } from "./feedback.js";
 import { gameById } from "./games/index.js";
 import { prefs, setPref, unlockAudio, _ } from "./lib.js";
 import { enterRoom, hostRoom, lastJoined, resumeGame, savedGames, savedRoom, session } from "./session.js";
 import { html, render, swap, useApp, useEffect, usePaint, useState } from "./ui/h.js";
 import { CrewSheet } from "./ui/crew.js";
+import { FeedbackSheet } from "./ui/feedback.js";
 import { Home } from "./ui/home.js";
 import { Play } from "./ui/play.js";
 import { Join, Room } from "./ui/room.js";
@@ -39,7 +41,7 @@ function App() {
   useEffect(() => { document.title = _("Game Box", "Game Box", "Game Box"); }, [prefs.lang]);
   useEffect(() => { scrollTo(0, 0); }, [page === "g" || page === "room" || page === "join" ? path.join("/") : page === "play"]);
   usePaint(`${path.join("/")}${hasGame}`);
-  return html`${screen}${crew && html`<${CrewSheet} onClose=${() => setCrew(false)} />`}
+  return html`${screen}${crew && html`<${CrewSheet} onClose=${() => setCrew(false)} />`}${feedback.about && html`<${FeedbackSheet} />`}
     ${update && page !== "play" && !guest && html`<button class="update" onClick=${update}>${_("There's something new in the box. Tap to refresh.", "Tem novidade na caixa. Toque pra atualizar.", "Hay novedades en la caja. Toca para actualizar.")}</button>`}`;
 }
 
@@ -58,6 +60,7 @@ if (["play", "room"].includes(route()[0])) {
 }
 
 render(html`<${App} />`, document.getElementById("app"));
+loadLinks();
 
 if ("serviceWorker" in navigator && isSecureContext && !new URLSearchParams(location.search).has("nosw")) {
   navigator.serviceWorker.register("sw.js").then((registration) => {

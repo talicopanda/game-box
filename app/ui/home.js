@@ -3,6 +3,7 @@ import { LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
 import { dropSavedRoom, forgetSave, hostRoom, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
 import { Art, Logo, themeStyle } from "./art.js";
 import { Face } from "./blocks.js";
+import { FooterLinks } from "./feedback.js";
 import { cx, go, html, Icon, useState } from "./h.js";
 
 const VIBES = [
@@ -106,6 +107,6 @@ export function Home({ vibe, openCrew }) {
       <ul class="shelf">${games.map((game) => html`<${Box} key=${game.id} game=${game} count=${count} lit=${rolling === game.id} />`)}</ul></section>`)}
 
     <button class="btn primary roll" onClick=${roll}><span aria-hidden="true">🎲</span> ${_("Pick one for us", "Escolhe pra gente", "Elige por nosotros")}</button>
-    <footer class="colophon"><p>${_("Works offline once it's loaded. What you type stays on your phones.", "Depois de abrir uma vez, funciona sem internet. O que vocês escrevem fica só nos celulares.", "Después de abrirlo una vez, funciona sin internet. Lo que escriben se queda en sus celulares.")}</p></footer>
+    <footer class="colophon"><${FooterLinks} /><p>${_("Works offline once it's loaded. What you type in a game stays on your phones.", "Depois de abrir uma vez, funciona sem internet. O que vocês escrevem nos jogos fica só nos celulares.", "Después de abrirlo una vez, funciona sin internet. Lo que escriben en los juegos se queda en sus celulares.")}</p></footer>
   </main>`;
 }

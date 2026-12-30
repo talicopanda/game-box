@@ -72,6 +72,21 @@ npm run stamp    # after any change to the app or its content, before committing
 
 **Secrets:** the engine sends each phone only its own screen, and only accepts actions that screen offers. The host's phone does hold the whole game, so hosts are on their honour.
 
+## Feedback and donations
+
+Both are off until `config.json` has an address for them. No stamp needed; that file is never cached.
+
+1. **Feedback:** enter your email at [web3forms.com](https://web3forms.com) and it sends you an access key. The key is meant to be public and doesn't reveal your address. Messages arrive by email.
+2. **Donations:** any `https` page works, such as [Ko-fi](https://ko-fi.com).
+
+```json
+{
+  "relay": null,
+  "feedback": { "url": "https://api.web3forms.com/submit", "access_key": "your-key" },
+  "support": "https://ko-fi.com/your-name"
+}
+```
+
 ## Rooms and the optional server
 
 Phones find each other through the public [PeerJS](https://peerjs.com) broker, then talk directly (WebRTC, encrypted). This works on most home Wi-Fi. It can fail on guest networks that isolate devices, or when some phones are on mobile data.
