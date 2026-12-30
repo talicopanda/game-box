@@ -60,7 +60,7 @@ function Pick({ block, ctx }) {
     play("tap");
     buzz();
     if (block.instant) return ctx.act({ type: block.do, value });
-    setChosen(chosen.includes(value) ? chosen.filter((v) => v !== value) : [...chosen, value].slice(-need));
+    setChosen(chosen.includes(value) ? chosen.filter((v) => v !== value) : [...chosen, value].slice(block.atLeast ? 0 : -need));
   };
   const people = block.options.some((option) => option.seat != null);
   return html`<div class="pick">
@@ -74,7 +74,7 @@ function Pick({ block, ctx }) {
       </button>`)}
     </div>
     ${can
-      ? !block.instant && html`<div class="foot"><button class="btn primary" disabled=${chosen.length !== need} onClick=${() => { play("tap"); buzz(20); ctx.act({ type: block.do, value: block.many ? chosen : chosen[0] }); }}>${tx(block.confirm)}</button></div>`
+      ? !block.instant && html`<div class="foot"><button class="btn primary" disabled=${block.atLeast ? chosen.length < block.atLeast : chosen.length !== need} onClick=${() => { play("tap"); buzz(20); ctx.act({ type: block.do, value: block.many || block.atLeast ? chosen : chosen[0] }); }}>${tx(block.confirm)}</button></div>`
       : html`<${Waiting} ctx=${ctx} thing=${block} />`}
   </div>`;
 }

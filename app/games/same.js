@@ -1,4 +1,4 @@
-import { L, addScore, draw, go, missing, range, scoreBlock } from "../kit.js";
+import { L, addScore, aloudOption, draw, go, missing, names as people, range, scoreBlock, seatOptions } from "../kit.js";
 import { plain } from "./fibs.js";
 
 const everyone = (s) => range(s.players.length);
@@ -6,9 +6,15 @@ const everyone = (s) => range(s.players.length);
 function newRound(s) {
   s.round += 1;
   s.item = draw(s);
-  s.words = {};
   s.gains = {};
-  go(s, "write");
+  ask(s);
+}
+
+// `said` is about this round, so switching later can't change how it is shown.
+function ask(s) {
+  s.words = {};
+  s.said = s.aloud;
+  go(s, s.aloud ? "say" : "write");
 }
 
 // People write the same thing in different ways, so this is only the first guess.
@@ -42,6 +48,15 @@ export function settle(s) {
   go(s, "result");
 }
 
+// Spoken answers: the app only hears who scored.
+function herd(s, winners) {
+  s.winners = winners;
+  const out = everyone(s).filter((seat) => !winners.includes(seat));
+  if (s.mode === "same" && winners.length && out.length === 1) [s.sheep] = out;
+  winners.forEach((seat) => addScore(s, seat, 1));
+  go(s, "result");
+}
+
 const champion = (s) => everyone(s).find((seat) => s.scores[seat] >= s.goal && seat !== s.sheep && s.scores[seat] === Math.max(...everyone(s).filter((other) => other !== s.sheep).map((other) => s.scores[other])));
 const names = (s, group) => { const list = group.seats.map((seat) => s.players[seat].name).join(", "); return L(list, list, list); };
 const groupBars = (s) => ({ t: "bars", items: s.groups.map((group) => ({ label: group.label, voters: group.seats, count: group.seats.length })) });
@@ -61,7 +76,9 @@ export default {
     L("If yours is the most common answer, you score. If two answers tie, nobody does.", "Se a sua for a resposta mais comum, você pontua. Se duas empatarem, ninguém pontua.", "Si la tuya es la respuesta más común, sumas un punto. Si dos empatan, nadie suma."),
     L("If yours is the only answer without a match, you're the black sheep. The black sheep can't win.", "Se só a sua resposta ficar sem par, você vira a ovelha negra. E a ovelha negra não pode vencer.", "Si solo tu respuesta queda sin pareja, eres la oveja negra. Y la oveja negra no puede ganar."),
   ],
+  aloud: (s) => { if (["write", "sort", "say"].includes(s.phase)) ask(s); },
   options: [
+    aloudOption(L("No typing. On three, everyone says their answer, and you tap who matched.", "Sem escrever. No três, todo mundo fala, e vocês tocam em quem combinou.", "Sin escribir. A la cuenta de tres, todos hablan, y ustedes tocan a quienes coincidieron.")),
     {
       id: "mode", label: L("You score by", "Pontua quem", "Suma quien"), default: "same",
       values: [
@@ -74,7 +91,7 @@ export default {
   ],
 
   setup({ players, options, deck }) {
-    const s = { players, deck, pos: 0, round: 0, scores: players.map(() => 0), mode: options.mode, goal: options.goal, sheep: null };
+    const s = { players, deck, pos: 0, round: 0, scores: players.map(() => 0), mode: options.mode, goal: options.goal, aloud: options.aloud, sheep: null };
     newRound(s);
     return s;
   },
@@ -104,6 +121,19 @@ export default {
             { t: "input", do: "word", max: 30, placeholder: L("Your answer", "Sua resposta", "Tu respuesta"), confirm: L("Lock it in", "Confirmar", "Confirmar") },
           ],
         };
+      case "say":
+        return {
+          blocks: [
+            { t: "eyebrow", text: s.mode === "same" ? L("What will most people say?", "O que a maioria vai dizer?", "¿Qué va a decir la mayoría?") : L("What will nobody else say?", "O que ninguém mais vai dizer?", "¿Qué no va a decir nadie más?") },
+            card(true),
+            { t: "text", text: L("Think of your answer. 3, 2, 1… everyone says it at once.", "Pensem na resposta. 3, 2, 1… todo mundo fala junto.", "Piensen su respuesta. 3, 2, 1… todos la dicen a la vez.") },
+            {
+              t: "pick", do: "herd", atLeast: s.mode === "same" ? 2 : 1, options: seatOptions(s, everyone(s)), confirm: L("1 point each", "1 ponto pra cada", "1 punto para cada quien"),
+              hint: s.mode === "same" ? L("Tap everyone in the biggest group.", "Toque em todo mundo do maior grupo.", "Toca a todos los del grupo más grande.") : L("Tap everyone whose answer was one of a kind.", "Toque em quem deu uma resposta única.", "Toca a quienes dieron una respuesta única."),
+            },
+            { t: "buttons", items: [{ label: s.mode === "same" ? L("It's a tie, nobody scores", "Empate, ninguém pontua", "Empate, nadie suma") : L("Nobody was unique", "Ninguém foi único", "Nadie fue único"), do: { type: "none" }, kind: "quiet" }] },
+          ],
+        };
       case "sort":
         return {
           blocks: [
@@ -115,17 +145,17 @@ export default {
           ],
         };
       case "result": {
-        const top = s.groups[0];
+        const top = s.said ? null : s.groups[0];
         const title = s.mode === "different"
           ? s.winners.length ? L("{n} stood out", "Respostas únicas: {n}", "Respuestas únicas: {n}", { n: s.winners.length }) : L("You all think alike", "Vocês pensam igual", "Ustedes piensan igual")
-          : s.winners.length ? L("“{w}” it is", "Deu “{w}”", "Ganó “{w}”", { w: top.label }) : L("The herd is split", "O rebanho se dividiu", "El rebaño se dividió");
+          : s.winners.length ? s.said ? L("The herd has spoken", "A maioria falou", "Habló la mayoría") : L("“{w}” it is", "Deu “{w}”", "Ganó “{w}”", { w: top.label }) : L("The herd is split", "O rebanho se dividiu", "El rebaño se dividió");
         return {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.winners.length ? "confetti" : "boom" },
             { t: "eyebrow", text: s.item.prompt },
             { t: "title", big: true, text: title },
-            groupBars(s),
+            ...(!s.said ? [groupBars(s)] : s.winners.length ? [{ t: "text", text: L("Points for {who}.", "Pontos pra {who}.", "Puntos para {who}.", { who: people(s, s.winners) }) }] : []),
             ...(s.sheep != null ? [{ t: "note", text: L("🐑 **{who}** is the black sheep, until someone else is.", "🐑 **{who}** é a ovelha negra, até aparecer outra.", "🐑 **{who}** es la oveja negra, hasta que aparezca otra.", { who: s.players[s.sheep].name }) }] : []),
             scoreBlock(s),
             { t: "buttons", items: [{ label: champion(s) == null ? L("Next question", "Próxima pergunta", "Siguiente pregunta") : L("Final score", "Placar final", "Marcador final"), do: { type: "next" }, kind: "primary" }] },
@@ -141,6 +171,10 @@ export default {
         s.words[seat] = action.value;
         if (!missing(s.words, everyone(s)).length) gather(s);
         return;
+      case "herd":
+        return herd(s, action.value);
+      case "none":
+        return herd(s, []);
       case "merge": {
         const [a, b] = [...action.value].sort((x, y) => x - y);
         s.groups[a].seats.push(...s.groups[b].seats);

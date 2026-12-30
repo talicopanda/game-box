@@ -115,6 +115,17 @@ function remember() {
   store.set("seen", all);
 }
 
+// Remembered for "play again" and for the next time this game is opened.
+export function switchAloud() {
+  const { game } = session;
+  const aloud = !game.state.aloud;
+  game.options = { ...game.options, aloud };
+  const all = store.get("options", {});
+  store.set("options", { ...all, [game.id]: { ...all[game.id], aloud } });
+  apply(null, { type: "aloud" }, { host: true });
+  settleDown(); // whoever switched is already showing everyone the phone
+}
+
 export function playAgain() {
   const { id, options, pids, players } = session.game;
   if (session.role === "solo") return startGame(id, options, players);

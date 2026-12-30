@@ -43,7 +43,8 @@ export function offers(view, rng) {
     if (!block.do || typeof block.do !== "string") continue;
     if (block.t === "pick") {
       const values = block.options.map((option) => option.value);
-      if (block.many) list.push([block.do, values.sort(() => rng() - 0.5).slice(0, block.many)]);
+      if (block.atLeast) list.push([block.do, values.slice(0, block.atLeast + Math.floor(rng() * (values.length - block.atLeast + 1)))]);
+      else if (block.many) list.push([block.do, values.sort(() => rng() - 0.5).slice(0, block.many)]);
       else list.push([block.do, values[Math.floor(rng() * values.length)]]);
     }
     if (block.t === "input") {

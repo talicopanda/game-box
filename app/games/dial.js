@@ -1,4 +1,4 @@
-import { L, draw, go } from "../kit.js";
+import { L, aloudOption, draw, go } from "../kit.js";
 
 export const pointsFor = (target, guess) => {
   const gap = Math.abs(target - guess);
@@ -39,10 +39,11 @@ export default {
     L("They give one clue that lands right there: “coffee you forgot about”.", "Ela dá uma dica que cai bem ali: “café que você esqueceu na mesa”.", "Da una pista que caiga justo ahí: “el café que olvidaste en la mesa”."),
     L("Everyone else argues and turns the dial. The closer you get, the more the team scores.", "O resto discute e gira o ponteiro. Quanto mais perto, mais pontos pro time.", "Los demás discuten y giran la aguja. Cuanto más cerca, más puntos para el equipo."),
   ],
-  options: [],
+  options: [aloudOption(L("No typing. See the target, then say your clue.", "Sem escrever. Veja o alvo e fale a dica.", "Sin escribir. Mira el objetivo y di tu pista."))],
+  aloud: (s) => { if (s.phase === "clue") go(s, "clue"); },
 
-  setup({ players, deck, rng }) {
-    const s = { players, deck, pos: 0, round: 0, total: 0, rounds: players.length * turnsEach(players.length) };
+  setup({ players, options, deck, rng }) {
+    const s = { players, aloud: options.aloud, deck, pos: 0, round: 0, total: 0, rounds: players.length * turnsEach(players.length) };
     newRound(s, rng);
     return s;
   },
@@ -77,8 +78,8 @@ export default {
             eyebrow,
             { t: "title", text: L("Give a clue that lands on the target.", "Dê uma dica que caia bem no alvo.", "Da una pista que caiga justo en el objetivo.") },
             { t: "dial", left, right, value: null, target: s.target },
-            { t: "input", do: "clue", max: 60, placeholder: L("Your clue", "Sua dica", "Tu pista"), confirm: L("That's my clue", "Essa é a minha dica", "Esa es mi pista") },
-            { t: "buttons", items: [{ label: L("Different card", "Outra carta", "Otra carta"), do: { type: "swap" }, kind: "quiet" }] },
+            ...(s.aloud ? [] : [{ t: "input", do: "clue", max: 60, placeholder: L("Your clue", "Sua dica", "Tu pista"), confirm: L("That's my clue", "Essa é a minha dica", "Esa es mi pista") }]),
+            { t: "buttons", items: [...(s.aloud ? [{ label: L("I've got my clue", "Já tenho a dica", "Ya tengo mi pista"), do: { type: "said" }, kind: "primary" }] : []), { label: L("Different card", "Outra carta", "Otra carta"), do: { type: "swap" }, kind: "quiet" }] },
           ],
         };
       case "guess": {
@@ -86,7 +87,9 @@ export default {
         return {
           blocks: [
             eyebrow,
-            { t: "card", label: L("{who} says", "{who} diz", "{who} dice", { who: psychic }), text: s.clue, big: true },
+            s.clue == null
+              ? { t: "card", text: L("{who}, say your clue out loud", "{who}, fale sua dica em voz alta", "{who}, di tu pista en voz alta", { who: psychic }), big: true }
+              : { t: "card", label: L("{who} says", "{who} diz", "{who} dice", { who: psychic }), text: s.clue, big: true },
             { t: "dial", left, right, value: s.guess, ...(mine ? {} : { do: "turn", open: true }) },
             { t: "text", text: mine ? L("Not a word. Not even an eyebrow.", "Nem um pio. Nem uma sobrancelha.", "Ni una palabra. Ni una ceja.") : L("Drag the dial. {who} stays silent.", "Arrastem o ponteiro. {who} fica em silêncio.", "Arrastren la aguja. {who} guarda silencio.", { who: psychic }) },
             ...(mine ? [] : [{ t: "buttons", items: [{ label: L("Lock it in", "Confirmar", "Confirmar"), do: { type: "lock" }, kind: "primary", open: true }] }]),
@@ -101,7 +104,7 @@ export default {
             { t: "fx", kind: points === 4 ? "confetti" : points ? "none" : "boom" },
             { t: "title", big: true, text: { 4: L("Bullseye! +4", "Na mosca! +4", "¡En el blanco! +4"), 3: L("So close. +3", "Quase. +3", "Por poquito. +3"), 2: L("In the area. +2", "Por ali. +2", "Por ahí. +2"), 0: L("Way off", "Passou longe", "Ni cerca") }[points] },
             { t: "dial", left, right, value: s.guess, target: s.target, reveal: true },
-            { t: "text", text: L("The clue was “{c}”. {who}, explain yourself.", "A dica era “{c}”. Explica essa, {who}.", "La pista era “{c}”. A ver, {who}, explica eso.", { c: s.clue, who: psychic }) },
+            { t: "text", text: s.clue == null ? L("{who}, explain yourself.", "Explica essa, {who}.", "A ver, {who}, explica eso.", { who: psychic }) : L("The clue was “{c}”. {who}, explain yourself.", "A dica era “{c}”. Explica essa, {who}.", "La pista era “{c}”. A ver, {who}, explica eso.", { c: s.clue, who: psychic }) },
             { t: "buttons", items: [{ label: s.round < s.rounds ? L("Next round", "Próxima rodada", "Siguiente ronda") : L("Final score", "Placar final", "Marcador final"), do: { type: "next" }, kind: "primary" }] },
           ],
         };
@@ -115,6 +118,9 @@ export default {
         s.item = draw(s);
         s.target = 6 + Math.floor(rng() * 89);
         return go(s, "clue");
+      case "said":
+        s.clue = null;
+        return go(s, "guess");
       case "clue":
         s.clue = action.value;
         return go(s, "guess");

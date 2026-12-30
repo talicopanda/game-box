@@ -28,6 +28,8 @@ Add an entry when you decide something a later agent might undo by accident.
 | Spanish is Latin American, and "ustedes" | It reads naturally from Mexico to Argentina. One neutral Spanish is easier to keep good than several. |
 | Shelf descriptions explain the game | People choose from the shelf without opening each box. A test keeps them between 60 and 120 characters. |
 | Copy sits inline, not in translation files | You see all three languages where you change the text, so none is forgotten. |
+| Games with typing can also be played out loud | From real play: passing a phone around to type was slower than just saying it. The switch is in the menu too, because groups decide this halfway through. |
+| Spoken rounds don't record what was said | The app would have to ask, which is the slow part. The table taps who scored. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |
 
 ## Known limits

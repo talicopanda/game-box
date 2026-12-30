@@ -1,6 +1,6 @@
 import { gameById } from "../games/index.js";
 import { buzz, COLORS, keepAwake, play, tx, unlockAudio, _ } from "../lib.js";
-import { act, canUndo, finishGame, leaveRoom, peekAt, people, playAgain, putAway, screen, session, settleDown, takeOver, undo, unlock } from "../session.js";
+import { act, canUndo, switchAloud, finishGame, leaveRoom, peekAt, people, playAgain, putAway, screen, session, settleDown, takeOver, undo, unlock } from "../session.js";
 import { Art, themeStyle } from "./art.js";
 import { Blocks, Face } from "./blocks.js";
 import { cx, html, Icon, swap, useEffect, usePaint, useState } from "./h.js";
@@ -47,6 +47,9 @@ function Menu({ now, onClose }) {
     <${Toggles} />
     ${away.map((person) => html`<button class="btn plain" key=${person.pid} onClick=${() => { takeOver(person.pid); onClose(); }}>${_(`${person.name} dropped out: play their turn here`, `${person.name} caiu: jogar por aqui`, `${person.name} se desconectó: jugar desde aquí`)}</button>`)}
     ${canUndo() && html`<button class="btn plain" onClick=${() => { undo(); onClose(); }}>↩ ${_("Undo the last answer", "Desfazer a última resposta", "Deshacer la última respuesta")}</button>`}
+    ${!guest && game.aloud && !session.game.state.over && html`<button class="btn plain" onClick=${() => { switchAloud(); onClose(); }}>${session.game.state.aloud
+      ? _("Go back to typing", "Voltar a escrever", "Volver a escribir")
+      : _("Play out loud, no typing", "Jogar em voz alta, sem escrever", "Jugar en voz alta, sin escribir")}</button>`}
     ${session.room && html`<${RoomBadge} />`}
     ${guest
       ? html`<button class="btn quiet" onClick=${() => { leaveRoom(); swap(""); }}>${_("Leave the room", "Sair da sala", "Salir de la sala")}</button>`

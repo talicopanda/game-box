@@ -38,6 +38,7 @@ Browser checks, for anything visual. First time: `cd tools/browser && npm run se
 ```sh
 cd tools/browser
 npm run play -- --games impostor    # plays it on a fake iPhone; look at the images in tools/browser/shots/
+npm run play -- --aloud             # the games that can be played out loud, without typing
 npm run touch                       # dragging, undo, refresh, offline
 npm run cards                       # secret cards look alike until opened, in both engines
 npm run rooms                       # real multi-phone room; needs Google Chrome and internet

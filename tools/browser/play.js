@@ -4,12 +4,13 @@
 //   npm run play                                  every game, iPhone 13, English
 // Games that need a phone each (Defuse It) are skipped here: see phones.js.
 //
+//   npm run play -- --aloud                       the games that can be played without typing
 //   npm run play -- --games peas,duel --lang pt --device "iPhone SE" --engine chromium
 import { GAMES } from "../../app/games/index.js";
 import { args, go, launch, padFits, phone, scribble, serve, shot, SHOTS } from "./lib.js";
 
-const { games, lang, device, engine, turns } = args({ games: "", lang: "en", device: "iPhone 13", engine: "webkit", turns: 90 });
-const wanted = GAMES.filter((game) => game.phones !== true && (!games || games.split(",").includes(game.id)));
+const { games, lang, device, engine, turns, aloud } = args({ games: "", lang: "en", device: "iPhone 13", engine: "webkit", turns: 90, aloud: false });
+const wanted = GAMES.filter((game) => game.phones !== true && (!aloud || game.aloud) && (!games || games.split(",").includes(game.id)));
 const REROLL = /Swap|Trocar|Different|Outr|Shuffle|Sortear|Skip|Pular|Dismiss|Arquivar|Pick another|Escolher outro|Elegir otro|Cambiar|Otr[oa]|Saltar|Descartar|Barajar|Close enough|Foi quase/;
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -49,6 +50,7 @@ for (const game of wanted) {
   const browser = await launch(engine);
   const page = await phone(browser, site.url, { n: Math.max(game.min, Math.min(game.best[0], 7)), lang, device });
   await go(page, `#/g/${game.id}`);
+  if (aloud) await page.locator(".toggle input").first().tap();
   await page.tap(".start .btn.primary");
   await page.waitForSelector(".play");
   const seen = new Set();

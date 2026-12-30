@@ -1,4 +1,4 @@
-import { L, go, missing, range } from "../kit.js";
+import { L, aloudOption, go, missing, range } from "../kit.js";
 
 const everyone = (s) => range(s.players.length);
 
@@ -9,7 +9,7 @@ function fresh(s) {
   s.round += 1;
   s.trail = [];
   s.words = {};
-  go(s, "write");
+  go(s, s.aloud ? "say" : "write");
 }
 
 function matched(s, close = false) {
@@ -42,10 +42,11 @@ export default {
     L("Now everyone writes a word that connects them all. “Beach” and “night” might both lead to “moon”.", "Agora cada um escreve uma palavra que ligue todas elas. “Praia” e “noite” podem levar a “lua”.", "Ahora cada quien escribe una palabra que las conecte. “Playa” y “noche” pueden llevar a “luna”."),
     L("Keep going until you all write the same thing. No hints, no repeats.", "Continuem até todo mundo escrever a mesma. Sem dar dica, sem repetir palavra.", "Sigan hasta que todos escriban la misma. Sin dar pistas ni repetir palabras."),
   ],
-  options: [],
+  options: [aloudOption(L("No typing. On three, everyone says their word at once.", "Sem escrever. No três, todo mundo fala a palavra ao mesmo tempo.", "Sin escribir. A la cuenta de tres, todos dicen su palabra a la vez."))],
+  aloud: (s) => { if (s.phase !== "match") fresh(s); },
 
-  setup({ players, deck }) {
-    const s = { players, round: 0, matches: 0, best: null, ideas: deck.slice(0, 24).map((item) => item.word) };
+  setup({ players, options, deck }) {
+    const s = { players, aloud: options.aloud, round: 0, matches: 0, best: null, ideas: deck.slice(0, 24).map((item) => item.word) };
     fresh(s);
     return s;
   },
@@ -75,6 +76,20 @@ export default {
           ],
         };
       }
+      case "say": {
+        const first = !s.trail.length;
+        return {
+          blocks: [
+            { t: "eyebrow", text: L("Try {n}", "Tentativa {n}", "Intento {n}", { n: s.trail.length + 1 }) },
+            { t: "title", big: true, text: first ? L("Think of any word", "Pense em qualquer palavra", "Piensa en cualquier palabra") : L("What connects the words you just said?", "O que liga as palavras que vocês falaram?", "¿Qué conecta las palabras que acaban de decir?") },
+            { t: "text", text: L("Got one? 3, 2, 1… everyone says it at the same time.", "Pensaram? 3, 2, 1… todo mundo fala ao mesmo tempo.", "¿Ya la tienen? 3, 2, 1… todos la dicen a la vez.") },
+            { t: "buttons", items: [
+              { label: L("Not yet, go again", "Ainda não, de novo", "Todavía no, otra vez"), do: { type: "miss" }, kind: "primary" },
+              { label: L("Same word!", "Mesma palavra!", "¡La misma palabra!"), do: { type: "hit" }, kind: "good" },
+            ] },
+          ],
+        };
+      }
       case "reveal":
         return {
           blocks: [
@@ -94,9 +109,8 @@ export default {
           blocks: [
             { t: "fx", kind: "confetti" },
             { t: "eyebrow", text: s.trail.length === 1 ? L("First try!", "De primeira!", "¡Al primer intento!") : L("In {n} tries", "Em {n} tentativas", "En {n} intentos", { n: s.trail.length }) },
-            { t: "title", big: true, text: s.close ? L("Close enough!", "Quase igual, valeu!", "¡Casi igual, cuenta!") : s.trail.at(-1)[0] },
-            { t: "text", text: L("How you got there:", "O caminho até aqui:", "El camino hasta aquí:") },
-            { t: "path", items: s.trail.map((words) => words.join(" · ")) },
+            { t: "title", big: true, text: s.close ? L("Close enough!", "Quase igual, valeu!", "¡Casi igual, cuenta!") : s.trail.at(-1)[0] ?? L("Same word!", "Mesma palavra!", "¡La misma palabra!") },
+            ...(s.trail.at(-1).length ? [{ t: "text", text: L("How you got there:", "O caminho até aqui:", "El camino hasta aquí:") }, { t: "path", items: s.trail.map((words) => words.join(" · ")) }] : []),
             { t: "buttons", items: [{ label: L("New words", "Novas palavras", "Palabras nuevas"), do: { type: "fresh" }, kind: "primary" }] },
           ],
         };
@@ -111,6 +125,13 @@ export default {
         s.trail.push(everyone(s).map((i) => s.words[i]));
         s.words = {};
         return new Set(s.trail.at(-1).map(normal)).size === 1 ? matched(s) : go(s, "reveal");
+      // Spoken words aren't recorded, only how many tries it took.
+      case "miss":
+        s.trail.push([]);
+        return go(s, "say");
+      case "hit":
+        s.trail.push([]);
+        return matched(s);
       case "again":
         return go(s, "write");
       case "count":

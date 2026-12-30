@@ -1,4 +1,4 @@
-import { L, addScore, draw, go, missing, names, range, scoreBlock } from "../kit.js";
+import { L, addScore, aloudOption, draw, go, missing, names, range, scoreBlock, seatOptions } from "../kit.js";
 
 const everyone = (s) => range(s.players.length);
 const FORMAT = { en: new Intl.NumberFormat("en-US"), pt: new Intl.NumberFormat("pt-BR"), es: new Intl.NumberFormat("es-419") };
@@ -18,10 +18,16 @@ export function closest(s) {
 function newRound(s) {
   s.round += 1;
   s.item = draw(s);
+  s.gains = {};
+  ask(s);
+}
+
+// `said` is about this round, so switching later can't change how it is shown.
+function ask(s) {
   s.guesses = {};
   s.backs = {};
-  s.gains = {};
-  go(s, "guess");
+  s.said = s.aloud;
+  go(s, s.aloud ? "say" : "guess");
 }
 
 function settle(s) {
@@ -48,10 +54,11 @@ export default {
     L("See all the guesses, then secretly bet on the one you trust most. It can be your own.", "Vejam todos os chutes e apostem em segredo no que parece melhor. Pode ser o seu.", "Vean todas las respuestas y apuesten en secreto por la que más les convenza. Puede ser la propia."),
     L("The closest guess scores 2. Everyone who bet on it scores 1.", "O chute mais próximo vale 2. Quem apostou nele ganha 1.", "La respuesta más cercana suma 2. Quien apostó por ella suma 1."),
   ],
-  options: [{ id: "backing", type: "toggle", label: L("Bet on a guess", "Apostar num chute", "Apostar por una respuesta"), note: L("Turn it off for quicker rounds.", "Desligue pra ter rodadas mais rápidas.", "Desactívalo para tener rondas más rápidas."), default: (n) => n > 2 }],
+  options: [aloudOption(L("No typing. Say your numbers, see the answer, tap who came closest.", "Sem escrever. Falem os números, vejam a resposta e toquem em quem chegou mais perto.", "Sin escribir. Digan sus números, vean la respuesta y toquen a quien quedó más cerca.")), { id: "backing", type: "toggle", when: (o) => !o.aloud, label: L("Bet on a guess", "Apostar num chute", "Apostar por una respuesta"), note: L("Turn it off for quicker rounds.", "Desligue pra ter rodadas mais rápidas.", "Desactívalo para tener rondas más rápidas."), default: (n) => n > 2 }],
+  aloud: (s) => { if (["guess", "back", "say"].includes(s.phase)) ask(s); },
 
   setup({ players, options, deck }) {
-    const s = { players, deck, pos: 0, round: 0, scores: players.map(() => 0), backing: options.backing };
+    const s = { players, deck, pos: 0, round: 0, scores: players.map(() => 0), backing: options.backing, aloud: options.aloud };
     newRound(s);
     return s;
   },
@@ -67,6 +74,22 @@ export default {
             { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
             question(s),
             { t: "input", do: "guess", mode: "number", max: 11, placeholder: L("Your best guess", "Seu melhor chute", "Tu mejor intento"), confirm: L("Lock it in", "Confirmar", "Confirmar") },
+          ],
+        };
+      case "say":
+        return {
+          blocks: [
+            { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
+            question(s),
+            { t: "text", text: L("Everyone picks a number in their head. Ready? Say them one at a time, and no copying.", "Cada um pensa num número. Pensaram? Falem um de cada vez, sem copiar.", "Cada quien piensa un número. ¿Listo? Díganlos por turnos, sin copiar.") },
+            { t: "buttons", items: [{ label: L("Show the answer", "Mostrar a resposta", "Mostrar la respuesta"), do: { type: "reveal" }, kind: "primary" }] },
+          ],
+        };
+      case "judge":
+        return {
+          blocks: [
+            { t: "card", label: s.item.prompt, text: shown(s.item.answer), big: true },
+            { t: "pick", do: "closest", atLeast: 1, hint: L("Who came closest? Pick more than one if they tied.", "Quem chegou mais perto? Se empatou, escolha mais de um.", "¿Quién quedó más cerca? Si hubo empate, elige a más de una persona."), options: seatOptions(s, everyone(s)), confirm: L("2 points", "2 pontos", "2 puntos") },
           ],
         };
       case "back":
@@ -87,7 +110,7 @@ export default {
             { t: "fx", kind: s.best.some((seat) => s.guesses[seat] === s.item.answer) ? "confetti" : "none" },
             { t: "card", label: s.item.prompt, text: shown(s.item.answer), big: true },
             { t: "title", text: s.best.some((seat) => s.guesses[seat] === s.item.answer) ? L("{who} nailed it!", "Na mosca, {who}!", "¡Justo en el blanco, {who}!", { who: names(s, s.best) }) : L("{who} came closest", "Mais perto: {who}", "Más cerca: {who}", { who: names(s, s.best) }) },
-            { t: "answers", items: everyone(s).sort((a, b) => Math.abs(s.guesses[a] - s.item.answer) - Math.abs(s.guesses[b] - s.item.answer)).map((seat) => ({ seat, text: shown(s.guesses[seat]) })) },
+            ...(s.said ? [] : [{ t: "answers", items: everyone(s).sort((a, b) => Math.abs(s.guesses[a] - s.item.answer) - Math.abs(s.guesses[b] - s.item.answer)).map((seat) => ({ seat, text: shown(s.guesses[seat]) })) }]),
             scoreBlock(s),
             { t: "buttons", items: [{ label: L("Next question", "Próxima pergunta", "Siguiente pregunta"), do: { type: "next" }, kind: "primary" }] },
           ],
@@ -101,6 +124,12 @@ export default {
         s.guesses[seat] = parse(action.value);
         if (missing(s.guesses, everyone(s)).length) return;
         return s.backing ? go(s, "back") : settle(s);
+      case "reveal":
+        return go(s, "judge");
+      case "closest":
+        s.best = action.value;
+        s.best.forEach((winner) => addScore(s, winner, 2));
+        return go(s, "result");
       case "back":
         s.backs[seat] = action.value;
         if (!missing(s.backs, everyone(s)).length) settle(s);

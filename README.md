@@ -2,10 +2,12 @@
 
 Social games for people in the same room, at [games.scopinho.com](https://games.scopinho.com). English, Portuguese and Spanish, no app, no accounts, works offline.
 
-Every game plays two ways:
+Every game plays on one phone or on everyone's:
 
 - **One phone:** the app tells you who to pass it to and hides what others shouldn't see. (Defuse It is the exception: it needs a phone each.)
 - **Everyone's phones:** one person hosts a room, the rest scan a code. The host's phone runs the game, so no server is needed.
+
+Rather talk than type? Games that ask for written answers can also be played out loud. Switch before you start, or from the menu halfway through.
 
 ## What's in the box
 

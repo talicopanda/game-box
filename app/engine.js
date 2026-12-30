@@ -125,7 +125,9 @@ export function authorise(view, action, { seat, host }) {
     const { value } = action;
     if (block.t === "pick") {
       const allowed = block.options.map((option) => option.value);
-      if (!block.many) {
+      if (block.atLeast) {
+        if (Array.isArray(value) && value.length >= block.atLeast && new Set(value).size === value.length && value.every((v) => allowed.includes(v))) return { type: action.type, value: [...value] };
+      } else if (!block.many) {
         if (allowed.includes(value)) return { type: action.type, value };
       } else if (Array.isArray(value) && value.length === block.many && new Set(value).size === value.length && value.every((v) => allowed.includes(v))) {
         return { type: action.type, value };
@@ -159,6 +161,13 @@ export function step(game, state, action, { seat = null, host = false, key, rng 
     return { ...state, over: true, step: state.step + 1 };
   }
   if (state.over) return state;
+  // Typing or talking, switched from the menu in the middle of a game.
+  if (action?.type === "aloud" && host && game.aloud) {
+    const next = structuredClone(state);
+    next.aloud = !next.aloud;
+    game.aloud(next);
+    return next;
+  }
   const view = viewFor(game, state, seat);
   if (view.waiting || (key != null && key !== view.key)) return state;
   const clean = authorise(view, action ?? {}, { seat, host });

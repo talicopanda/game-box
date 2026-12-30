@@ -759,3 +759,88 @@ test("cards: you can't play or give away a card you don't hold", async () => {
   assert.ok(t.state.hands[1].includes(mine[0]));
   assert.ok(!t.act(0, "ask"), "only the host deals again");
 });
+
+const spoken = GAMES.filter((game) => game.aloud);
+
+test("out loud: every game that asks people to type says so, unless writing is the game", () => {
+  assert.deepEqual(spoken.map((game) => game.id).sort(), ["ballpark", "bet", "dial", "fibs", "meld", "question", "same"]);
+  for (const game of spoken) assert.equal(game.options[0].id, "aloud", game.id);
+});
+
+test("out loud: nobody types, and switching at any moment never gets a game stuck", async () => {
+  for (const game of spoken) for (let seed = 1; seed < 12; seed++) {
+    const n = game.min + (seed % (game.max - game.min + 1));
+    const t = await table(game, n, { seed, options: { aloud: seed % 2 === 0 } });
+    let score = 0;
+    for (let i = 0; i < 300 && !t.state.over; i++) {
+      const where = `${game.id} n=${n} seed=${seed} ${t.state.phase}`;
+      if (t.rng() < 0.08) {
+        assert.ok(!t.act(0, "aloud"), "guests can't switch");
+        const before = t.state.aloud;
+        assert.ok(t.act(null, "aloud"));
+        assert.equal(t.state.aloud, !before);
+      }
+      const [seat = null] = t.pending();
+      const view = t.view(seat);
+      checkView(view, where);
+      if (t.state.aloud) assert.ok(!view.blocks.some((block) => block.t === "input"), `${where} still asks for typing`);
+      const moves = offers(view, t.rng);
+      assert.ok(t.act(seat, ...moves[Math.floor(t.rng() * moves.length)]), where);
+      const total = (t.state.scores ?? []).reduce((a, b) => a + b, 0);
+      assert.ok(total >= score, `${where}: switching lost points`);
+      score = total;
+    }
+  }
+});
+
+test("out loud: the game scores what the table taps", async () => {
+  const start = (id, n, options) => table(gameById(id), n, { options: { aloud: true, ...options } });
+  const same = await start("same", 4);
+  assert.deepEqual(same.pending(), []);
+  assert.ok(!same.act(null, "herd", [0]), "a herd is at least two");
+  assert.ok(!same.act(null, "herd", [0, 0]));
+  assert.ok(same.act(null, "herd", [0, 1, 3]));
+  assert.deepEqual(same.state.scores, [1, 1, 0, 1]);
+  assert.equal(same.state.sheep, 2);
+
+  const guess = await start("ballpark", 3);
+  assert.ok(!screens(guess, [0, null]).replace(/\D/g, " ").split(/\s+/).includes(String(guess.state.item.answer)), "the answer waits for the tap");
+  guess.act(null, "reveal");
+  guess.act(null, "closest", [0, 2]);
+  assert.deepEqual(guess.state.scores, [2, 0, 2]);
+
+  const meld = await start("meld", 2);
+  meld.act(null, "miss");
+  meld.act(null, "miss");
+  meld.act(null, "hit");
+  assert.equal(meld.state.best, 3);
+});
+
+test("out loud: only the reader sees the truth in Fibs, and earns a point per person fooled", async () => {
+  const t = await table(gameById("fibs"), 4, { options: { aloud: true } });
+  const truth = JSON.stringify(t.state.item.truth).slice(1, -1).split('"')[3];
+  assert.deepEqual(t.pending(), [0]);
+  assert.ok(screens(t, [0]).toLowerCase().includes(truth.toLowerCase()));
+  assert.ok(!screens(t, [1, 2, 3, null]).toLowerCase().includes(`"${truth.toLowerCase()}"`));
+  t.act(0, "voted");
+  assert.ok(!t.act(null, "found", [0]), "the reader can't find their own truth");
+  t.act(null, "found", [2]);
+  assert.deepEqual(t.state.scores, [2, 0, 2, 0]);
+  t.act(null, "next");
+  assert.deepEqual(t.pending(), [1], "someone else reads next");
+});
+
+test("out loud: in Wrong Question the odd one out still isn't told", async () => {
+  const t = await table(gameById("question"), 4, { seed: 2, options: { aloud: true } });
+  const { odd } = t.state;
+  const [fake, real] = [t.state.item.fake, t.state.item.real].map((text) => JSON.stringify(text));
+  const others = all(t).filter((seat) => seat !== odd);
+  const shape = (seat) => { const view = structuredClone(t.view(seat).blocks); view[1].text = null; return JSON.stringify(view); };
+  assert.equal(shape(odd), shape(others[0]));
+  all(t).forEach((seat) => t.act(seat, "ready"));
+  assert.equal(t.state.phase, "table");
+  assert.ok(!screens(t, [odd, null]).includes(real));
+  assert.ok(!screens(t, [...others, null]).includes(fake));
+  t.act(null, "show");
+  assert.ok(!screens(t, [...others, null]).includes(fake));
+});

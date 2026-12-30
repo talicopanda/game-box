@@ -111,6 +111,7 @@ Extra properties of a game:
 
 | Property | Meaning |
 | --- | --- |
+| `aloud(s)` | Lets people play without typing. See the recipe "Out loud instead of typing". |
 | `phones: true` | Impossible on one phone (Defuse It). The game page offers to open a room instead, and people without a phone are left out. Seat `null` must show a harmless message. |
 | `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so. |
 
@@ -181,6 +182,8 @@ case "lock":
 
 **Everyone acts whenever they like, each on their own screen.** Leave `pending` empty, return a different screen per seat, and give each block `by: seat`. See `app/games/cards.js`. Anything hidden from someone must not be in their view at all: a face-down card is sent as `id: null`.
 
+**Out loud instead of typing.** Typing is slow at a noisy table, so any game with an `input` should also work by talking, unless writing is the whole point (Broken Telephone). Put `aloudOption(note)` from the kit first in `options`, keep `aloud: options.aloud` in the state, and add `aloud(s)`, which restarts the current question when the host switches from the menu in the middle of a game. It must never touch the score. Copy how a round is shown into `s.said`, because `s.aloud` can change before the round ends. Avoid private screens in this mode unless somebody has a real secret, and score with a `pick` that has `atLeast`. See `app/games/same.js`.
+
 **Drawing.** Use `draw` to draw and `sketch` to show it. See `app/games/telephone.js`, or `app/games/artist.js` for one drawing that everybody adds to.
 
 **Teams.** See `app/games/duel.js` (two teams) or `app/games/fishbowl.js` (turns against the clock).
@@ -207,7 +210,7 @@ Text is `L(english, portuguese, spanish)`, or a plain string such as something a
 | `card` | `text`, `label`, `sub`, `big`, `fill`, `tone: "bad"` | A card from the box. |
 | `secret` | `text`, `label`, `sub`, `tone: "bad"`, `huge`, `icon` | Face-down card, tap to flip. Pair it with a button that has `peek: true`. |
 | `buttons` | `items: [{ label, do: { type, value? }, kind, by, open, peek }]`, `row` | `kind` is `primary`, `quiet`, `good`, `bad` or `plain`. `peek` keeps it disabled until the secret card is flipped. |
-| `pick` | `do`, `options: [{ value, seat or label, note, sub, kind }]`, `confirm`, `many`, `instant`, `layout`, `hint`, `by`, `open` | Choose. `many` asks for exactly that number. `instant` skips the confirm button. `note` is large text under the name, `sub` is small. `layout` is `list`, `sides`, `duo`, `trio` or `tabs` (with `instant`, and `kind` `now` or `done`). |
+| `pick` | `do`, `options: [{ value, seat or label, note, sub, kind }]`, `confirm`, `many`, `atLeast`, `instant`, `layout`, `hint`, `by`, `open` | Choose. `many` asks for exactly that number, `atLeast` for that number or more (both send a list). `instant` skips the confirm button. `note` is large text under the name, `sub` is small. `layout` is `list`, `sides`, `duo`, `trio` or `tabs` (with `instant`, and `kind` `now` or `done`). |
 | `input` | `do`, `max`, `placeholder`, `confirm`, `lines`, `mode: "number"`, `hints` | Typing. With `lines`, the value and `placeholder` are arrays. |
 | `dial` | `left`, `right`, `value`, `target`, `do`, `open`, `reveal` | Half-circle gauge, 0 to 100. Leave out `target` until everyone may see it. |
 | `order` | `do`, `items: [{ id, seat, note }]`, `low`, `high`, `open` | Drag into order. The value is the list of ids. |

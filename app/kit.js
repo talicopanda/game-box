@@ -65,6 +65,10 @@ export function leaders(counts) {
   return [...counts].filter(([, count]) => count === top && top > 0).map(([key]) => key);
 }
 
+// "Play out loud": the option for games where people would otherwise type. The engine flips
+// `state.aloud` when the host switches in the menu, then calls the game's `aloud(s)`.
+export const aloudOption = (note) => ({ id: "aloud", type: "toggle", label: L("Play out loud", "Jogar em voz alta", "Jugar en voz alta"), note, default: false });
+
 // Private "everyone answers" phases: who is still missing an entry.
 export const missing = (entries, seats) => seats.filter((seat) => entries[seat] == null);
 
