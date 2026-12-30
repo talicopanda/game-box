@@ -88,6 +88,30 @@ function finalBlocks(game, state) {
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// Limits for a drawing, and for a single line of a shared one. The pad stops at the same
+// numbers. Thirty full lines must fit in one message through the relay (128 KB).
+export const INK = { strokes: 80, points: 1500, line: 400 };
+
+function cleanStrokes(value, block) {
+  if (!Array.isArray(value) || !value.length || value.length > (block.one ? 1 : INK.strokes)) return null;
+  let points = 0;
+  const strokes = [];
+  for (const stroke of value) {
+    const p = stroke?.p;
+    if (!Array.isArray(p) || p.length < 2 || p.length % 2 || !p.every((n) => Number.isInteger(n) && n >= 0 && n <= 1000)) return null;
+    points += p.length / 2;
+    strokes.push({ c: block.one ? block.ink : Number.isInteger(stroke.c) && stroke.c >= 0 && stroke.c < 8 ? stroke.c : 0, p: [...p] });
+  }
+  return points <= (block.one ? INK.line : INK.points) ? strokes : null;
+}
+
+function cleanHand(value, block) {
+  const { move, cards, to } = value ?? {};
+  if (!block.moves.includes(move) || !Array.isArray(cards) || !cards.length || new Set(cards).size !== cards.length) return null;
+  if (!cards.every((id) => block.cards.includes(id)) || (move === "give" && !block.give.includes(to))) return null;
+  return move === "give" ? { move, cards: [...cards], to } : { move, cards: [...cards] };
+}
+
 // Which block of the view, if any, offers this action, and a cleaned-up copy of it.
 export function authorise(view, action, { seat, host }) {
   const may = (thing) => view.private || host || thing.open || (thing.by != null && thing.by === seat);
@@ -118,6 +142,12 @@ export function authorise(view, action, { seat, host }) {
       if (Array.isArray(value) && value.length === ids.length && same([...value].sort(), [...ids].sort())) return { type: action.type, value };
     } else if (block.t === "timer") {
       return { type: action.type };
+    } else if (block.t === "draw" || block.t === "hand") {
+      const clean = block.t === "draw" ? cleanStrokes(value, block) : cleanHand(value, block);
+      if (clean) return { type: action.type, value: clean };
+    } else if (block.values?.includes(value)) {
+      // Any other block lists exactly what it accepts.
+      return { type: action.type, value };
     }
   }
   return null;

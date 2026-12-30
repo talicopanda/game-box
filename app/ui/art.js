@@ -29,10 +29,22 @@ export const THEMES = {
   fibs: { bg: "#54e0b5", ink: INK },
   ballpark: { bg: "#cdbb8f", ink: INK },
   inside: { bg: "#4f5d78", ink: CREAM, pop: "#a9bbdf" },
+  same: { bg: "#b9e3c6", ink: INK },
+  artist: { bg: "#f4b9a2", ink: INK },
+  telephone: { bg: "#8bb8c9", ink: INK },
+  defuse: { bg: "#3b3f46", ink: CREAM, pop: "#ffb52e" },
+  murder: { bg: "#5a2a86", ink: CREAM, pop: "#c79bff" },
+  cards: { bg: "#226b3f", ink: CREAM, pop: "#63d38c" },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
 const pawn = (x, y, fill, s = 1) => html`<g transform=${`translate(${x} ${y}) scale(${s})`} fill=${fill}><circle cy="-34" r="17" /><path d="M-24 34C-24 2-13-14 0-14S24 2 24 34Z" /></g>`;
+
+const sheep = (x, y, wool, skin, s = 1) => html`<g transform=${`translate(${x} ${y}) scale(${s})`}>
+  <path d="M-18 22V44M16 22V44" stroke=${skin} stroke-width="9" stroke-linecap="round" />
+  <path d="M-34 14a15 15 0 0 1-2-28a17 17 0 0 1 24-16a18 18 0 0 1 30 2a16 16 0 0 1 18 24a14 14 0 0 1-8 22a18 18 0 0 1-30 6a18 18 0 0 1-32-10Z" fill=${wool} />
+  <ellipse cx="-34" cy="-6" rx="13" ry="17" fill=${skin} /><circle cx="-39" cy="-9" r="2.8" fill=${wool} /><circle cx="-29" cy="-9" r="2.8" fill=${wool} /></g>`;
+const ace = (rotate, fill, suit, color) => html`<g transform=${`rotate(${rotate} 100 196)`}><rect x="60" y="46" width="80" height="116" rx="11" fill=${fill} stroke=${INK} stroke-width="4" /><path d=${suit} fill=${color} transform="translate(100 102)" /></g>`;
 
 const ART = {
   impostor: html`
@@ -132,6 +144,32 @@ const ART = {
   inside: html`
     <rect x="42" y="18" width="116" height="164" rx="22" fill="#ffd84a" /><path d="M100 46A34 34 0 0 1 118 109L130 158H70L82 109A34 34 0 0 1 100 46Z" fill=${INK} />
     <path d="M70 82Q100 56 130 82Q100 108 70 82Z" fill=${CREAM} /><circle cx="102" cy="82" r="11" fill="#ff5f48" /><circle cx="102" cy="82" r="5" fill=${INK} />`,
+  same: html`
+    <path d="M0 148Q60 128 110 146T200 140V200H0Z" fill="#6fbf86" />
+    ${sheep(66, 78, CREAM, INK, 0.82)}${sheep(152, 86, CREAM, INK, 0.82)}${sheep(158, 152, CREAM, INK, 0.95)}${sheep(72, 146, INK, CREAM, 1.1)}`,
+  artist: html`
+    <rect x="26" y="26" width="148" height="122" rx="8" fill=${CREAM} /><path d="M52 200L78 148M148 200L122 148" stroke=${INK} stroke-width="11" stroke-linecap="round" />
+    <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M50 104Q50 62 82 58" stroke="#e8432f" /><path d="M82 58L76 42L94 54H112L126 40L124 60" stroke="#1787d4" /><path d="M124 60Q148 72 142 108" stroke="#1f9d57" /><path d="M142 108Q100 138 50 104" stroke="#8b4fe0" /></g>
+    <circle cx="82" cy="84" r="6" fill=${INK} /><circle cx="112" cy="84" r="6" fill=${INK} />
+    <g transform="translate(142 108) rotate(-38)"><path d="M0 0L14-11H76Q84-11 84-3V3Q84 11 76 11H14Z" fill="#ffd84a" stroke=${INK} stroke-width="5" stroke-linejoin="round" /><path d="M0 0L9-7V7Z" fill=${INK} /></g>`,
+  telephone: html`
+    <path d="M62 78C96 128 128 168 118 120S126 66 146 116" fill="none" stroke=${INK} stroke-width="6" stroke-linecap="round" />
+    <g transform="rotate(-24 44 66)"><rect x="12" y="34" width="60" height="70" rx="8" fill=${CREAM} /><path d="M12 56H72M12 82H72" stroke=${INK} stroke-width="4" /><rect x="12" y="60" width="60" height="18" fill="#ff5f48" /><ellipse cx="42" cy="34" rx="30" ry="9" fill=${INK} /></g>
+    <g transform="rotate(18 158 134)"><rect x="126" y="100" width="60" height="70" rx="8" fill=${CREAM} /><path d="M126 122H186M126 148H186" stroke=${INK} stroke-width="4" /><rect x="126" y="126" width="60" height="18" fill="#ffd84a" /><ellipse cx="156" cy="170" rx="30" ry="9" fill=${INK} /></g>
+    <path d="M108 22Q134 14 140 34Q142 48 122 54V64" fill="none" stroke=${INK} stroke-width="10" stroke-linecap="round" /><circle cx="122" cy="82" r="6.5" fill=${INK} />`,
+  defuse: html`
+    <path d="M126 62Q150 20 178 40" fill="none" stroke="#c9a36a" stroke-width="8" stroke-linecap="round" /><path d="M180 12l5 16 16-6-9 15 14 9-17 3 2 17-13-11-11 13-1-17-17-1 14-10-9-14 16 4Z" fill="#ffb52e" />
+    <circle cx="90" cy="118" r="70" fill=${INK} /><path d="M108 44L138 60L126 82L96 66Z" fill=${INK} stroke="#3b3f46" stroke-width="4" /><path d="M42 98Q50 72 74 66" fill="none" stroke="#6b5f78" stroke-width="9" stroke-linecap="round" />
+    <rect x="46" y="106" width="88" height="42" rx="8" fill="#ff4d4d" /><text x="90" y="138" text-anchor="middle" font-size="32" font-weight="800" fill=${CREAM}>0:07</text>
+    <g fill="none" stroke-width="7" stroke-linecap="round"><path d="M56 148Q52 176 74 172" stroke="#3d8bff" /><path d="M90 148V170" stroke="#ffd23f" /><path d="M124 148Q130 176 106 172" stroke="#35c98a" /></g>`,
+  murder: html`
+    <circle cx="84" cy="84" r="62" fill="#ffe9a8" /><path d="M126 126L176 178" stroke=${INK} stroke-width="22" stroke-linecap="round" /><circle cx="84" cy="84" r="58" fill=${CREAM} stroke=${INK} stroke-width="13" />
+    <path d="M64 58H104Q106 92 84 94Q62 92 64 58ZM84 94V116M70 118H98" fill="none" stroke=${INK} stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><path d="M66 70H102Q100 90 84 91Q68 90 66 70Z" fill="#c7274f" />
+    <path d="M152 34C168 56 168 76 152 78C136 76 136 56 152 34Z" fill="#ff5f7a" /><path d="M36 152C46 166 46 180 36 181C26 180 26 166 36 152Z" fill="#ff5f7a" />`,
+  cards: html`
+    ${ace(-30, CREAM, "M0 24C-26 6-30-10-20-19C-11-26-2-20 0-12C2-20 11-26 20-19C30-10 26 6 0 24Z", "#e2374f")}
+    ${ace(-4, "#ffd84a", "M0-26L20 0L0 26L-20 0Z", "#e2374f")}
+    ${ace(22, CREAM, "M0-26C24-6 30 6 20 14C12 20 4 16 3 11L8 26H-8L-3 11C-4 16-12 20-20 14C-30 6-24-6 0-26Z", INK)}`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />

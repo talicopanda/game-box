@@ -31,7 +31,7 @@ function Box({ game, count, lit }) {
     <${Art} id=${game.id} />
     <span class="box-name">${tx(game.name)}</span>
     <span class="box-tag">${tx(game.tagline)}</span>
-    <span class="box-meta">${headcount(game)} ${_("players", "pessoas")}</span>
+    <span class="box-meta">${headcount(game)} ${_("players", "pessoas")}${game.phones === true && html`<b>${_("Own phones", "Um celular cada")}</b>`}</span>
   </a></li>`;
 }
 

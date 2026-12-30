@@ -6,6 +6,7 @@
     "setup": "npm install && playwright install webkit chromium",
     "play": "node play.js",
     "rooms": "node rooms.js",
+    "phones": "node phones.js",
     "touch": "node touch.js",
     "cards": "node cards.js"
   },

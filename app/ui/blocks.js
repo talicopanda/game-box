@@ -1,6 +1,9 @@
 // Draws the blocks that games describe. Games never touch the DOM.
 import { buzz, COLORS, play, tx, _ } from "../lib.js";
 import { clockOffset } from "../session.js";
+import { BigButton, Glyphs, Maze, Switches, Wires } from "./bomb.js";
+import { Hand, Rules, Table } from "./cards.js";
+import { Draw, Sketch } from "./draw.js";
 import { cx, html, useEffect, useRef, useState } from "./h.js";
 import { ROLES } from "../games/werewolf.js";
 
@@ -17,6 +20,7 @@ const Waiting = ({ ctx, thing }) => html`<p class="hint">${thing?.by != null
 
 function Buttons({ block, ctx }) {
   const items = block.items.filter((item) => allowed(ctx, item));
+  if (!items.length && block.items.every((item) => item.kind === "quiet")) return null; // nothing worth waiting for
   if (!items.length) return html`<${Waiting} ctx=${ctx} thing=${block.items[0]} />`;
   return html`<div class=${cx("foot", block.row && "row")}>
     ${items.map((item) => html`<button key=${JSON.stringify(item.do)} class=${cx("btn", item.kind)} disabled=${item.peek && !ctx.peeked}
@@ -237,7 +241,7 @@ export function Timer({ block, ctx }) {
         rang.current = true;
         play("buzz");
         buzz([120, 60, 120]);
-        if (block.do && ctx.view.private) ctx.act({ type: block.do });
+        if (block.do && allowed(ctx, block)) ctx.act({ type: block.do });
       }
     }, 200);
     return () => clearInterval(id);
@@ -294,7 +298,20 @@ function Card({ block }) {
 
 const label = (ctx, item) => (item.seat != null ? html`<${Person} person=${ctx.players[item.seat]} size="s" />` : html`<span class="person-name">${tx(item.label)}</span>`);
 
+// Blocks from other files are told whether this person may use them.
+const gated = (View) => ({ block, ctx }) => html`<${View} block=${block} ctx=${ctx} can=${Boolean(block.do) && allowed(ctx, block)} />`;
+
 const VIEWS = {
+  draw: ({ block, ctx }) => html`<${Draw} block=${block} ctx=${ctx} can=${allowed(ctx, block)} />${!allowed(ctx, block) && html`<${Waiting} ctx=${ctx} thing=${block} />`}`,
+  sketch: Sketch,
+  wires: gated(Wires),
+  glyphs: gated(Glyphs),
+  switches: gated(Switches),
+  "big-button": gated(BigButton),
+  maze: gated(Maze),
+  table: Table,
+  hand: Hand,
+  rules: Rules,
   eyebrow: ({ block }) => html`<p class="eyebrow">${tx(block.text)}</p>`,
   title: ({ block }) => html`<h1 class=${cx("title", block.big && "big")}>${rich(block.text)}</h1>`,
   text: ({ block }) => html`<p class="text">${rich(block.text)}</p>`,

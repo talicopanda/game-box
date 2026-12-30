@@ -10,7 +10,7 @@ const files = (await readdir(dir)).filter((file) => file.endsWith(".json"));
 // The translated fields every item must have.
 const FIELDS = {
   impostor: ["word", "near"], loop: ["word"], question: ["real", "fake"], thread: ["theme", "low", "high"], dial: ["left", "right"],
-  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], fibs: ["fact", "truth"],
+  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], fibs: ["fact", "truth"],
 };
 
 function assertTranslated(field, where) {
@@ -55,6 +55,21 @@ for (const file of files) {
       for (const item of data.items) {
         assert.equal(item.clues.length, 2, item.id);
         item.clues.forEach((clue, i) => assertTranslated(clue, `${item.id} clues[${i}]`));
+      }
+    }
+    if (data.game === "murder") {
+      for (const item of data.items) {
+        assert.equal(item.cast.length, 7, item.id);
+        assert.ok(item.culprit < 4, `${item.id}: a table of four needs the murderer`);
+        item.cast.forEach((role, i) => {
+          for (const field of ["name", "job", "who", "secret"]) assertTranslated(role[field], `${item.id} cast[${i}] ${field}`);
+          assert.equal(role.acts.length, 3, `${item.id} cast[${i}]`);
+          role.acts.forEach((text) => assertTranslated(text, `${item.id} cast[${i}] act`));
+          assert.equal(/You are the murderer/.test(role.secret.en) && /Você matou/.test(role.secret.pt), i === item.culprit, `${item.id} cast[${i}] must know what they did`);
+        });
+        assert.equal(item.evidence.length, 3, item.id);
+        assert.equal(item.solution.length, 2, item.id);
+        [...item.scene, ...item.evidence.flat(), ...item.solution].forEach((text) => assertTranslated(text, item.id));
       }
     }
     if (data.game === "fibs") {

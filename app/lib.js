@@ -95,6 +95,7 @@ const SOUNDS = {
   tick: () => note(900, 0, 0.05, { type: "square", gain: 0.04 }),
   buzz: () => [0, 0.16, 0.32].forEach((at) => note(170, at, 0.14, { type: "sawtooth", gain: 0.12 })),
   confetti: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.09, 0.28)),
+  win: () => [659, 988].forEach((f, i) => note(f, i * 0.08, 0.2, { gain: 0.08 })),
   boom: () => { note(150, 0, 0.7, { type: "sawtooth", to: 45, gain: 0.14 }); note(311, 0.05, 0.4, { to: 233, gain: 0.08 }); },
 };
 export function play(sound) {

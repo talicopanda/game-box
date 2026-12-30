@@ -3,7 +3,7 @@ import { normal } from "./meld.js";
 
 const everyone = (s) => range(s.players.length);
 const ARTICLE = /^(a|an|the|their|your|o|os|as|um|uma|uns|umas)\s+/i;
-const plain = (text) => normal(text.trim().replace(ARTICLE, ""));
+export const plain = (text) => normal(text.trim().replace(ARTICLE, ""));
 
 // Close counts: "cards" gives away "playing cards".
 export function tooClose(lie, truth) {

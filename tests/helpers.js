@@ -51,6 +51,15 @@ export function offers(view, rng) {
     if (block.t === "dial") list.push([block.do, Math.floor(rng() * 101)]);
     if (block.t === "order") list.push([block.do, block.items.map((item) => item.id).reverse()]);
     if (block.t === "timer") list.push([block.do, undefined]);
+    if (block.t === "draw") {
+      const point = () => Math.floor(rng() * 1001);
+      list.push([block.do, Array.from({ length: block.one ? 1 : 3 }, () => ({ c: 1, p: Array.from({ length: 12 }, point) }))]);
+    }
+    if (block.t === "hand" && block.cards.length) {
+      const move = block.moves[Math.floor(rng() * block.moves.length)];
+      list.push([block.do, { move, cards: block.cards.slice(0, 1 + Math.floor(rng() * 2)), ...(move === "give" ? { to: block.give[0] } : {}) }]);
+    }
+    if (block.values?.length) list.push([block.do, block.values[Math.floor(rng() * block.values.length)]]);
   }
   return list;
 }

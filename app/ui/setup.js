@@ -2,7 +2,7 @@ import { cleanOptions, optionValues } from "../engine.js";
 import { gameById } from "../games/index.js";
 import { LEVELS } from "../kit.js";
 import { play, store, tx, unlockAudio, _ } from "../lib.js";
-import { loadContent, people, session, startGame } from "../session.js";
+import { loadContent, seatable, session, startGame } from "../session.js";
 import { Art, themeStyle } from "./art.js";
 import { Person } from "./blocks.js";
 import { cx, go, html, Icon, swap, useEffect, useState } from "./h.js";
@@ -29,12 +29,12 @@ function Option({ option, options, count, categories, set }) {
   const values = optionValues(option, count);
   if (values.length < 2) return null;
   const note = values.find((entry) => entry.value === value)?.note;
-  return html`<fieldset><legend>${tx(option.label)}</legend><div class="segments">${values.map((entry) => html`<button type="button" key=${entry.value} aria-pressed=${entry.value === value} onClick=${() => { play("tap"); set(option.id, entry.value); }}>${tx(entry.label)}</button>`)}</div>${note && html`<p class="hint">${tx(note)}</p>`}</fieldset>`;
+  return html`<fieldset><legend>${tx(option.label)}</legend><div class=${option.layout === "wrap" ? "chips" : "segments"}>${values.map((entry) => html`<button type="button" key=${entry.value} class=${option.layout === "wrap" ? "chip" : ""} aria-pressed=${entry.value === value} onClick=${() => { play("tap"); set(option.id, entry.value); }}>${tx(entry.label)}</button>`)}</div>${note && html`<p class="hint">${tx(note)}</p>`}</fieldset>`;
 }
 
 export function Setup({ id, openCrew }) {
   const game = gameById(id);
-  const everyone = people();
+  const everyone = seatable(game);
   const crowded = everyone.length > game.max;
   const [out, setOut] = useState(() => everyone.map((_p, i) => i).slice(game.max));
   const list = crowded ? everyone.filter((_p, i) => !out.includes(i)) : everyone;
@@ -48,6 +48,7 @@ export function Setup({ id, openCrew }) {
   };
   const count = Math.min(game.max, Math.max(game.min, list.length));
   const room = session.role === "host";
+  const lonely = game.phones === true && !room; // it can't be played on one phone
   const [chosen, setChosen] = useState(() => store.get("options", {})[id] ?? {});
   const [content, setContent] = useState(null);
   const [state, setState] = useState("idle");
@@ -66,6 +67,7 @@ export function Setup({ id, openCrew }) {
   const short = game.min - list.length;
   const begin = async () => {
     unlockAudio();
+    if (lonely) return go("room");
     if (short > 0) return room ? go("room") : openCrew();
     setState("loading");
     try {
@@ -86,10 +88,13 @@ export function Setup({ id, openCrew }) {
       ${game.options.length > 0 && html`<div class="options-form">${game.options.map((option) => html`<${Option} key=${option.id} option=${option} options=${options} count=${count} categories=${content?.categories} set=${set} />`)}</div>`}
       <div class="foot start">
         ${state === "error" && html`<p class="hint error" role="alert">${_("Couldn't load the cards. Check your connection and try again.", "Não deu para carregar as cartas. Verifique a conexão e tente de novo.")}</p>`}
-        ${crowded ? html`<div class="bench"><p><b>${_(`This one's for ${game.max}. Who's in?`, `Este é para ${game.max}. Quem joga?`)}</b></p><div>${everyone.map((person, i) => html`<button key=${i} aria-pressed=${!out.includes(i)} onClick=${() => bench(i)}><${Person} person=${person} size="s" /></button>`)}</div></div>`
+        ${game.phones && !room && html`<p class="note">${lonely
+          ? _("Everyone needs their own phone for this one. Open a room, get people in, then pick it from the shelf.", "Neste, cada um precisa do próprio celular. Abra uma sala, chame o pessoal e escolha o jogo na prateleira.")
+          : _("On one phone this is just the table and the pile. For secret hands, open a room so everyone uses their own phone.", "Num só celular, isto é só a mesa e o monte. Para ter cartas na mão, abra uma sala e cada um usa o seu.")}</p>`}
+        ${lonely ? null : crowded ? html`<div class="bench"><p><b>${_(`This one's for ${game.max}. Who's in?`, `Este é para ${game.max}. Quem joga?`)}</b></p><div>${everyone.map((person, i) => html`<button key=${i} aria-pressed=${!out.includes(i)} onClick=${() => bench(i)}><${Person} person=${person} size="s" /></button>`)}</div></div>`
           : list.length > 0 && html`<button class="who" onClick=${room ? () => go("room") : openCrew}><${Faces} list=${list} /><span>${room ? _(`Room ${session.room.code}`, `Sala ${session.room.code}`) : _("Edit", "Editar")}</span></button>`}
-        <button class=${cx("btn", "primary")} disabled=${state === "loading" || (crowded && short > 0)} onClick=${begin}>
-          ${short > 0 ? (list.length ? _(`Add ${short} more to play`, `Adicione mais ${short} para jogar`) : _("Add players", "Adicionar jogadores")) : _("Deal us in", "Começar")}</button>
+        <button class=${cx("btn", "primary")} disabled=${state === "loading" || (!lonely && crowded && short > 0)} onClick=${begin}>
+          ${lonely ? _("Open a room", "Abrir uma sala") : short > 0 ? (list.length ? _(`Add ${short} more to play`, `Adicione mais ${short} para jogar`) : _("Add players", "Adicionar jogadores")) : _("Deal us in", "Começar")}</button>
       </div>
     </section>
   </main>`;
