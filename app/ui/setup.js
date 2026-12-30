@@ -6,7 +6,7 @@ import { loadContent, seatable, session, startGame } from "../session.js";
 import { Art, themeStyle } from "./art.js";
 import { Person } from "./blocks.js";
 import { cx, go, html, Icon, swap, useEffect, useState } from "./h.js";
-import { Faces, headcount, Toggles } from "./home.js";
+import { Faces, headcount, Toggles, lastShelf } from "./home.js";
 
 function Option({ option, options, count, categories, set }) {
   if (option.when && !option.when(options)) return null;
@@ -79,7 +79,7 @@ export function Setup({ id, openCrew }) {
   };
 
   return html`<main class="setup" style=${themeStyle(id)}>
-    <header class="topbar"><a class="icon-btn" href="#/" aria-label=${_("Back", "Voltar", "Volver")}><${Icon} name="back" /></a><${Toggles} /></header>
+    <header class="topbar"><a class="icon-btn" href=${`#/${lastShelf()}`} aria-label=${_("Back", "Voltar", "Volver")}><${Icon} name="back" /></a><${Toggles} /></header>
     <section class="cover"><${Art} id=${id} /><h1>${tx(game.name)}</h1><p>${tx(game.tagline)}</p>
       <ul class="facts"><li>${headcount(game)} ${_("players", "pessoas", "personas")}</li><li>${game.minutes > 60 ? _("all evening", "a noite toda", "toda la noche") : `~${game.minutes} min`}</li></ul></section>
     <section class="panel">

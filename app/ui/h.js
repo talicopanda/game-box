@@ -1,6 +1,6 @@
 import { html } from "../../vendor/preact-htm.js";
 export { html, render, useEffect, useLayoutEffect, useMemo, useRef, useState } from "../../vendor/preact-htm.js";
-import { useEffect, useState } from "../../vendor/preact-htm.js";
+import { useEffect, useLayoutEffect, useState } from "../../vendor/preact-htm.js";
 import { subscribe } from "../lib.js";
 
 export const cx = (...names) => names.filter(Boolean).join(" ");
@@ -24,11 +24,14 @@ export function useStill(ref, on) {
 }
 
 export const go = (path) => { location.hash = `#/${path}`; };
-export const swap = (path) => { history.replaceState(null, "", `#/${path}`); dispatchEvent(new HashChangeEvent("hashchange")); };
+// `work` runs together with the change of screen, so the old one stays up until then.
+let work = null;
+export const takeWork = () => { const now = work; work = null; now?.(); };
+export const swap = (path, first = null) => { work = first; history.replaceState(null, "", `#/${path}`); dispatchEvent(new HashChangeEvent("hashchange")); };
 
 // Matches the browser's own bars and overscroll to whatever colour is on screen.
 export function usePaint(key) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const main = document.querySelector("main");
     const color = main ? getComputedStyle(main).backgroundColor : "";
     const solid = color && color !== "rgba(0, 0, 0, 0)" ? color : "#1a1124";

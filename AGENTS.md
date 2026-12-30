@@ -80,6 +80,7 @@ app/ui/draw.js          drawing pad and finished drawings
 app/ui/bomb.js          the bomb and manual in Defuse It
 app/ui/cards.js         playing cards: the table and your hand
 app/ui/deck.js          cards with a picture or number, dice, turns, the ring of gifts, trading, bingo, the Stop form, the Minefield board
+app/ui/move.js          going from one screen to the next, and the picker's path
 app/ui/play.js          in-game screen: handing over the phone, menu, peeking
 app/ui/home.js setup.js crew.js room.js sheet.js    the other screens
 app/ui/art.js           box covers and each game's colours
