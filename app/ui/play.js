@@ -5,7 +5,7 @@ import { Art, themeStyle } from "./art.js";
 import { Blocks, Face } from "./blocks.js";
 import { Ask } from "./feedback.js";
 import { cx, html, Icon, swap, useEffect, usePaint, useState } from "./h.js";
-import { RoomBadge } from "./room.js";
+import { RoomBadge, Signal } from "./room.js";
 import { Toggles } from "./home.js";
 import { Sheet } from "./sheet.js";
 
@@ -102,7 +102,7 @@ export function Play() {
       ${canPeek && html`<button class="pill" onClick=${() => setSheet("peek")}>👀 ${_("My card", "Carta", "Mi carta")}</button>`}
       <button class="icon-btn" onClick=${() => setSheet("menu")} aria-label="Menu"><${Icon} name="menu" /></button>
     </header>
-    ${session.room && session.room.status === "reconnecting" && html`<p class="banner" role="status">${_("Reconnecting…", "Reconectando…", "Reconectando…")}</p>`}
+    <${Signal} />
     <div class="stage" key=${key}>
       ${now.mode === "handoff" ? html`<${Handoff} person=${now.players[now.seat]} onReady=${() => unlock(now.seat)} />`
         : now.mode === "middle" ? html`<${Middle} />`

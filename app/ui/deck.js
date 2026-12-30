@@ -5,10 +5,14 @@ import { cx, html, useEffect, useRef, useState } from "./h.js";
 
 const send = (ctx, action) => { if (!deliberate(action)) return; play("tap"); buzz(); ctx.act(action); };
 
-function Tile({ item, block, ctx, can }) {
+// These end up in a style, and in a room they come from the host's phone.
+const hex = (color) => (/^#[0-9a-f]{3,8}$/i.test(color) ? color : null);
+const count = (size) => (Number.isInteger(size) ? size : 1);
+
+export function Tile({ item, block, ctx, can }) {
   const live = can && block.values.includes(item.value);
   const body = html`${item.corner && html`<i aria-hidden="true">${item.corner}</i>`}<b>${item.big}</b>${item.name && html`<span>${tx(item.name)}</span>`}${item.note && html`<small>${tx(item.note)}</small>`}`;
-  const props = { class: cx("tile", item.on && "on", (item.dim || (block.faded && !live)) && "dim", String(item.big).length > 2 && "wide"), style: item.color ? `--t:${item.color}` : "", "aria-label": `${tx(item.label ?? item.name) || item.big}${item.corner ? ` ${item.corner}` : ""}` };
+  const props = { class: cx("tile", item.on && "on", (item.dim || (block.faded && !live)) && "dim", String(item.big).length > 2 && "wide"), style: hex(item.color) ? `--t:${item.color}` : "", "aria-label": `${tx(item.label ?? item.name) || item.big}${item.corner ? ` ${item.corner}` : ""}` };
   return live ? html`<button type="button" ...${props} aria-pressed=${Boolean(item.on)} onClick=${() => send(ctx, { type: block.do, value: item.value })}>${body}</button>` : html`<span ...${props} role="img">${body}</span>`;
 }
 
@@ -78,7 +82,7 @@ export const Stock = ({ block, ctx, can }) => html`<ul class="stock">${block.ite
     onClick=${() => { play("tap"); buzz(); ctx.act({ type: block.do, value: `${item.value}:${item.on === n ? 0 : n}` }); }}>${n}</button>`)}</span>
 </li>`)}</ul>`;
 
-export const Grid = ({ block, ctx, can }) => html`<div class=${cx("grid", block.size === 3 && "words")} style=${`--n:${block.size}`}>
+export const Grid = ({ block, ctx, can }) => html`<div class=${cx("grid", block.size === 3 && "words")} style=${`--n:${count(block.size)}`}>
   ${block.size === 5 && [..."BINGO"].map((letter) => html`<b key=${letter} aria-hidden="true">${letter}</b>`)}
   ${block.items.map((item) => {
     const value = `${item.value}:${item.on ? 0 : 1}`;

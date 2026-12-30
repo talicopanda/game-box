@@ -2,17 +2,19 @@
 import { cleanOptions, pendingSeats, secretFor, start, step, viewFor } from "./engine.js";
 import { QUICK } from "./feedback.js";
 import { gameById } from "./games/index.js";
-import { AVATARS, COLORS, cleanName, emit, freshLook, randomId, store, uniqueName } from "./lib.js";
+import { AVATARS, COLORS, cleanName, emit, freshLook, prefs, randomId, store, uniqueName } from "./lib.js";
 import { isLost, joinRoom, openRoom } from "./net/room.js";
 
 export const MAX_PEOPLE = 16;
 const ROOM_LIFE = 6 * 3600 * 1000;
 const SAVE_LIFE = 24 * 3600 * 1000;
+const HELLO = 10000; // how long a phone that connects has to say who it is
+const fresh = (saved, life) => Boolean(saved) && Date.now() - saved.at < life;
 
 export const session = {
   role: "solo",
   crew: store.get("crew", []),
-  me: store.get("me") ?? { pid: randomId(24), name: "", ...freshLook([]) },
+  me: store.get("me") ?? { name: "", ...freshLook([]) },
   game: null, // { id, options, state, players, pids, began, quick } on solo and host phones
   room: null, // { code, status, people, reason }
   frame: null, // the host's latest message, on guest phones
@@ -21,6 +23,7 @@ export const session = {
 };
 let link = null;
 let guest = null;
+let pid = null; // who this phone is in the room it joined. Every room gets a different one.
 let history = [];
 const contents = new Map();
 
@@ -57,7 +60,7 @@ export { loadContent };
 
 const saves = () => {
   const all = store.get("saves", {});
-  return Object.fromEntries(Object.entries(all).filter(([id, save]) => gameById(id) && Date.now() - save.at < SAVE_LIFE));
+  return Object.fromEntries(Object.entries(all).filter(([id, save]) => gameById(id) && fresh(save, SAVE_LIFE)));
 };
 export const savedGames = () => Object.entries(saves()).map(([id, save]) => ({ id, ...save })).sort((a, b) => b.at - a.at);
 
@@ -156,7 +159,7 @@ function mySeats() {
 function apply(seat, action, { host, key }) {
   const { game } = session;
   const rules = gameById(game.id);
-  const next = step(rules, game.state, action, { seat, host, key });
+  const next = step(rules, game.state, action, { seat, host, key, lang: prefs.lang });
   if (next === game.state) return false;
   const wasPrivate = pendingSeats(rules, game.state).length > 0;
   if (wasPrivate) history = [...history.slice(-24), { state: game.state, seat }];
@@ -259,21 +262,21 @@ const validLook = (message, others) => {
   const emoji = AVATARS.includes(message.emoji) && !others.some((p) => p.emoji === message.emoji) ? message.emoji : spare.emoji;
   return { name: uniqueName(cleanName(message.name) || "???", others), emoji, color };
 };
+const validHello = ({ pid, name }) => typeof pid === "string" && /^[a-z0-9]{16,64}$/.test(pid) && typeof name === "string";
 
 function onMessage(cid, message) {
   const { room, game } = session;
-  if (!room || typeof message !== "object" || message === null) return;
-  let person = room.people.find((p) => p.cid === cid);
-  if (message.t === "hello" && typeof message.pid === "string" && message.pid.length >= 16) {
-    person = room.people.find((p) => p.pid === message.pid);
-    if (person === room.people[0]) return;
-    if (!person) {
-      if (room.people.length >= MAX_PEOPLE) { link.send(cid, { t: "full" }); return link.drop(cid); }
-      person = { pid: message.pid };
-      room.people.push(person);
-    }
-    const old = person.cid;
-    Object.assign(person, validLook(message, room.people.filter((p) => p !== person)), { cid, local: false, left: false, seen: Date.now() });
+  if (!room) return;
+  const person = room.people.find((p) => p.cid === cid);
+  if (message.t === "hello") {
+    if (!validHello(message) || (person && person.pid !== message.pid)) return; // one player per connection
+    const known = room.people.find((p) => p.pid === message.pid);
+    if (known === room.people[0]) return;
+    if (!known && room.people.length >= MAX_PEOPLE) { link?.send(cid, { t: "full" }); return link?.drop(cid); }
+    const old = known?.cid;
+    const now = { ...validLook(message, room.people.filter((p) => p !== known)), cid, local: false, left: false, seen: Date.now() };
+    if (known) Object.assign(known, now);
+    else room.people.push({ pid: message.pid, ...now });
     if (old && old !== cid) link.drop(old);
     persist();
     broadcast();
@@ -291,7 +294,11 @@ function onMessage(cid, message) {
 }
 
 // After a refresh the host meets connections it doesn't recognise, so it asks.
-const onOpen = (cid) => queueMicrotask(() => link?.send(cid, { t: "who" }));
+function onOpen(cid) {
+  const { room } = session;
+  queueMicrotask(() => link?.send(cid, { t: "who" }));
+  setTimeout(() => { if (room === session.room && !room.people.some((p) => p.cid === cid)) link?.drop(cid); }, HELLO).unref?.();
+}
 
 function onClose(cid) {
   const person = session.room?.people.find((p) => p.cid === cid);
@@ -308,7 +315,7 @@ setInterval(() => {
 
 export async function hostRoom(saved = null) {
   const key = saved?.key ?? randomId(24);
-  const list = saved?.people ?? [{ pid: session.me.pid, ...look(session.me), local: true }];
+  const list = saved?.people ?? [{ pid: randomId(24), ...look(session.me), local: true }];
   Object.assign(session, { role: "host", game: saved?.game ?? null, unlocked: null, settle: false });
   session.room = { code: saved?.code ?? null, key, status: "opening", people: list.map((p) => ({ ...p, cid: null })) };
   emit();
@@ -328,7 +335,7 @@ export async function hostRoom(saved = null) {
 
 export function savedRoom() {
   const saved = store.get("room");
-  return saved && Date.now() - saved.at < ROOM_LIFE ? saved : null;
+  return fresh(saved, ROOM_LIFE) ? saved : null;
 }
 export const dropSavedRoom = () => { store.set("room", null); emit(); };
 
@@ -369,10 +376,16 @@ export function closeRoom() {
 
 // ---- Joining ----
 
-const hello = () => ({ t: "hello", pid: session.me.pid, ...look(session.me) });
+const hello = () => ({ t: "hello", pid, ...look(session.me) });
+
+// Enough of a screen to draw. It comes from somebody else's phone, so it could be anything.
+const drawable = ({ people: list, now, game }) => Array.isArray(list) && list.length > 0 && list.every((p) => typeof p?.name === "string") && Number.isFinite(now)
+  && (!game || Boolean(gameById(game.id) && Array.isArray(game.players) && Array.isArray(game.view?.blocks)));
 
 export function enterRoom(code) {
   guest?.close();
+  const before = store.get("joined");
+  pid = before?.code === code && fresh(before, ROOM_LIFE) && before.pid ? before.pid : randomId(24);
   Object.assign(session, { role: "guest", game: null, frame: null, room: { code, status: "connecting", people: [] } });
   emit();
   guest = joinRoom(code, {
@@ -385,16 +398,18 @@ export function enterRoom(code) {
     onMessage(message) {
       if (session.role !== "guest") return;
       if (message.t === "sync") {
+        if (!drawable(message)) return;
         session.frame = { ...message, offset: message.now - Date.now() };
         session.room.people = message.people;
-        store.set("joined", { code, at: Date.now() });
+        store.set("joined", { code, pid, at: Date.now() });
         return emit();
       }
       if (["closed", "removed", "full"].includes(message.t)) {
         const last = guest;
         guest = null;
         last?.close();
-        store.set("joined", null);
+        if (message.t === "removed") stepOut();
+        else store.set("joined", null);
         session.frame = null;
         Object.assign(session.room, { status: "failed", reason: message.t });
         emit();
@@ -403,16 +418,35 @@ export function enterRoom(code) {
   });
 }
 
+// Out of the room, but the id stays, so changing your mind gets you the same seat back.
+function stepOut() {
+  const joined = store.get("joined");
+  if (joined) store.set("joined", { ...joined, left: true });
+}
+
 export function leaveRoom() {
   guest?.close();
   guest = null;
-  store.set("joined", null);
+  stepOut();
   Object.assign(session, { role: "solo", room: null, frame: null });
   emit();
 }
 export const lastJoined = () => {
   const joined = store.get("joined");
-  return joined && Date.now() - joined.at < ROOM_LIFE ? joined.code : null;
+  return fresh(joined, ROOM_LIFE) && !joined.left ? joined.code : null;
 };
 export const retryJoin = () => (guest ? guest.retry() : enterRoom(session.room.code));
 export const clockOffset = () => session.frame?.offset ?? 0;
+
+// Rooms and paused games hold people's names, so once they expire they are deleted.
+if (!savedRoom()) store.set("room", null);
+if (!fresh(store.get("joined"), ROOM_LIFE)) store.set("joined", null);
+if (store.get("saves")) store.set("saves", saves());
+// Phones used to have one id for every room. It only stays with the room they are in now.
+if (session.me.pid) {
+  const { pid: old, ...me } = session.me;
+  const joined = store.get("joined");
+  if (joined && !joined.pid) store.set("joined", { ...joined, pid: old });
+  session.me = me;
+  store.set("me", me);
+}

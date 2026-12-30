@@ -78,6 +78,14 @@ test("the copy is American, Brazilian and Latin American", async () => {
   for (const game of GAMES) check(game, game.id);
 });
 
+test("the page may talk to everything config.json points to, and runs nothing from elsewhere", async () => {
+  const [, policy] = (await read("index.html")).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+  const rules = Object.fromEntries(policy.split(";").map((rule) => rule.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));
+  assert.deepEqual([rules["default-src"], rules["script-src"], rules["style-src"]], [["'none'"], ["'self'"], ["'self'"]]);
+  const { relay, feedback } = JSON.parse(await read("config.json"));
+  for (const url of [relay !== "self" && relay, feedback?.url].filter(Boolean)) assert.ok(rules["connect-src"].includes(new URL(url).origin), `add ${url} to connect-src in index.html`);
+});
+
 test("paths and links in the guides exist", async () => {
   for (const guide of GUIDES) {
     const text = await read(guide);

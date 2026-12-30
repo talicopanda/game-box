@@ -81,8 +81,8 @@ export default {
   },
 
   // Changes `s` directly; the engine passes a private copy. Only actions the current
-  // view offers get here, already checked and cleaned. `rng` and `now` are also available:
-  // act(s, action, { seat, rng, now }).
+  // view offers get here, already checked and cleaned. `rng`, `now` and `lang` are also there:
+  // act(s, action, { seat, rng, now, lang }).
   act(s, action, { seat }) {
     if (action.type === "next") return newRound(s);
     s.picks[seat] = action.value;
@@ -102,7 +102,7 @@ export default {
 | `setup({ players, options, content, deck, rng, now })` | yes | Returns the first state. `deck` is the content's items, filtered by category and shuffled, unseen cards first. Keep it as `s.deck` with `s.pos = 0` and take cards with `draw(s)`. |
 | `pending(s)` | yes | Seats that must act in private. **Order matters:** a shared phone is passed in this order. |
 | `view(s, seat)` | yes | `{ blocks, ... }` for one screen. |
-| `act(s, action, { seat, rng, now })` | yes | Applies an action to `s`. |
+| `act(s, action, { seat, rng, now, lang })` | yes | Applies an action to `s`. `lang` is the language of the phone running the game. Only use it for text that must not be translated, like the ballot in `app/games/fibs.js`. |
 | `aside(s, seat)` | no | Blocks for people waiting on somebody else. Also shown on the shared screen, so nothing secret. |
 | `secret(s, seat)` | no | Blocks a player may look at again through "My card", or `null`. Never called with seat `null`. |
 | `finale(s)` | no | Blocks for the end screen. The default is a podium from `s.scores`. |

@@ -5,7 +5,7 @@ Social games for people in the same room, at [games.scopinho.com](https://games.
 Every game plays on one phone or on everyone's:
 
 - **One phone:** the app tells you who to pass it to and hides what others shouldn't see. (A few card and dice games need a phone each. Their boxes say so.)
-- **Everyone's phones:** one person hosts a room, the rest scan a code. The host's phone runs the game, so no server is needed.
+- **Everyone's phones:** one person hosts a room, the rest scan a code. The host's phone runs the game. A public server introduces the phones to each other, so opening a room needs internet.
 
 Rather talk than type? Games that ask for written answers can also be played out loud. Switch before you start, or from the menu halfway through.
 
@@ -90,7 +90,7 @@ npm run stamp    # after any change to the app or its content, before committing
 
 Both are off until `config.json` has an address for them. No stamp needed; that file is never cached.
 
-1. **Feedback:** messages arrive by email through [FormSubmit](https://formsubmit.co), with no account. After you confirm your address, it emails you a code to use instead of it. This repository is public, so put the code here, never the address. Other form services that take JSON work too.
+1. **Feedback:** messages arrive by email through [FormSubmit](https://formsubmit.co), with no account. After you confirm your address, it emails you a code to use instead of it. This repository is public, so put the code here, never the address. Other form services that take JSON work too, but add their address to `connect-src` in `index.html`, change the name in the hint in `app/ui/feedback.js`, and run `npm run stamp`.
 2. **Donations:** any `https` page works, such as [Ko-fi](https://ko-fi.com).
 
 ```json
@@ -103,18 +103,23 @@ Both are off until `config.json` has an address for them. No stamp needed; that 
 
 ## Rooms and the optional server
 
-Phones find each other through the public [PeerJS](https://peerjs.com) broker, then talk directly (WebRTC, encrypted). This works on most home Wi-Fi. It can fail on guest networks that isolate devices, or when some phones are on mobile data.
+Rooms need the public [PeerJS](https://peerjs.com) server: it introduces the phones, which then talk directly (WebRTC, encrypted). To find a direct route they also ask STUN servers run by Google and Cloudflare. All three see the phones' IP addresses, and so does the phone at the other end, but none of them see the game. The room screens tell players this.
 
-For those cases, or to depend on nobody else, run the small relay in `server/` on any machine. It serves the site and passes messages along; the host's phone still runs the game, and nothing is stored.
+This works on most home Wi-Fi. It can fail on guest networks that isolate devices, or when some phones are on mobile data. For those cases, run the small relay in `server/` on any machine. It serves the site and passes messages along; the host's phone still runs the game, and nothing is stored. **If the relay can't be reached, rooms quietly fall back to PeerJS,** so a relay alone doesn't keep phones away from it.
 
 On Ubuntu, with Node 20 or newer:
 
 ```sh
 sudo git clone https://github.com/talicopanda/game-box /opt/game-box
-cd /opt/game-box/server && sudo npm install --omit=dev
+cd /opt/game-box/server && sudo npm ci --omit=dev
 sudo cp gamebox.service /etc/systemd/system/
 sudo systemctl enable --now gamebox
 ```
 
 - **At home:** open `http://<machine's address>:8080` on every phone. Rooms use the relay automatically. Over plain `http`, browsers disable offline mode and keeping the screen awake.
-- **For games.scopinho.com:** the relay needs a public `https` address, for example a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) to port 8080. Uncomment `ORIGINS` in the service file, then set `"relay": "wss://your-address/relay"` in `config.json`. If the relay is down, rooms fall back to phone-to-phone.
+- **For games.scopinho.com:** the relay needs a public `https` address, for example a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) to port 8080. Then:
+  1. In the service file, uncomment `ORIGINS`, and `CLIENT_IP_HEADER` with the header your proxy sets (`cf-connecting-ip` for Cloudflare, `x-forwarded-for` for most others). Without it, everyone counts as one visitor and shares one set of limits. The header is only believed when the proxy runs on the same machine; keep port 8080 closed to the internet.
+  2. In `index.html`, add `wss://your-address` to `connect-src` in the Content-Security-Policy, or browsers will block the relay without a word to players. A test checks this.
+  3. Set `"relay": "wss://your-address/relay"` in `config.json`, and run `npm run stamp`.
+
+The relay allows 64 connections per address, disconnects phones that send far too much or stop reading, and slows down an address that tries wrong room codes. The numbers are in `LIMITS` in `server/server.js`.
