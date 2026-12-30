@@ -1,6 +1,6 @@
 // Offline support. The whole app is cached as one version and swapped in one go, so
 // files from two releases never mix. `npm run stamp` updates VERSION and FILES.
-const VERSION = "a0e82541b9c5";
+const VERSION = "f4627241b0ee";
 const FILES = [
   "./",
   "index.html",

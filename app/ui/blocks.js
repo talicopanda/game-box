@@ -5,7 +5,7 @@ import { BigButton, Glyphs, Maze, Switches, Wires } from "./bomb.js";
 import { Hand, Rules, Table } from "./cards.js";
 import { Bid, Dice, Ring, Tiles, Turn } from "./deck.js";
 import { Draw, Sketch } from "./draw.js";
-import { cx, html, useEffect, useRef, useState } from "./h.js";
+import { cx, html, useEffect, useRef, useState, useStill } from "./h.js";
 import { ROLES } from "../games/werewolf.js";
 
 // **bold** is the only markup copy may use.
@@ -121,6 +121,7 @@ function Dial({ block, ctx }) {
   const live = Boolean(block.do) && allowed(ctx, block);
   const [drag, setDrag] = useState(null);
   const svg = useRef();
+  useStill(svg, live);
   const sent = useRef(0);
   const value = drag ?? block.value;
   const send = (next, force) => {
