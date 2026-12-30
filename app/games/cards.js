@@ -97,6 +97,7 @@ export default {
   },
 
   pending: () => [],
+  waits: (s) => (s.phase === "play" && s.secret ? everyone(s).filter((seat) => s.hands[seat].length) : []), // only the table knows whose turn it is
 
   finale: (s) => [
     { t: "eyebrow", text: DEALS[s.kind].name },

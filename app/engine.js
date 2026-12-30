@@ -8,6 +8,12 @@
 //   secret?(state, seat)-> blocks a player may peek at again later, or null
 //   finale?(state)      -> blocks for the end screen (defaults to a podium)
 //
+// Games with a phone each also say how to go on when somebody leaves (see session.js):
+//
+//   waits?(state)       -> seats it can't go on without right now; the host may play an empty one
+//   idle?(state, seat, rng) -> the action the app takes for an empty seat, or null for none.
+//                          It goes straight to `act`, so it can be one that no screen offers.
+//
 // The engine never sends a state to a player, only views, and only accepts an action
 // that the player's current view actually offers.
 import { L, shuffle } from "./kit.js";
@@ -54,6 +60,11 @@ export const optionValues = (option, count) => (typeof option.values === "functi
 export function pendingSeats(game, state) {
   return state.over ? [] : game.pending(state);
 }
+
+export const waitingSeats = (game, state) => (state.over ? [] : game.waits?.(state) ?? []);
+
+// Can anyone at the table use everything this screen offers?
+export const isOpen = (view) => view.blocks.flatMap((block) => (block.t === "buttons" ? block.items : block.do ? [block] : [])).every((thing) => thing.open);
 
 export function viewFor(game, state, seat) {
   if (state.over) return { key: `${state.step}:over`, over: true, tone: "color", blocks: finalBlocks(game, state) };
@@ -179,5 +190,14 @@ export function step(game, state, action, { seat = null, host = false, key, rng 
   if (!clean) return state;
   const next = structuredClone(state);
   game.act(next, clean, { seat, rng, now, lang });
+  return next;
+}
+
+// The app's own move for a seat nobody is holding, or the same object when it has none to make.
+export function idleStep(game, state, seat, { rng = Math.random, now = Date.now() } = {}) {
+  const action = state.over ? null : game.idle?.(state, seat, rng);
+  if (!action) return state;
+  const next = structuredClone(state);
+  game.act(next, action, { seat, rng, now });
   return next;
 }

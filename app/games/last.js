@@ -110,6 +110,8 @@ export default {
   },
 
   pending: () => [],
+  // Drawing for an empty seat would slowly empty the pile, so its turn is skipped instead.
+  idle: (s, seat) => (s.phase === "play" && seat === s.turn ? { type: "pass" } : null),
 
   view(s, seat) {
     if (s.phase === "result") {
@@ -176,6 +178,12 @@ export default {
         s.news = L("{who} drew {n}. Ouch.", "{who} comprou {n}. Doeu.", "{who} robó {n}. Auch.", { who, n: s.debt });
         take(s, seat, s.debt, rng);
         s.debt = 0;
+        return advance(s);
+      // Only the app does this, for an empty seat. Cards it should have drawn are forgotten, and
+      // whoever played before it can still be caught.
+      case "pass":
+        Object.assign(s, { wild: null, debt: 0 });
+        s.news = L("{who} isn't playing, so that's a skip.", "{who} não tá jogando. Pulou a vez.", "{who} no está jugando. Se salta su turno.", { who });
         return advance(s);
       case "call":
         s.called[seat] = true;

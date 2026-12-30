@@ -28,7 +28,7 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 - A **pid** is a phone's long random id in one room. It lets someone rejoin their seat, so it is private: only the host ever gets it. Every room gets a new one, so hosts can't recognise a phone from another evening.
 - `mySeats()` in `session.js` lists the seats a phone speaks for. A shared phone has all of them. A host has their own, plus anyone without a phone or whose phone dropped out. A guest has one.
 - With several seats, `screen()` returns `handoff` (pass the phone), `middle` (put it down) or `view`.
-- Games with `phones` are different: a host keeps their own screen even when looking after somebody whose phone dropped out, because those screens are never passed around. The missing player's cards wait for them.
+- Games with `phones` are different: a host keeps their own screen even when looking after somebody whose phone dropped out, because those screens are never passed around. If the game needs the empty seat (`waits`), a banner offers it to the host, who sees its cards only after stepping in. Other games (`idle`) play or skip it by themselves; `keepGoing` in `session.js` does that. Either way, whoever comes back gets their seat.
 - Someone who joins mid-game has no seat and watches the shared screen until the next game.
 
 ## Addresses

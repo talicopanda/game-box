@@ -35,6 +35,12 @@ export async function table(game, n, { options, seed = 1, now = 1_000_000 } = {}
   return t;
 }
 
+// The parts of a shared screen that this seat is allowed to use.
+export function mine(view, seat) {
+  const may = (thing) => thing.open || thing.by === seat;
+  return { blocks: view.blocks.map((block) => (block.t === "buttons" ? { ...block, items: block.items.filter(may) } : block)).filter((block) => (block.t === "buttons" ? block.items.length : block.do && may(block))) };
+}
+
 // Everything a screen lets someone do right now, as [type, value] pairs.
 export function offers(view, rng) {
   const list = [];

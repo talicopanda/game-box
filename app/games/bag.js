@@ -60,6 +60,7 @@ export default {
   },
 
   pending: () => [],
+  waits: (s) => (s.phase === "give" ? [s.giver] : s.phase === "answer" ? [s.to] : []),
 
   finale: (s) => (s.loser == null ? [{ t: "title", big: true, text: L("Everyone got away with it", "Todo mundo escapou", "Todos se salvaron") }, pens(s)] : [
     { t: "fx", kind: "boom" },

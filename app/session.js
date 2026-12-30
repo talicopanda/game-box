@@ -1,5 +1,5 @@
 // What this phone is doing: playing alone (one shared phone), hosting a room, or a guest.
-import { cleanOptions, pendingSeats, secretFor, start, step, viewFor } from "./engine.js";
+import { cleanOptions, idleStep, isOpen, pendingSeats, secretFor, start, step, viewFor, waitingSeats } from "./engine.js";
 import { QUICK } from "./feedback.js";
 import { gameById } from "./games/index.js";
 import { AVATARS, COLORS, cleanName, emit, freshLook, prefs, randomId, store, uniqueName } from "./lib.js";
@@ -18,7 +18,7 @@ export const session = {
   game: null, // { id, options, state, players, pids, began, quick } on solo and host phones
   room: null, // { code, status, people, reason }
   frame: null, // the host's latest message, on guest phones
-  unlocked: null, // whose private screen this shared phone is showing
+  unlocked: null, // whose private screen this phone is showing, on a shared phone or for an empty seat
   settle: false, // a private round just ended; put the phone down before the reveal
 };
 let link = null;
@@ -146,6 +146,7 @@ function sync() {
   persist();
   if (session.role === "host") broadcast();
   emit();
+  keepGoing();
 }
 
 // The seats this phone speaks for. A shared phone has everyone; a host has itself
@@ -156,11 +157,39 @@ function mySeats() {
   return game.pids.flatMap((pid, seat) => (room.people.find((p) => p.pid === pid)?.local ?? true ? [seat] : []));
 }
 
+const personAt = (seat) => session.room?.people.find((p) => p.pid === session.game.pids[seat]);
+const ownSeat = () => session.game.pids.indexOf(session.room.people[0].pid);
+// Where everyone holds their own phone, these are the seats nobody is holding.
+const emptySeats = () => mySeats().filter((seat) => seat !== ownSeat());
+
+// Some games play an empty seat by themselves, so the host doesn't need to see its cards.
+let idling = null;
+function keepGoing() {
+  if (idling || session.role !== "host" || !session.game) return;
+  if (!gameById(session.game.id).idle || emptySeats().length === session.game.pids.length) return;
+  idling = setTimeout(() => {
+    idling = null;
+    const { role, game } = session;
+    if (role !== "host" || !game) return;
+    for (const seat of emptySeats()) {
+      const next = idleStep(gameById(game.id), game.state, seat);
+      if (next !== game.state) commit(next, null); // which comes back here until there is nothing left to do
+    }
+  }, 0);
+}
+
 function apply(seat, action, { host, key }) {
   const { game } = session;
   const rules = gameById(game.id);
   const next = step(rules, game.state, action, { seat, host, key, lang: prefs.lang });
   if (next === game.state) return false;
+  commit(next, seat);
+  return true;
+}
+
+function commit(next, seat) {
+  const { game } = session;
+  const rules = gameById(game.id);
   const wasPrivate = pendingSeats(rules, game.state).length > 0;
   if (wasPrivate) history = [...history.slice(-24), { state: game.state, seat }];
   const isPrivate = pendingSeats(rules, next).length > 0;
@@ -173,8 +202,9 @@ function apply(seat, action, { host, key }) {
   const dealt = next.pos !== game.state.pos;
   game.state = next;
   if (dealt) remember();
+  // The empty seat has had its turn: back to the host's own screen.
+  if (rules.waits && !waitingSeats(rules, next).includes(session.unlocked)) session.unlocked = null;
   sync();
-  return true;
 }
 
 // Works out what this phone should show right now.
@@ -183,22 +213,30 @@ export function screen() {
     const game = session.frame?.game;
     return game ? { mode: "view", ...game, hostName: session.frame.people[0]?.name } : null;
   }
-  const { game } = session;
+  const { game, role } = session;
   if (!game) return null;
   const rules = gameById(game.id);
   const mine = mySeats();
   const pending = pendingSeats(rules, game.state);
   const base = { id: game.id, players: game.state.players, host: true };
   const show = (seat) => ({ ...base, mode: "view", seat, view: viewFor(rules, game.state, seat), secret: secretFor(rules, game.state, seat) });
-  if (mine.length === 1) return show(mine[0]);
+  const own = role === "host" ? ownSeat() : mine[0];
+  if (mine.length === 1 && mine[0] === own) return show(own);
   const next = pending.find((seat) => mine.includes(seat));
-  if (next != null) return session.unlocked === next ? show(next) : { ...base, mode: "handoff", seat: next };
-  // Where everyone holds their own phone, a host looking after a dropped guest keeps their own screen.
-  if (rules.phones && session.role === "host") {
-    const own = game.pids.indexOf(session.room.people[0].pid);
-    if (own >= 0) return show(own);
+  if (next != null) return session.unlocked === next ? show(next) : { ...base, mode: "handoff", seat: next, left: Boolean(personAt(next)?.left) };
+  // Where everyone holds their own phone, the host keeps their own screen. If the game needs a seat
+  // nobody is holding, they are offered it, and see its cards only if they accept.
+  if (rules.phones && role === "host") {
+    const empty = waitingSeats(rules, game.state).filter((seat) => seat !== own && mine.includes(seat)).map((seat) => ({ seat, left: Boolean(personAt(seat)?.left) }));
+    if (empty.some(({ seat }) => seat === session.unlocked)) return { ...show(session.unlocked), standIn: true };
+    return { ...show(own < 0 ? null : own), empty };
   }
   if (session.settle) return { ...base, mode: "middle" };
+  const shared = viewFor(rules, game.state, null);
+  // With no one else on this phone, it needn't show the shared screen if somebody else can carry on from it.
+  // It matters when the host shouldn't see that screen, like a suspect waiting outside.
+  const alone = role === "host" && own >= 0 && mine.every((seat) => seat === own || personAt(seat)?.left);
+  if (alone && isOpen(shared) && game.pids.some((pid, seat) => personAt(seat)?.cid)) return show(own);
   return { ...show(null), peekers: mine.filter((seat) => secretFor(rules, game.state, seat)) };
 }
 
@@ -275,7 +313,10 @@ function onMessage(cid, message) {
     if (!known && room.people.length >= MAX_PEOPLE) { link?.send(cid, { t: "full" }); return link?.drop(cid); }
     const old = known?.cid;
     const now = { ...validLook(message, room.people.filter((p) => p !== known)), cid, local: false, left: false, seen: Date.now() };
-    if (known) Object.assign(known, now);
+    if (known) {
+      Object.assign(known, now);
+      if (game && session.unlocked === game.pids.indexOf(known.pid)) session.unlocked = null; // their seat again
+    }
     else room.people.push({ pid: message.pid, ...now });
     if (old && old !== cid) link.drop(old);
     persist();
@@ -327,6 +368,7 @@ export async function hostRoom(saved = null) {
     session.room.code = opened.code;
     session.room.status = "open";
     persist();
+    if (session.game) keepGoing();
   } catch (error) {
     if (session.room) Object.assign(session.room, { status: "failed", reason: error.reason ?? "offline" });
   }
@@ -352,7 +394,7 @@ export function removePerson(pid) {
   const person = room.people.find((p) => p.pid === pid);
   if (!person || person === room.people[0]) return;
   if (person.cid) { link?.send(person.cid, { t: "removed" }); link?.drop(person.cid); }
-  // Mid-game their seat stays, played from the host's phone, so nobody gets stuck.
+  // Mid-game their seat stays, played from the host's phone or by itself, so nobody gets stuck.
   if (game && !game.state.over && game.pids.includes(pid)) Object.assign(person, { cid: null, local: true, left: true });
   else room.people = room.people.filter((p) => p !== person);
   sync();
@@ -369,6 +411,8 @@ export function closeRoom() {
   const last = link;
   setTimeout(() => last?.close(), 300);
   link = null;
+  clearTimeout(idling);
+  idling = null;
   store.set("room", null);
   Object.assign(session, { role: "solo", room: null, game: null });
   emit();

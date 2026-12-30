@@ -22,6 +22,8 @@ Add an entry when you decide something a later agent might undo by accident.
 | The Fibs ballot is in one language, the host's | Typed lies can't be translated, so a truth that changes with the language button gives itself away. The reveal is in everyone's language again. |
 | Guests stop reconnecting after five minutes | A code can be reused by anyone once its room is gone. Short sleeps still reconnect by themselves. |
 | No way to lock a room or ban someone, and codes stay four letters | The owner's choice: it's a game among friends, and short codes are easy to shout. |
+| Empty seats: the host plays them in Liar's Dice, Cat in the Bag, Two Faces, Card Table and Defuse It | Those turns are real decisions, and a bot would be bluffing. The host has to press a button first, so nothing is shown by accident. |
+| Empty seats play by themselves in Last Card, Pass the Plate, Pig, Not a Word and Trading Floor | Nobody can play two hands at once, or the turn can just be skipped. In Last Card it is skipped without drawing: a seat that only draws ends up with the whole pile. |
 | Couples Court became Petty Court | It works for groups too. The couples cases are still in it. |
 | Card Table doesn't enforce rules | A real table doesn't either, and house rules differ. A new card game is just a deal and three lines in `DEALS` in `app/games/cards.js`. |
 | Defuse It writes a new manual for every bomb | With a fixed manual, people learn it and the talking stops. Tests solve 150 bombs using only the manual. |
@@ -59,7 +61,8 @@ Add an entry when you decide something a later agent might undo by accident.
 - The host's phone holds every secret in memory. A determined host could cheat.
 - **Nobody has played the murder cases with real people yet.** Their clues were checked by rereading, not at a table.
 - In Card Table, "Take all" puts won cards under the discards, so reshuffling brings them back. Nobody can look through the cards they won.
-- In Defuse It, if the person with the bomb loses their phone, the round can't continue until they return.
+- In Defuse It, if the host plays for the person with the bomb, they see both the bomb and their own pages. It's less of a game, but it can be finished.
+- When somebody leaves Liar's Dice, Cat in the Bag or Two Faces and the host plays for them, the host knows two hands.
 - On an iPhone SE, a few confirm buttons need a small scroll.
 - In a room where people type in different languages, Fibs is easier: the truth is always in the host's language, so a lie in another one stands out.
 - `gamebox.scopinho.com` has no DNS record. The site is `games.scopinho.com`.

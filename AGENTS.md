@@ -123,6 +123,7 @@ Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 | Double taps skip a screen | You changed `s.phase` directly. Use `go(s, "phase")`. |
 | A player is skipped or locked in too early | A dial or other live control filled in what `pending` checks. See the secret dial recipe in the game guide. |
 | Someone is stuck waiting | `pending` still returns their seat. Bots in `tests/games.test.js` catch this. |
+| A game stops when somebody leaves | It has `phones` but no `waits` or `idle`. See the game guide. `tests/rooms.test.js` catches this. |
 | "Refused to…" in the console, or a room or form that never connects | The Content-Security-Policy in `index.html` doesn't list that address. |
 | A block doesn't appear | Its `t` isn't in `VIEWS` in `app/ui/blocks.js`. |
 | A whole screen looks blank | A `.foot` background escaped its box. `.foot` must stay `position: sticky` or `relative`. |

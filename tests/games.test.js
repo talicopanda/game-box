@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fit, GAMES, gameById } from "../app/games/index.js";
 import { authorise, optionValues } from "../app/engine.js";
-import { LANGS, offers, seeded, table } from "./helpers.js";
+import { LANGS, mine, offers, seeded, table } from "./helpers.js";
 
 const BLOCKS = new Set(["eyebrow", "title", "text", "note", "card", "secret", "buttons", "pick", "input", "dial", "order", "order-line", "people", "bars", "timer", "scores", "podium", "pair", "sides", "split", "teams", "hearts", "scale", "numbers", "answers", "chips", "crown", "embers", "starter", "fx", "matches", "path", "draw", "sketch", "wires", "glyphs", "switches", "big-button", "maze", "table", "hand", "rules", "tiles", "turn", "dice", "bid", "ring", "stock", "grid", "form", "field"]);
 
@@ -25,12 +25,6 @@ function checkView(view, where) {
     assert.ok(BLOCKS.has(block.t), `${where} uses unknown block ${block.t}`);
     assertCopy(block, `${where}/${block.t}`);
   }
-}
-
-// The parts of a shared screen that this seat is allowed to use.
-function mine(view, seat) {
-  const may = (thing) => thing.open || thing.by === seat;
-  return { blocks: view.blocks.map((block) => (block.t === "buttons" ? { ...block, items: block.items.filter(may) } : block)).filter((block) => (block.t === "buttons" ? block.items.length : block.do && may(block))) };
 }
 
 // Bots that only know what their own screen offers. If they can always keep going, so can people.
