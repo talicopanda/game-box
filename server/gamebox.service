@@ -9,12 +9,36 @@ ExecStart=/usr/bin/node server.js
 Environment=PORT=8080
 # Uncomment when games.scopinho.com should use this relay too:
 # Environment=ORIGINS=https://games.scopinho.com
+# Behind a proxy or tunnel on this machine, name the header that carries the visitor's
+# address. Otherwise everyone looks like one visitor and shares one set of limits.
+# Environment=CLIENT_IP_HEADER=cf-connecting-ip
 Restart=always
 DynamicUser=yes
 ProtectSystem=strict
 ProtectHome=yes
 NoNewPrivileges=yes
 PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# No capabilities, so PORT has to be 1024 or higher.
+CapabilityBoundingSet=
+UMask=0077
+# No MemoryDenyWriteExecute: Node compiles code while it runs.
+MemoryMax=256M
+TasksMax=64
 
 [Install]
 WantedBy=multi-user.target
