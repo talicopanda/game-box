@@ -230,7 +230,7 @@ Text is `L(english, portuguese, spanish)`, or a plain string such as something a
 | `teams` | `items: [{ name, seats, score, tint, win }]` | Team boards. `tint` is 0 to 2. |
 | `crown` | `seats`, `plain` | Large faces, crowned unless `plain`. |
 | `starter` | `seat`, `text` | One face with a line of text. |
-| `chips` | `items` | A list of words. |
+| `chips` | `items`, `big` | A list of words. |
 | `path` | `items` | A list of steps. |
 | `scale` | `title`, `low`, `high` | Theme from 1 to 100. |
 | `numbers` | `items: [{ seat, note, n, bad }]` | Numbered cards; `n: null` is face down. |

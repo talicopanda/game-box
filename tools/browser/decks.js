@@ -1,5 +1,5 @@
 // The card, dice and shouting games on four phones: Not a Word, Last Card, Pass the Plate, Cat in the
-// Bag, Liar's Dice, Two Faces, Trading Floor, Pig, Blind Auction, Stop!, Bingo and Minefield. Plays each one, and checks that every phone shows its owner's cards and nobody else's.
+// Bag, Liar's Dice, Two Faces, Trading Floor, Pig, Blind Auction, Stop!, Bingo, Minefield and No Echo. Plays each one, and checks that every phone shows its owner's cards and nobody else's.
 // Uses server/, so nothing listens on the network (run npm install in server/ first).
 //
 //   npm run decks
@@ -380,6 +380,41 @@ const play = {
     await picture(guests[0], "field-boom");
     done("Minefield: the key on two phones only, right and wrong words, and the mine");
     await finish("field");
+  },
+
+  // No Echo
+  async echo() {
+    s = await start("echo");
+    const reader = phones[s.guesser];
+    const writing = [0, 1, 2, 3].filter((seat) => seat !== s.guesser);
+    const secret = s.item.word[lang];
+    await picture(reader, "echo-guesser");
+    for (const [i, seat] of writing.entries()) {
+      await phones[seat].waitForSelector(".input input");
+      assert.ok((await phones[seat].textContent(".play")).includes(secret));
+      await phones[seat].fill(".input input", ["Qwerty", "qwerty", "Asteroid"][i]);
+      if (!i) await picture(phones[seat], "echo-write");
+      await phones[seat].tap(".foot .btn.primary");
+    }
+    s = await until((now) => now.phase === "check", "all the clues are in");
+    assert.deepEqual(s.out, [0, 1], "the two equal clues cancel out");
+    assert.ok(!(await reader.textContent(".play")).includes(secret), "the guesser can't see the word");
+    const checker = phones[writing[2]];
+    await checker.waitForSelector(".option");
+    await picture(checker, "echo-check");
+    await picture(phones[writing[0]], "echo-watch");
+    await checker.tap(".foot .btn.primary");
+    await until((now) => now.phase === "guess", "the clues are shown");
+    await reader.waitForSelector(".wordlist li");
+    assert.deepEqual(await reader.locator(".wordlist li").allTextContents(), ["Asteroid"]);
+    await picture(reader, "echo-guess");
+    await picture(phones[writing[0]], "echo-judge");
+    await phones[writing[0]].tap(".btn.good");
+    s = await until((now) => now.phase === "result", "right");
+    assert.equal(s.won, 1);
+    await picture(reader, "echo-result");
+    done("No Echo: equal clues cancelled, and the guesser only saw the rest");
+    await finish("echo");
   },
 };
 for (const [id, run] of Object.entries(play)) if (!games || games.split(",").includes(id)) await run();

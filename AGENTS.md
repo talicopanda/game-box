@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 49 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 50 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -98,7 +98,7 @@ Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 - Every text is `{ "en": "...", "pt": "...", "es": "..." }`. Follow [docs/VOICE.md](docs/VOICE.md): each language is written for its own speakers, not translated word for word.
 - New items get the next free number: if the last is `likely_070`, use `likely_071`. Never reuse or renumber ids: phones remember which cards they have seen.
 - `category` must exist in the file's `categories`, and a test requires at least five items in each category.
-- `duel` and `inside` use `impostor.json`, `meld` uses `fishbowl.json`, and `artist` and `telephone` share `sketch.json`. Editing one changes every game that uses it.
+- `duel` and `inside` use `impostor.json`, `meld` uses `fishbowl.json`, `field` and `echo` share `field.json`, and `artist` and `telephone` share `sketch.json`. Editing one changes every game that uses it.
 - `field.json`: one short word (10 letters at most) that is unique in all three languages. Words with two meanings are the best ones.
 - `murder.json` is different: each item is a whole case. The first four of its seven characters must be enough to solve it, because small tables only get those. `culprit` is the murderer's position in `cast`, so 0 to 3. Every clue must agree with every other, so reread the whole case after any edit. Keep names, and the Portuguese and Spanish wording, free of gender: anyone may get any part. A new case also needs a line in the `story` option in `app/games/murder.js`.
 - `cold.json` is logic. `culprit` is a position in `suspects`. `proof` lists, for every innocent, the clues that together rule them out, and a test checks its shape but **not whether it's true**. Solve the case from the clues alone after any edit. Clues are dealt in turns, so keep their order: pairs that belong together must land in different hands.
