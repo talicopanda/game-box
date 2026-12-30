@@ -1,10 +1,11 @@
 import { fit, GAMES, gameById } from "../games/index.js";
-import { LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
+import { buzz, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
 import { dropSavedRoom, forgetSave, hostRoom, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
 import { Art, Logo, themeStyle } from "./art.js";
 import { Face } from "./blocks.js";
 import { FooterLinks } from "./feedback.js";
-import { cx, go, html, Icon, useState } from "./h.js";
+import { cx, go, html, Icon, useEffect, useRef, useState } from "./h.js";
+import { calm, hops } from "./move.js";
 
 const VIBES = [
   ["all", _t("All games", "Todos", "Todos")], ["couples", _t("Couples", "A dois", "En pareja")], ["brain", _t("Brainy", "Quebra-cuca", "Para pensar")], ["bluff", _t("Bluffing", "Blefe", "Engaño")],
@@ -16,6 +17,8 @@ export const headcount = (game) => (game.min === game.max ? `${game.min}` : game
 
 const SIZES = [2, 3, 4, 5, 6];
 let asked = null; // head count tapped on the shelf, kept while browsing
+let shelf = ""; // the shelf last looked at, to come back to
+export const lastShelf = () => shelf;
 
 export function Toggles() {
   return html`<div class="toggles">
@@ -27,9 +30,9 @@ export function Toggles() {
 
 export const Faces = ({ list, max = 7 }) => html`<span class="faces">${list.slice(0, max).map((p, i) => html`<${Face} key=${i} person=${p} size="s" />`)}${list.length > max && html`<span class="more">+${list.length - max}</span>`}</span>`;
 
-function Box({ game, count, lit }) {
+function Box({ game, count, lit, won }) {
   const off = count && !fit(game, count);
-  return html`<li><a href=${`#/g/${game.id}`} class=${cx("box", off && "off", lit && "lit")} style=${themeStyle(game.id)}>
+  return html`<li><a href=${`#/g/${game.id}`} class=${cx("box", off && "off", lit && "lit", won && "won")} style=${themeStyle(game.id)}>
     <${Art} id=${game.id} />
     <span class="box-name">${tx(game.name)}</span>
     <span class="box-tag">${tx(game.tagline)}</span>
@@ -58,20 +61,49 @@ export function Home({ vibe, openCrew }) {
   const saves = hosting ? [] : savedGames();
   const room = !hosting && savedRoom();
 
+  shelf = vibe === "all" ? "" : vibe;
+  const spin = useRef(0);
+  useEffect(() => () => { cancelAnimationFrame(spin.current); clearTimeout(spin.current); }, []);
+
+  // The highlight runs along the shelf, slowing down, and the page follows it.
   const roll = () => {
     const best = count && !couples ? level(2) : [];
-    const pool = best.length ? best : shown.filter(fits);
+    const pool = shelves.flatMap(([, games]) => games).filter((game) => (best.length ? best.includes(game) : fits(game)));
     if (!pool.length || rolling) return;
-    let turns = 0;
-    const id = setInterval(() => {
-      setRolling(pool[turns % pool.length].id);
-      play("tick");
-      if (++turns < 11) return;
-      clearInterval(id);
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      setRolling(pick.id);
-      setTimeout(() => { setRolling(null); go(`g/${pick.id}`); }, 350);
-    }, 90);
+    const middles = pool.map((game) => { const box = document.querySelector(`.box[href="#/g/${game.id}"]`).getBoundingClientRect(); return scrollY + (box.top + box.bottom) / 2; });
+    const target = Math.floor(Math.random() * pool.length);
+    const land = () => {
+      scrollTo(0, middles[target] - innerHeight / 2);
+      setRolling({ id: pool[target].id, won: true });
+      play("flip");
+      buzz([20, 40, 40]);
+      spin.current = setTimeout(() => { setRolling(null); go(`g/${pool[target].id}`); }, calm() ? 900 : 650);
+    };
+    if (calm()) return land();
+    const top = scrollY;
+    const eye = top + innerHeight / 2;
+    const near = middles.reduce((found, y, i) => (Math.abs(y - eye) < Math.abs(middles[found] - eye) ? i : found), 0);
+    const path = hops(near, target, pool.length);
+    const time = 1500 + Math.min(900, path.length * 25);
+    let began = null;
+    let last = -1;
+    let ticked = 0;
+    const step = (now) => {
+      began ??= now;
+      const t = Math.min(1, (now - began) / time);
+      const at = (1 - (1 - t) ** 3) * (path.length - 1);
+      const [a, b] = [middles[path[Math.floor(at)]], middles[path[Math.ceil(at)]]];
+      const follow = a + (b - a) * (at % 1) - innerHeight / 2;
+      const catchUp = Math.min(1, t * 5); // the shelf may start out of sight
+      const hop = Math.round(at);
+      const lit = middles[path[hop]] - innerHeight / 2;
+      // Never lose sight of the lit card, however fast it's going.
+      const slack = Math.max(innerHeight * 0.3, Math.abs(middles[near] - eye) * (1 - t * 8));
+      scrollTo(0, Math.min(lit + slack, Math.max(lit - slack, top + (follow - top) * catchUp * (2 - catchUp))));
+      if (hop !== last) { last = hop; setRolling({ id: pool[path[hop]].id }); if (now - ticked > 60) { ticked = now; play("tick"); } }
+      if (t < 1) spin.current = requestAnimationFrame(step); else land();
+    };
+    spin.current = requestAnimationFrame(step);
   };
 
   return html`<main class="home">
@@ -104,9 +136,9 @@ export function Home({ vibe, openCrew }) {
     ${vibe === "all" && (count === 2 || !count) && html`<a class="couples-card" href="#/couples"><${Art} id="peas" /><span><b>${_("Just the two of you?", "Só vocês?", "¿Solo ustedes?")}</b><small>${_("There's a shelf for couples.", "Tem uma prateleira só pra casais.", "Hay un estante solo para parejas.")}</small></span><${Icon} name="next" /></a>`}
 
     ${shelves.map(([title, games]) => html`<section key=${title ?? "all"}>${title && html`<h2 class="shelf-title">${title}</h2>`}
-      <ul class="shelf">${games.map((game) => html`<${Box} key=${game.id} game=${game} count=${count} lit=${rolling === game.id} />`)}</ul></section>`)}
+      <ul class="shelf">${games.map((game) => html`<${Box} key=${game.id} game=${game} count=${count} lit=${rolling?.id === game.id} won=${rolling?.won && rolling.id === game.id} />`)}</ul></section>`)}
 
-    <button class="btn primary roll" onClick=${roll}><span aria-hidden="true">🎲</span> ${_("Pick one for us", "Escolhe pra gente", "Elige por nosotros")}</button>
+    <button class="btn primary roll" aria-busy=${Boolean(rolling)} onClick=${roll}><span aria-hidden="true">🎲</span> ${_("Pick one for us", "Escolhe pra gente", "Elige por nosotros")}</button>
     <footer class="colophon"><${FooterLinks} /><p>${_("Works offline once it's loaded. What you type in a game stays on your phones.", "Depois de abrir uma vez, funciona sem internet. O que vocês escrevem nos jogos fica só nos celulares.", "Después de abrirlo una vez, funciona sin internet. Lo que escriben en los juegos se queda en sus celulares.")}</p></footer>
   </main>`;
 }
