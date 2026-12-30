@@ -3,22 +3,22 @@ import { L, go, range, sample, shuffle } from "../kit.js";
 const STRIKES = 3;
 const SIZE = 5; // maze side
 export const COLOR = {
-  red: { one: L("red", "vermelho"), many: L("red", "vermelhos") },
-  blue: { one: L("blue", "azul"), many: L("blue", "azuis") },
-  yellow: { one: L("yellow", "amarelo"), many: L("yellow", "amarelos") },
-  green: { one: L("green", "verde"), many: L("green", "verdes") },
-  white: { one: L("white", "branco"), many: L("white", "brancos") },
+  red: { one: L("red", "vermelho", "rojo"), many: L("red", "vermelhos", "rojos") },
+  blue: { one: L("blue", "azul", "azul"), many: L("blue", "azuis", "azules") },
+  yellow: { one: L("yellow", "amarelo", "amarillo"), many: L("yellow", "amarelos", "amarillos") },
+  green: { one: L("green", "verde", "verde"), many: L("green", "verdes", "verdes") },
+  white: { one: L("white", "branco", "blanco"), many: L("white", "brancos", "blancos") },
 };
 const HUES = Object.keys(COLOR);
 const SIGNS = ["orbit", "tent", "curl", "waves", "target", "moon", "bolt", "fish", "key", "glass", "eye", "hook", "dots", "ladder", "shroom", "star"];
-const NTH = [L("first", "primeiro"), L("second", "segundo"), L("third", "terceiro"), L("fourth", "quarto")];
+const NTH = [L("first", "primeiro", "primer"), L("second", "segundo", "segundo"), L("third", "terceiro", "tercer"), L("fourth", "quarto", "cuarto")];
 
 const PARTS = {
-  wires: L("Wires", "Fios"),
-  signs: L("Signs", "Símbolos"),
-  switches: L("Switches", "Chaves"),
-  button: L("Button", "Botão"),
-  maze: L("Maze", "Labirinto"),
+  wires: L("Wires", "Fios", "Cables"),
+  signs: L("Signs", "Símbolos", "Símbolos"),
+  switches: L("Switches", "Alavancas", "Palancas"),
+  button: L("Button", "Botão", "Botón"),
+  maze: L("Maze", "Labirinto", "Laberinto"),
 };
 const LEVEL = { 1: ["wires", "signs", "switches"], 2: ["wires", "signs", "switches", "button"], 3: ["wires", "signs", "switches", "button", "maze"] };
 
@@ -27,24 +27,24 @@ const LEVEL = { 1: ["wires", "signs", "switches"], 2: ["wires", "signs", "switch
 
 // Wires: rules are read from the top, and the first one that fits decides.
 const TESTS = {
-  none: { ok: (w, c) => !w.includes(c), text: (c) => L("If there are no {c} wires", "Se não houver fios {c}", { c: COLOR[c].many }) },
-  many: { ok: (w, c) => w.filter((x) => x === c).length > 1, sure: true, text: (c) => L("If there is more than one {c} wire", "Se houver mais de um fio {c}", { c: COLOR[c].one }) },
-  single: { ok: (w, c) => w.filter((x) => x === c).length === 1, sure: true, text: (c) => L("If there is exactly one {c} wire", "Se houver exatamente um fio {c}", { c: COLOR[c].one }) },
-  last: { ok: (w, c) => w.at(-1) === c, sure: true, text: (c) => L("If the last wire is {c}", "Se o último fio for {c}", { c: COLOR[c].one }) },
-  first: { ok: (w, c) => w[0] === c, sure: true, text: (c) => L("If the first wire is {c}", "Se o primeiro fio for {c}", { c: COLOR[c].one }) },
+  none: { ok: (w, c) => !w.includes(c), text: (c) => L("If there are no {c} wires", "Se não tiver fios {c}", "Si no hay cables {c}", { c: COLOR[c].many }) },
+  many: { ok: (w, c) => w.filter((x) => x === c).length > 1, sure: true, text: (c) => L("If there is more than one {c} wire", "Se tiver mais de um fio {c}", "Si hay más de un cable {c}", { c: COLOR[c].one }) },
+  single: { ok: (w, c) => w.filter((x) => x === c).length === 1, sure: true, text: (c) => L("If there is exactly one {c} wire", "Se tiver exatamente um fio {c}", "Si hay exactamente un cable {c}", { c: COLOR[c].one }) },
+  last: { ok: (w, c) => w.at(-1) === c, sure: true, text: (c) => L("If the last wire is {c}", "Se o último fio for {c}", "Si el último cable es {c}", { c: COLOR[c].one }) },
+  first: { ok: (w, c) => w[0] === c, sure: true, text: (c) => L("If the first wire is {c}", "Se o primeiro fio for {c}", "Si el primer cable es {c}", { c: COLOR[c].one }) },
 };
 const CUTS = {
-  nth: { find: (w, n) => n, text: (n) => L("cut the {n} wire", "corte o {n} fio", { n: NTH[n] }) },
-  end: { find: (w) => w.length - 1, text: () => L("cut the last wire", "corte o último fio") },
-  lastOf: { find: (w, c) => w.lastIndexOf(c), text: (c) => L("cut the last {c} wire", "corte o último fio {c}", { c: COLOR[c].one }) },
+  nth: { find: (w, n) => n, text: (n) => L("cut the {n} wire", "corte o {n} fio", "corta el {n} cable", { n: NTH[n] }) },
+  end: { find: (w) => w.length - 1, text: () => L("cut the last wire", "corte o último fio", "corta el último cable") },
+  lastOf: { find: (w, c) => w.lastIndexOf(c), text: (c) => L("cut the last {c} wire", "corte o último fio {c}", "corta el último cable {c}", { c: COLOR[c].one }) },
 };
 export const wireAnswer = (rules, wires) => {
   const rule = rules.find(({ test, color }) => !test || TESTS[test].ok(wires, color));
   return CUTS[rule.cut].find(wires, rule.with);
 };
 const ruleText = ({ test, color, cut, with: what }) => (test
-  ? L("{if}, {then}.", "{if}, {then}.", { if: TESTS[test].text(color), then: CUTS[cut].text(what) })
-  : L("Otherwise, {then}.", "Se nada disso valer, {then}.", { then: CUTS[cut].text(what) }));
+  ? L("{if}, {then}.", "{if}, {then}.", "{if}, {then}.", { if: TESTS[test].text(color), then: CUTS[cut].text(what) })
+  : L("If none of these fit, {then}.", "Se nada disso servir, {then}.", "Si nada de esto se cumple, {then}.", { then: CUTS[cut].text(what) }));
 
 function makeWires(rng) {
   const colors = shuffle(HUES, rng);
@@ -147,45 +147,45 @@ const MAKE = { wires: makeWires, signs: makeSigns, switches: makeSwitches, butto
 const wireItems = (wires, cut) => wires.map((color, i) => ({ color, name: COLOR[color].one, cut: cut.includes(i) }));
 
 function partBlocks(part, by) {
-  if (part.done) return [{ t: "note", text: L("✓ This part is safe.", "✓ Esta parte está segura.") }];
+  if (part.done) return [{ t: "note", text: L("✓ This part is safe.", "✓ Essa parte já está segura.", "✓ Esta parte ya es segura.") }];
   switch (part.kind) {
     case "wires":
-      return [{ t: "text", text: L("Cut one wire.", "Corte um fio.") }, { t: "wires", do: "cut", by, items: wireItems(part.wires, part.cut), values: range(part.wires.length).filter((i) => !part.cut.includes(i)) }];
+      return [{ t: "text", text: L("Cut one wire.", "Corte um fio.", "Corta un cable.") }, { t: "wires", do: "cut", by, items: wireItems(part.wires, part.cut), values: range(part.wires.length).filter((i) => !part.cut.includes(i)) }];
     case "signs":
-      return [{ t: "text", text: L("Press the four signs in the right order.", "Aperte os quatro símbolos na ordem certa.") }, { t: "glyphs", do: "sign", by, rows: [part.signs.slice(0, 2), part.signs.slice(2)], lit: part.lit, values: part.signs.filter((sign) => !part.lit.includes(sign)) }];
+      return [{ t: "text", text: L("Press the four signs in the right order.", "Aperte os quatro símbolos na ordem certa.", "Presiona los cuatro símbolos en el orden correcto.") }, { t: "glyphs", do: "sign", by, rows: [part.signs.slice(0, 2), part.signs.slice(2)], lit: part.lit, values: part.signs.filter((sign) => !part.lit.includes(sign)) }];
     case "switches":
       return [
-        { t: "text", text: L("The lamp is **{c}**. Batteries: **{n}**.", "A luz está **{c}**. Pilhas: **{n}**.", { c: LAMP(part.lamp), n: part.batteries }) },
+        { t: "text", text: L("The lamp is **{c}**. Batteries: **{n}**.", "A luz está **{c}**. Pilhas: **{n}**.", "La luz es **{c}**. Pilas: **{n}**.", { c: LAMP(part.lamp), n: part.batteries }) },
         { t: "switches", do: "flip", by, items: part.now, values: range(5) },
-        { t: "buttons", items: [{ label: L("Set the switches", "Confirmar as chaves"), do: { type: "set" }, by, kind: "primary" }] },
+        { t: "buttons", items: [{ label: L("Set the switches", "Confirmar as alavancas", "Confirmar las palancas"), do: { type: "set" }, by, kind: "primary" }] },
       ];
     case "button":
-      return [{ t: "text", text: L("Press it at exactly the right second.", "Aperte exatamente no segundo certo.") }, { t: "big-button", do: "push", by, color: part.color, number: part.number, values: ["push"] }];
+      return [{ t: "text", text: L("Press it at exactly the right second.", "Aperte exatamente no segundo certo.", "Presiónalo en el segundo exacto.") }, { t: "big-button", do: "push", by, color: part.color, number: part.number, values: ["push"] }];
     case "maze":
-      return [{ t: "text", text: L("Get the dot to the square. You can't see the walls.", "Leve a bolinha até o quadrado. Você não vê as paredes.") }, { t: "maze", do: "move", by, size: SIZE, star: part.star, at: part.at, goal: part.goal, values: Object.keys(DIRS) }];
+      return [{ t: "text", text: L("Get the dot to the square. You can't see the walls.", "Leve a bolinha até o quadrado. Você não vê as paredes.", "Lleva la bolita hasta el cuadrado. No puedes ver las paredes.") }, { t: "maze", do: "move", by, size: SIZE, star: part.star, at: part.at, goal: part.goal, values: Object.keys(DIRS) }];
   }
 }
 // "Luz" is feminine in Portuguese, so the lamp needs its own forms.
-const LAMP = (color) => ({ red: L("red", "vermelha"), blue: L("blue", "azul"), yellow: L("yellow", "amarela"), green: L("green", "verde"), white: L("white", "branca") })[color];
+const LAMP = (color) => ({ red: L("red", "vermelha", "roja"), blue: L("blue", "azul", "azul"), yellow: L("yellow", "amarela", "amarilla"), green: L("green", "verde", "verde"), white: L("white", "branca", "blanca") })[color];
 
 function pageBlocks(kind, page) {
   switch (kind) {
     case "wires":
-      return [{ t: "text", text: L("Read from the top. The first line that fits is the one to follow.", "Leia de cima para baixo. Vale a primeira linha que servir.") }, { t: "path", items: page.rules.map(ruleText) }];
+      return [{ t: "text", text: L("Read from the top. Follow the first line that fits, and only that one.", "Leia de cima pra baixo. Siga a primeira linha que servir, e só ela.", "Lee de arriba abajo. Sigue la primera línea que se cumpla, y solo esa.") }, { t: "path", items: page.rules.map(ruleText) }];
     case "signs":
-      return [{ t: "text", text: L("Only one row has all four signs. Press them from left to right, in that row's order.", "Só uma linha tem os quatro símbolos. Aperte da esquerda para a direita, na ordem dessa linha.") }, { t: "glyphs", rows: page.rows }];
+      return [{ t: "text", text: L("Only one row has all four signs. Press them in the order they appear in that row, left to right.", "Só uma fileira tem os quatro símbolos. Aperte na ordem em que aparecem nela, da esquerda pra direita.", "Solo una fila tiene los cuatro símbolos. Presiónalos en el orden en que aparecen en ella, de izquierda a derecha.") }, { t: "glyphs", rows: page.rows }];
     case "switches":
       return [
-        { t: "text", text: L("Find the lamp's colour and copy the pattern. **More than two batteries? Do the exact opposite.**", "Ache a cor da luz e copie o padrão. **Mais de duas pilhas? Faça tudo ao contrário.**") },
-        ...page.patterns.map(({ lamp, on }) => ({ t: "switches", label: L("Lamp: {c}", "Luz: {c}", { c: LAMP(lamp) }), items: on })),
+        { t: "text", text: L("Find the lamp's color and copy the pattern. **More than two batteries? Flip every switch: up becomes down, down becomes up.**", "Ache a cor da luz e copie as alavancas. **Mais de duas pilhas? Inverta todas: as que estão pra cima vão pra baixo, as que estão pra baixo vão pra cima.**", "Busca el color de la luz y copia las palancas. **¿Más de dos pilas? Invierte todas: las que están arriba van abajo, las que están abajo van arriba.**") },
+        ...page.patterns.map(({ lamp, on }) => ({ t: "switches", label: L("Lamp: {c}", "Luz: {c}", "Luz: {c}", { c: LAMP(lamp) }), items: on })),
       ];
     case "button":
       return [
-        { t: "text", text: L("Press it when the **last digit of the clock** is:", "Aperte quando o **último número do relógio** for:") },
-        { t: "path", items: page.rows.map(({ color, odd, even }) => L("Is it {c}? {o} if its number is odd, {e} if it's even.", "É {c}? {o} se o número for ímpar, {e} se for par.", { c: COLOR[color].one, o: odd, e: even })) },
+        { t: "text", text: L("Press it when the **last digit of the clock** is:", "Aperte quando o **último dígito do relógio** for:", "Presiónalo cuando el **último dígito del reloj** sea:") },
+        { t: "path", items: page.rows.map(({ color, odd, even }) => L("Is the button {c}? {o} if its number is odd, {e} if it's even.", "O botão é {c}? {o} se o número dele for ímpar, {e} se for par.", "¿El botón es {c}? {o} si su número es impar, {e} si es par.", { c: COLOR[color].one, o: odd, e: even })) },
       ];
     case "maze":
-      return [{ t: "text", text: L("Find the map whose star is in the same place. Moving into a wall is a mistake.", "Ache o mapa com a estrela no mesmo lugar. Bater numa parede é erro.") }, ...page.maps.map(({ star, open }, i) => ({ t: "maze", label: L("Map {n}", "Mapa {n}", { n: i + 1 }), size: SIZE, star, open }))];
+      return [{ t: "text", text: L("Find the map with the star in the same place. Moving into a wall is a mistake.", "Ache o mapa com a estrela no mesmo lugar. Bater numa parede conta como erro.", "Busca el mapa con la estrella en el mismo lugar. Chocar con una pared cuenta como error.") }, ...page.maps.map(({ star, open }, i) => ({ t: "maze", label: L("Map {n}", "Mapa {n}", "Mapa {n}", { n: i + 1 }), size: SIZE, star, open }))];
   }
 }
 
@@ -237,8 +237,8 @@ const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).p
 
 export default {
   id: "defuse",
-  name: L("Defuse It", "Desarme"),
-  tagline: L("One of you has the bomb. The other has the manual.", "Um tem a bomba. O outro tem o manual."),
+  name: L("Defuse It", "Desarme a Bomba", "Desactiva la bomba"),
+  tagline: L("One person sees the bomb, the others see the manual. Talk it through before time runs out.", "Uma pessoa vê a bomba, as outras veem o manual. Conversem e desarmem antes que o tempo acabe.", "Una persona ve la bomba, las demás ven el manual. Hablen y desactívenla antes de que acabe el tiempo."),
   min: 2,
   max: 4,
   best: [2, 4],
@@ -246,20 +246,20 @@ export default {
   phones: true,
   vibes: ["couples", "team", "brain", "loud"],
   how: [
-    L("One person sees a bomb. The others see the manual. Nobody may look at anybody else's phone.", "Uma pessoa vê a bomba. As outras veem o manual. Ninguém pode olhar o celular do outro."),
-    L("Describe what you see, find the right instructions, and defuse every part.", "Descrevam o que estão vendo, achem as instruções certas e desarmem cada parte."),
-    L("Three mistakes or no time left, and it goes off. The manual is new every time.", "Três erros ou o tempo no fim, e ela explode. O manual muda a cada vez."),
+    L("One person sees a bomb. The others see the manual. Nobody can look at anyone else's phone.", "Uma pessoa vê a bomba. As outras veem o manual. Ninguém pode olhar o celular dos outros.", "Una persona ve la bomba. Las demás ven el manual. Nadie puede mirar el celular de los demás."),
+    L("Describe what you see, find the right instructions, and defuse every part.", "Descrevam o que estão vendo, achem a instrução certa e desarmem cada parte.", "Describan lo que ven, encuentren la instrucción correcta y desactiven cada parte."),
+    L("Three mistakes or no time left, and it goes off. Every bomb comes with a new manual.", "Com três erros ou sem tempo, ela explode. Cada bomba vem com um manual novo.", "Con tres errores o sin tiempo, explota. Cada bomba viene con un manual nuevo."),
   ],
   options: [
     {
-      id: "level", label: L("The bomb", "A bomba"), default: 1,
+      id: "level", label: L("The bomb", "A bomba", "La bomba"), default: 1,
       values: [
-        { value: 1, label: L("Easy", "Fácil"), note: L("Three parts.", "Três partes.") },
-        { value: 2, label: L("Medium", "Médio"), note: L("Four parts, one of them about timing.", "Quatro partes, uma delas no tempo certo.") },
-        { value: 3, label: L("Hard", "Difícil"), note: L("Five parts, including an invisible maze.", "Cinco partes, com um labirinto invisível.") },
+        { value: 1, label: L("Easy", "Fácil", "Fácil"), note: L("Three parts.", "Três partes.", "Tres partes.") },
+        { value: 2, label: L("Medium", "Médio", "Medio"), note: L("Four parts, one of them about timing.", "Quatro partes, e uma depende do momento certo.", "Cuatro partes, y una depende del momento justo.") },
+        { value: 3, label: L("Hard", "Difícil", "Difícil"), note: L("Five parts, including an invisible maze.", "Cinco partes, com um labirinto invisível.", "Cinco partes, con un laberinto invisible.") },
       ],
     },
-    { id: "minutes", label: L("Time", "Tempo"), default: 5, values: [3, 5, 8].map((n) => ({ value: n, label: L(`${n} min`, `${n} min`) })) },
+    { id: "minutes", label: L("Time", "Tempo", "Tiempo"), default: 5, values: [3, 5, 8].map((n) => ({ value: n, label: L(`${n} min`, `${n} min`, `${n} min`) })) },
   ],
 
   setup({ players, options, rng }) {
@@ -272,8 +272,8 @@ export default {
 
   finale: (s) => [
     { t: "fx", kind: s.saved ? "confetti" : "none" },
-    { t: "eyebrow", text: L("Still in one piece", "Ainda inteiros") },
-    { t: "title", big: true, text: s.saved === 1 ? L("1 bomb defused", "1 bomba desarmada") : L("{n} bombs defused", "{n} bombas desarmadas", { n: s.saved }) },
+    { t: "eyebrow", text: L("Still in one piece", "Todo mundo inteiro", "Siguen en una pieza") },
+    { t: "title", big: true, text: s.saved === 1 ? L("1 bomb defused", "1 bomba desarmada", "1 bomba desactivada") : L("{n} bombs defused", "{n} bombas desarmadas", "{n} bombas desactivadas", { n: s.saved }) },
   ],
 
   view(s, seat) {
@@ -281,12 +281,12 @@ export default {
     if (s.phase === "ready") {
       return {
         blocks: [
-          { t: "eyebrow", text: L("Bomb {n}", "Bomba {n}", { n: s.round }) },
+          { t: "eyebrow", text: L("Bomb {n}", "Bomba {n}", "Bomba {n}", { n: s.round }) },
           { t: "crown", seats: [s.defuser], plain: true },
-          { t: "title", text: seat === s.defuser ? L("You get the bomb", "Você fica com a bomba") : L("{who} gets the bomb", "{who} fica com a bomba", { who }) },
-          { t: "text", text: seat === s.defuser ? L("You'll see it, but not how to stop it. Describe everything.", "Você vai vê-la, mas não como pará-la. Descreva tudo.") : L("You'll see the manual, but not the bomb. Ask a lot of questions.", "Você vai ver o manual, mas não a bomba. Pergunte bastante.") },
-          { t: "note", text: L("Sit so you can't see each other's phones.", "Sentem de um jeito que ninguém veja o celular do outro.") },
-          { t: "buttons", items: [{ label: L("Start the clock", "Começar"), do: { type: "start" }, open: true, kind: "primary" }] },
+          { t: "title", text: seat === s.defuser ? L("You get the bomb", "A bomba fica com você", "La bomba es para ti") : L("{who} gets the bomb", "A bomba fica com {who}", "La bomba es para {who}", { who }) },
+          { t: "text", text: seat === s.defuser ? L("You'll see the bomb, but not how to stop it. Describe everything.", "Você vai ver a bomba, mas não como desarmar. Descreva tudo.", "Vas a ver la bomba, pero no cómo desactivarla. Describe todo.") : L("You'll see the manual, but not the bomb. Ask a lot of questions.", "Você vai ver o manual, mas não a bomba. Pergunte bastante.", "Vas a ver el manual, pero no la bomba. Pregunta mucho.") },
+          { t: "note", text: L("Sit so you can't see each other's phones.", "Sentem de um jeito que ninguém veja o celular dos outros.", "Siéntense de modo que nadie vea el celular de los demás.") },
+          { t: "buttons", items: [{ label: L("Start the clock", "Ligar o cronômetro", "Iniciar el cronómetro"), do: { type: "start" }, open: true, kind: "primary" }] },
         ],
       };
     }
@@ -295,18 +295,18 @@ export default {
         tone: "color",
         blocks: [
           { t: "fx", kind: s.safe ? "confetti" : "boom" },
-          { t: "title", big: true, text: s.safe ? L("Defused!", "Desarmada!") : L("Boom.", "Bum.") },
-          { t: "text", text: s.safe ? L("With {t} left on the clock.", "Com {t} no relógio.", { t: clock(s.left) }) : s.strikes >= STRIKES ? L("Three mistakes. It was a lovely living room.", "Três erros. Era uma sala tão bonita.") : L("Out of time. So close, probably.", "Acabou o tempo. Foi por pouco, provavelmente.") },
-          { t: "path", items: s.parts.map((part) => L("{done} {name}", "{done} {name}", { done: part.done ? "✓" : "✕", name: PARTS[part.kind] })) },
-          { t: "buttons", items: [{ label: L("Swap roles, new bomb", "Trocar os papéis, nova bomba"), do: { type: "next" }, open: true, kind: "primary" }] },
+          { t: "title", big: true, text: s.safe ? L("Defused!", "Desarmada!", "¡Desactivada!") : L("Boom.", "Bum.", "Bum.") },
+          { t: "text", text: s.safe ? L("With {t} to spare.", "Com {t} de sobra.", "Con {t} de sobra.", { t: clock(s.left) }) : s.strikes >= STRIKES ? L("Three mistakes. It was such a nice living room.", "Três erros. Era uma sala tão bonita.", "Tres errores. Era una sala tan bonita.") : L("Out of time. So close, probably.", "Acabou o tempo. Faltou pouco. Provavelmente.", "Se acabó el tiempo. Faltó poco. Probablemente.") },
+          { t: "path", items: s.parts.map((part) => L("{done} {name}", "{done} {name}", "{done} {name}", { done: part.done ? "✓" : "✕", name: PARTS[part.kind] })) },
+          { t: "buttons", items: [{ label: L("Swap roles, new bomb", "Trocar papéis, nova bomba", "Cambiar roles, nueva bomba"), do: { type: "next" }, open: true, kind: "primary" }] },
         ],
       };
     }
     // Seat null is a shared screen, and here nothing may be shared.
-    if (seat == null) return { blocks: [{ t: "title", text: L("Everyone needs their own phone for this part.", "Nesta parte, cada um precisa do próprio celular.") }, { t: "text", text: L("If someone's phone dropped out, wait for them or end the game from the menu.", "Se o celular de alguém caiu, esperem ou encerrem o jogo pelo menu.") }] };
+    if (seat == null) return { blocks: [{ t: "title", text: L("Everyone needs their own phone for this part.", "Nessa parte, cada um precisa do próprio celular.", "En esta parte, cada quien necesita su propio celular.") }, { t: "text", text: L("If someone lost their connection, wait for them or end the game from the menu.", "Se alguém perdeu a conexão, esperem ou encerrem o jogo pelo menu.", "Si alguien perdió la conexión, esperen o terminen el juego desde el menú.") }] };
     const top = [
       { t: "timer", endsAt: s.endsAt, total: s.minutes * 60, do: "timeup", open: true },
-      { t: "hearts", n: STRIKES - s.strikes, of: STRIKES, text: seat === s.defuser ? L("The bomb", "A bomba") : L("The manual", "O manual") },
+      { t: "hearts", n: STRIKES - s.strikes, of: STRIKES, text: seat === s.defuser ? L("The bomb", "A bomba", "La bomba") : L("The manual", "O manual", "El manual") },
     ];
     const tabs = (kinds, now, done) => ({ t: "pick", do: "open", by: seat, instant: true, layout: "tabs", options: kinds.map((kind) => ({ value: kind, label: PARTS[kind], kind: kind === now ? "now" : done?.(kind) ? "done" : undefined })) });
     if (seat === s.defuser) {
@@ -317,7 +317,7 @@ export default {
       };
     }
     const kinds = pagesFor(s, seat);
-    if (!kinds.length) return { steady: true, blocks: [...top, { t: "title", text: L("The others have the pages. Keep them calm.", "As páginas estão com os outros. Mantenha a calma do time.") }] };
+    if (!kinds.length) return { steady: true, blocks: [...top, { t: "title", text: L("The others have the pages. Keep them calm.", "As páginas estão com os outros. Não deixe ninguém entrar em pânico.", "Las páginas las tienen los demás. No dejes que nadie entre en pánico.") }] };
     const now = s.page[seat] ?? kinds[0];
     return { steady: true, sub: `page-${now}`, blocks: [...top, ...(kinds.length > 1 ? [tabs(kinds, now)] : []), ...pageBlocks(now, s.manual[now])] };
   },

@@ -18,7 +18,7 @@ function line(p) {
 const Strokes = ({ strokes, inks, replay }) => strokes.map((stroke, i) => html`<path key=${i} d=${line(stroke.p)} stroke=${inks[stroke.c] ?? inks[0]}
   stroke-width=${inks[stroke.c] === "#ffffff" ? 46 : 15} pathLength=${replay ? 1 : undefined} class=${replay ? "replay" : ""} style=${replay ? `animation-delay:${Math.min(i * 0.13, 2.6)}s` : ""} />`);
 
-export const Sketch = ({ block }) => html`<svg class=${cx("paper", block.small && "small")} viewBox="0 0 1000 1000" role="img" aria-label=${_("A drawing", "Um desenho")}>
+export const Sketch = ({ block }) => html`<svg class=${cx("paper", block.small && "small")} viewBox="0 0 1000 1000" role="img" aria-label=${_("A drawing", "Um desenho", "Un dibujo")}>
   <${Strokes} strokes=${block.strokes} inks=${block.players ? INKS : PALETTE} replay=${block.replay} /></svg>`;
 
 export function Draw({ block, ctx, can }) {
@@ -63,14 +63,14 @@ export function Draw({ block, ctx, can }) {
 
   if (!can) return html`<${Sketch} block=${{ strokes: block.base ?? [], players: true }} />`;
   return html`<div class=${cx("draw", block.one && "one")}>
-    <svg ref=${pad} class="paper live" viewBox="0 0 1000 1000" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} role="img" aria-label=${_("Drawing pad", "Área de desenho")}>
+    <svg ref=${pad} class="paper live" viewBox="0 0 1000 1000" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} role="img" aria-label=${_("Drawing pad", "Área de desenho", "Área de dibujo")}>
       ${block.base && html`<${Strokes} strokes=${block.base} inks=${INKS} />`}
       <${Strokes} strokes=${live ? [...strokes, live] : strokes} inks=${inks} />
     </svg>
-    ${!block.one && html`<div class="inks" role="group" aria-label=${_("Colour", "Cor")}>${PALETTE.map((color, i) => html`<button type="button" key=${color} aria-pressed=${ink === i} style=${`--i:${color}`} aria-label=${i === PALETTE.length - 1 ? _("Eraser", "Borracha") : `${_("Colour", "Cor")} ${i + 1}`} onClick=${() => { play("tap"); setInk(i); }}></button>`)}</div>`}
+    ${!block.one && html`<div class="inks" role="group" aria-label=${_("Color", "Cor", "Color")}>${PALETTE.map((color, i) => html`<button type="button" key=${color} aria-pressed=${ink === i} style=${`--i:${color}`} aria-label=${i === PALETTE.length - 1 ? _("Eraser", "Borracha", "Borrador") : `${_("Color", "Cor", "Color")} ${i + 1}`} onClick=${() => { play("tap"); setInk(i); }}></button>`)}</div>`}
     <div class="foot">
       <button class="btn primary" disabled=${!strokes.length} onClick=${() => { play("tap"); buzz(20); ctx.act({ type: block.do, value: strokes }); }}>${tx(block.confirm)}</button>
-      <button class="btn quiet" disabled=${!strokes.length} onClick=${() => { play("tap"); setStrokes(strokes.slice(0, -1)); }}>${block.one ? _("Redo", "Refazer") : _("Undo", "Desfazer")}</button>
+      <button class="btn quiet" disabled=${!strokes.length} onClick=${() => { play("tap"); setStrokes(strokes.slice(0, -1)); }}>${block.one ? _("Redo", "Refazer", "Repetir") : _("Undo", "Desfazer", "Deshacer")}</button>
     </div>
   </div>`;
 }

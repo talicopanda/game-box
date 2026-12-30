@@ -10,7 +10,7 @@ import { args, go, launch, padFits, phone, scribble, serve, shot, SHOTS } from "
 
 const { games, lang, device, engine, turns } = args({ games: "", lang: "en", device: "iPhone 13", engine: "webkit", turns: 90 });
 const wanted = GAMES.filter((game) => game.phones !== true && (!games || games.split(",").includes(game.id)));
-const REROLL = /Swap|Trocar|Different|Outr|Shuffle|Sortear|Skip|Pular|Dismiss|Arquivar|Pick another|Escolher outro|Close enough|Foi quase/;
+const REROLL = /Swap|Trocar|Different|Outr|Shuffle|Sortear|Skip|Pular|Dismiss|Arquivar|Pick another|Escolher outro|Elegir otro|Cambiar|Otr[oa]|Saltar|Descartar|Barajar|Close enough|Foi quase/;
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 
 // Problems visible on the current screen.

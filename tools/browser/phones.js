@@ -34,13 +34,13 @@ async function start(id, choose) {
 }
 async function finish() {
   await host.tap(".play .topbar .icon-btn >> nth=0");
-  await host.tap(lang === "pt" ? "text=Encerrar" : "text=End this game");
+  await host.tap(`text=${{ en: "End this game", pt: "Encerrar o jogo", es: "Terminar el juego" }[lang]}`);
   await host.waitForTimeout(400);
   await picture(host, "over");
   await host.evaluate(() => { location.hash = "#/"; });
 }
 
-await start("defuse", 'fieldset:first-child button:has-text("' + (lang === "pt" ? "Difícil" : "Hard") + '")');
+await start("defuse", 'fieldset:first-child button:has-text("' + (lang === "en" ? "Hard" : "Difícil") + '")');
 await picture(guests[0], "defuse-ready");
 await guests[0].tap(".foot .btn.primary");
 for (const page of phones) await page.waitForSelector(".timer");
@@ -111,7 +111,7 @@ await picture(gus, "cards-guest");
 done("Card Table: played, drew, hid and gave cards from four phones");
 await finish();
 
-await start("cards", '.chip:has-text("' + (lang === "pt" ? "Presidente" : "President") + '")');
+await start("cards", '.chip:has-text("' + (lang === "en" ? "President" : "Presidente") + '")');
 await picture(gil, "cards-many");
 await finish();
 
@@ -146,7 +146,7 @@ await finish();
 await start("cards");
 await bia.context().close();
 await host.tap('[aria-label="Menu"]');
-await host.tap("text=/Bia (dropped out|caiu)/", { timeout: 25000 });
+await host.tap("text=/Bia (dropped out|caiu|se desconectó)/", { timeout: 25000 });
 await host.waitForTimeout(600);
 assert.ok((await host.locator(".fan .playing").count()) > 0);
 done("a phone died, and the host kept their own cards");

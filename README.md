@@ -1,6 +1,6 @@
 # Game Box
 
-Social games for people in the same room, at [games.scopinho.com](https://games.scopinho.com). English and Portuguese, no app, no accounts, works offline.
+Social games for people in the same room, at [games.scopinho.com](https://games.scopinho.com). English, Portuguese and Spanish, no app, no accounts, works offline.
 
 Every game plays two ways:
 
@@ -58,7 +58,7 @@ npm run stamp    # after any change to the app or its content, before committing
 
 `stamp` updates the version in `sw.js`. Without it, people who already have the site cached never see your change; a test fails if you forget.
 
-**Add cards:** edit the files in `content/`. Every text needs `en` and `pt`.
+**Add cards:** edit the files in `content/`. Every text needs `en`, `pt` and `es`, in the voice described in [docs/VOICE.md](docs/VOICE.md).
 
 **Add a game:** follow [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md), which has a complete example. The tests have bots play every game at every table size.
 

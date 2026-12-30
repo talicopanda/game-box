@@ -87,7 +87,10 @@ main {
 .icon { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .topbar > .icon-btn:first-child { margin-left: -10px; }
 .toggles { display: flex; gap: 2px; }
-.icon-btn.lang { font-size: 0.9rem; letter-spacing: 0.04em; }
+.icon-btn.lang { position: relative; font-size: 0.9rem; letter-spacing: 0.04em; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); height: 36px; margin: 4px 0; border-radius: 11px; cursor: pointer; }
+.icon-btn.lang:focus-within { outline: 3px solid var(--p); outline-offset: 2px; }
+/* The phone's own picker, invisible on top of the two letters. At least 16px, or iPhones zoom in. */
+.lang select { position: absolute; inset: -4px 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 
 .foot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding: 22px 0 8px; }
 .foot::before { content: ""; position: absolute; inset: 0 -20px calc(-1 * max(18px, env(safe-area-inset-bottom))); z-index: -1; background: linear-gradient(transparent, var(--screen, var(--night)) 22px); pointer-events: none; }
@@ -709,6 +712,14 @@ input.code { text-align: center; text-transform: uppercase; font-size: 2.6rem !i
   .shelf li:last-child:nth-child(odd) .box-name { grid-row: 2; }
   .shelf li:last-child:nth-child(odd) .box-tag { grid-row: 3; }
   .shelf li:last-child:nth-child(odd) .box-meta { grid-row: 4; margin: 0; }
+}
+@media (max-width: 355px) {
+  .shelf { grid-template-columns: 1fr; gap: 16px; }
+  .shelf .box { display: grid; grid-template-columns: 38% 1fr; column-gap: 14px; align-content: center; grid-template-rows: 1fr auto auto 1fr; }
+  .shelf .art { grid-row: 1 / -1; align-self: center; width: calc(100% + 14px); margin: -14px 0 -14px -14px; }
+  .shelf .box-name { grid-row: 2; font-size: 1.2rem; }
+  .shelf .box-tag { grid-row: 3; }
+  .shelf .box-meta { grid-row: 4; margin: 0; }
 }
 @media (min-width: 700px) {
   .home { max-width: 60rem; }

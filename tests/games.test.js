@@ -2,17 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fit, GAMES, gameById } from "../app/games/index.js";
 import { optionValues } from "../app/engine.js";
-import { offers, seeded, table } from "./helpers.js";
+import { LANGS, offers, seeded, table } from "./helpers.js";
 
 const BLOCKS = new Set(["eyebrow", "title", "text", "note", "card", "secret", "buttons", "pick", "input", "dial", "order", "order-line", "people", "bars", "timer", "scores", "podium", "pair", "sides", "split", "teams", "hearts", "scale", "numbers", "answers", "chips", "crown", "embers", "starter", "fx", "matches", "path", "draw", "sketch", "wires", "glyphs", "switches", "big-button", "maze", "table", "hand", "rules"]);
 
 function assertCopy(value, where) {
   if (value == null || typeof value !== "object") return;
   if (Array.isArray(value)) return value.forEach((item, i) => assertCopy(item, `${where}[${i}]`));
-  if ("en" in value || "pt" in value) {
-    for (const lang of ["en", "pt"]) {
+  if (LANGS.some((lang) => lang in value)) {
+    for (const lang of LANGS) {
       assert.ok(typeof value[lang] === "string" && value[lang].trim(), `${where} is missing ${lang}`);
-      assert.doesNotMatch(value[lang], /undefined|null|NaN|\[object|\{\w+\}/, `${where} has a hole: ${value[lang]}`);
+      assert.doesNotMatch(value[lang], /undefined|null|NaN|\[object|\{\w+\}|TODO/, `${where} has a hole: ${value[lang]}`);
     }
     return;
   }
@@ -71,6 +71,7 @@ for (const game of GAMES) {
 
   test(`${game.id}: catalogue entry is complete`, () => {
     for (const field of ["name", "tagline", "how", "options"]) assertCopy(game[field], `${game.id}.${field}`);
+    for (const lang of LANGS) assert.ok(game.tagline[lang].length >= 60 && game.tagline[lang].length <= 120, `${game.id}: the ${lang} description should say how it plays, in 60 to 120 characters`);
     assert.equal(game.how.length, 3);
     assert.ok(game.min >= 2 && game.max >= game.min && game.vibes.length);
     assert.ok(game.best[0] >= game.min && game.best[1] <= game.max && game.best[0] <= game.best[1]);

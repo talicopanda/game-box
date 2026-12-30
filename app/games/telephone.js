@@ -23,15 +23,15 @@ const bookOf = (s, seat) => s.books[holders(s).indexOf(seat)];
 const lastText = (book) => [...book.entries].reverse().find((entry) => entry.text)?.text;
 const entryBlocks = (s, entry, main) => [
   ...(entry.text ? [main ? { t: "card", label: s.players[entry.seat].name, text: entry.text, big: true } : { t: "card", label: s.players[entry.seat].name, text: entry.text }] : [
-    { t: "starter", seat: entry.seat, text: L("{who} drew this", "{who} desenhou isto", { who: s.players[entry.seat].name }) },
+    { t: "starter", seat: entry.seat, text: L("{who} drew this", "{who} desenhou isso", "{who} dibujó esto", { who: s.players[entry.seat].name }) },
     { t: "sketch", strokes: entry.strokes, small: !main, replay: main },
   ]),
 ];
 
 export default {
   id: "telephone",
-  name: L("Broken Telephone", "Telefone Sem Fio"),
-  tagline: L("Write it, draw it, describe it. Watch it fall apart.", "Escreva, desenhe, descreva. Veja tudo dar errado."),
+  name: L("Broken Telephone", "Telefone Sem Fio", "Teléfono descompuesto"),
+  tagline: L("Write a phrase, the next person draws it, the next describes the drawing. See what's left at the end.", "Alguém escreve uma frase, o próximo desenha, o outro descreve o desenho. No fim, vejam o que sobrou.", "Alguien escribe una frase, el siguiente la dibuja, otro describe el dibujo. Al final, vean qué quedó."),
   min: 3,
   max: 12,
   best: [4, 8],
@@ -39,15 +39,15 @@ export default {
   vibes: ["loud"],
   content: "sketch.json",
   how: [
-    L("Someone writes a phrase. The next person draws it, seeing only the phrase.", "Alguém escreve uma frase. A próxima pessoa desenha, vendo só a frase."),
-    L("The next one sees only the drawing and writes what it is. Then someone draws that, and so on.", "A seguinte vê só o desenho e escreve o que é. Depois alguém desenha isso, e assim por diante."),
-    L("At the end, go through it together and find out who ruined it.", "No fim, vejam tudo juntos e descubram quem estragou."),
+    L("Someone writes a phrase. The next person draws it, seeing only the phrase.", "Alguém escreve uma frase. A próxima pessoa desenha, vendo só a frase.", "Alguien escribe una frase. La siguiente persona la dibuja, viendo solo la frase."),
+    L("The next one sees only the drawing and writes what it is. Then someone draws that, and so on.", "Outra pessoa vê só o desenho e escreve o que acha que é. Aí alguém desenha isso, e por aí vai.", "Otra persona ve solo el dibujo y escribe qué cree que es. Luego alguien dibuja eso, y así siguen."),
+    L("At the end, go through it together and find out who ruined it.", "No fim, vejam tudo juntos e descubram quem estragou a frase.", "Al final, vean todo juntos y descubran quién arruinó la frase."),
   ],
   options: [{
-    id: "style", label: L("How to play", "Como jogar"), default: (n, room) => (room ? "all" : "one"),
+    id: "style", label: L("How to play", "Como jogar", "Cómo jugar"), default: (n, room) => (room ? "all" : "one"),
     values: [
-      { value: "one", label: L("One phrase", "Uma frase"), note: L("It goes around the table once. Best on one phone.", "Dá uma volta na mesa. Melhor com um só celular.") },
-      { value: "all", label: L("Everyone at once", "Todos juntos"), note: L("Everyone starts their own. Best with a phone each.", "Cada um começa a sua. Melhor com um celular cada.") },
+      { value: "one", label: L("One phrase", "Uma frase", "Una frase"), note: L("It goes around the table once. Best on one phone.", "Dá uma volta na mesa. Ideal com um celular só.", "Da una vuelta a la mesa. Ideal con un solo celular.") },
+      { value: "all", label: L("Everyone at once", "Todo mundo junto", "Todos a la vez"), note: L("Everyone starts their own. Best with a phone each.", "Cada um começa a sua. Ideal com um celular por pessoa.", "Cada quien empieza la suya. Ideal con un celular por persona.") },
     ],
   }],
 
@@ -59,39 +59,39 @@ export default {
 
   pending: (s) => (s.phase === "work" ? missing(s.done, holders(s)) : []),
   aside: (s) => [
-    { t: "eyebrow", text: L("Step {a} of {b}", "Etapa {a} de {b}", { a: s.turn + 1, b: s.size }) },
-    { t: "title", text: s.turn === 0 ? L("Something is being written.", "Alguém está escrevendo.") : s.turn % 2 ? L("Art is happening.", "Tem arte acontecendo.") : L("Somebody is squinting at a drawing.", "Alguém está tentando entender um desenho.") },
+    { t: "eyebrow", text: L("Step {a} of {b}", "Etapa {a} de {b}", "Paso {a} de {b}", { a: s.turn + 1, b: s.size }) },
+    { t: "title", text: s.turn === 0 ? L("Somebody is writing something.", "Tem alguém escrevendo.", "Alguien está escribiendo algo.") : s.turn % 2 ? L("Art is happening.", "Arte em andamento.", "Arte en proceso.") : L("Somebody is squinting at a drawing.", "Alguém está tentando decifrar um desenho.", "Alguien intenta descifrar un dibujo.") },
   ],
 
   finale: (s) => [
-    { t: "eyebrow", text: L("From start to finish", "Do começo ao fim") },
-    { t: "path", items: s.books.filter((book) => book.entries.length === s.size).map((book) => L("{a} → {b}", "{a} → {b}", { a: book.entries[0].text, b: lastText(book) })) },
-    { t: "title", text: L("Nobody is to blame. Everybody is.", "A culpa não é de ninguém. É de todos.") },
+    { t: "eyebrow", text: L("From start to finish", "Do começo ao fim", "De principio a fin") },
+    { t: "path", items: s.books.filter((book) => book.entries.length === s.size).map((book) => L("{a} → {b}", "{a} → {b}", "{a} → {b}", { a: book.entries[0].text, b: lastText(book) })) },
+    { t: "title", text: L("Nobody is to blame. Everybody is.", "A culpa não é de ninguém. É de todo mundo.", "La culpa no es de nadie. Es de todos.") },
   ],
 
   view(s, seat) {
     if (s.phase === "work") {
       const book = bookOf(s, seat);
       const previous = book.entries.at(-1);
-      const eyebrow = { t: "eyebrow", text: L("Step {a} of {b}", "Etapa {a} de {b}", { a: s.turn + 1, b: s.size }) };
+      const eyebrow = { t: "eyebrow", text: L("Step {a} of {b}", "Etapa {a} de {b}", "Paso {a} de {b}", { a: s.turn + 1, b: s.size }) };
       if (!previous) {
         return {
           blocks: [
             eyebrow,
-            { t: "title", text: L("Write something fun to draw", "Escreva algo divertido de desenhar") },
-            { t: "text", text: L("The stranger, the better. “A shark on a first date” beats “a shark”.", "Quanto mais estranho, melhor. “Um tubarão num primeiro encontro” é melhor que “um tubarão”.") },
-            { t: "input", do: "write", max: 60, placeholder: L("A penguin late for work", "Um pinguim atrasado para o trabalho"), hints: s.ideas[seat], confirm: L("Pass it on", "Passar adiante") },
+            { t: "title", text: L("Write something fun to draw", "Escreva algo divertido pra desenhar", "Escribe algo divertido para dibujar") },
+            { t: "text", text: L("The stranger, the better. “A shark on a first date” beats “a shark”.", "Quanto mais estranho, melhor. “Um tubarão no primeiro encontro” ganha de “um tubarão”.", "Cuanto más raro, mejor. “Un tiburón en su primera cita” le gana a “un tiburón”.") },
+            { t: "input", do: "write", max: 60, placeholder: L("A penguin late for work", "Um pinguim atrasado pro trabalho", "Un pingüino que llega tarde al trabajo"), hints: s.ideas[seat], confirm: L("Pass it on", "Passar adiante", "Pasarlo") },
           ],
         };
       }
       if (previous.text) {
-        return { blocks: [eyebrow, { t: "card", label: L("Draw this. No letters or numbers.", "Desenhe isto. Sem letras nem números."), text: previous.text }, { t: "draw", do: "sketch", confirm: L("Pass it on", "Passar adiante") }] };
+        return { blocks: [eyebrow, { t: "card", label: L("Draw this. No letters or numbers.", "Desenhe isso. Sem letras nem números.", "Dibuja esto. Sin letras ni números."), text: previous.text }, { t: "draw", do: "sketch", confirm: L("Pass it on", "Passar adiante", "Pasarlo") }] };
       }
       return {
         blocks: [
           eyebrow,
           { t: "sketch", strokes: previous.strokes },
-          { t: "input", do: "write", max: 60, placeholder: L("What on earth is this?", "Que raios é isto?"), confirm: L("Pass it on", "Passar adiante") },
+          { t: "input", do: "write", max: 60, placeholder: L("What on earth is this?", "O que é isso, gente?", "¿Qué se supone que es esto?"), confirm: L("Pass it on", "Passar adiante", "Pasarlo") },
         ],
       };
     }
@@ -102,19 +102,19 @@ export default {
         tone: "color",
         blocks: [
           { t: "fx", kind: "confetti" },
-          { t: "eyebrow", text: L("What happened to {who}'s phrase", "O que aconteceu com a frase de {who}", { who: s.players[book.owner].name }) },
-          { t: "card", label: L("It started as", "Começou como"), text: book.entries[0].text },
-          { t: "card", label: L("It ended as", "Terminou como"), text: lastText(book), big: true },
-          { t: "buttons", items: [{ label: s.open < s.books.length - 1 ? L("Next phrase", "Próxima frase") : L("Play again", "Jogar de novo"), do: { type: "turn" }, kind: "primary" }] },
+          { t: "eyebrow", text: L("What happened to {who}'s phrase", "O que aconteceu com a frase de {who}", "Qué pasó con la frase de {who}", { who: s.players[book.owner].name }) },
+          { t: "card", label: L("It started as", "Começou assim", "Empezó así"), text: book.entries[0].text },
+          { t: "card", label: L("It ended as", "Terminou assim", "Terminó así"), text: lastText(book), big: true },
+          { t: "buttons", items: [{ label: s.open < s.books.length - 1 ? L("Next phrase", "Próxima frase", "Siguiente frase") : L("Play again", "Jogar de novo", "Jugar otra vez"), do: { type: "turn" }, kind: "primary" }] },
         ],
       };
     }
     return {
       blocks: [
-        { t: "eyebrow", text: L("{who}'s phrase · {a} of {b}", "A frase de {who} · {a} de {b}", { who: s.players[book.owner].name, a: s.shown, b: s.size }) },
+        { t: "eyebrow", text: L("{who}'s phrase · {a} of {b}", "A frase de {who} · {a} de {b}", "La frase de {who} · {a} de {b}", { who: s.players[book.owner].name, a: s.shown, b: s.size }) },
         ...(s.shown > 1 ? entryBlocks(s, book.entries[s.shown - 2], false) : []),
         ...entryBlocks(s, book.entries[s.shown - 1], true),
-        { t: "buttons", items: [{ label: last ? L("Look back", "Comparar") : book.entries[s.shown].text ? L("And that became…", "E isso virou…") : L("Which was drawn as…", "Que foi desenhado assim…"), do: { type: "reveal" }, by: book.owner, kind: "primary" }] },
+        { t: "buttons", items: [{ label: last ? L("Compare", "Comparar", "Comparar") : book.entries[s.shown].text ? L("And that became…", "E isso virou…", "Y eso se convirtió en…") : L("Which was drawn like this…", "Que foi desenhado assim…", "Que alguien dibujó así…"), do: { type: "reveal" }, by: book.owner, kind: "primary" }] },
       ],
     };
   },

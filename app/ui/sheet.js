@@ -12,7 +12,7 @@ export function Sheet({ title, onClose, children }) {
   return html`<dialog class="sheet" ref=${dialog} aria-label=${title} onCancel=${(event) => { event.preventDefault(); onClose(); }}
     onClick=${(event) => event.target === dialog.current && onClose()}>
     <div class="sheet-body">
-      <header><h2>${title}</h2><button class="icon-btn" onClick=${onClose} aria-label=${_("Close", "Fechar")}><${Icon} name="close" /></button></header>
+      <header><h2>${title}</h2><button class="icon-btn" onClick=${onClose} aria-label=${_("Close", "Fechar", "Cerrar")}><${Icon} name="close" /></button></header>
       ${children}
     </div>
   </dialog>`;

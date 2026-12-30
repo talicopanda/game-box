@@ -91,7 +91,7 @@ await finish();
 await host.tap(".crew-bar");
 await host.tap("text=Close the room");
 await host.tap("text=/Tap again/");
-await gil.waitForSelector("text=That's all, folks");
+await gil.waitForSelector("text=That's a wrap");
 assert.deepEqual([...host.errors, ...gil.errors], []);
 done("the room closed cleanly");
 await browser.close();

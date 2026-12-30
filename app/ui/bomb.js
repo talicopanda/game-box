@@ -32,11 +32,11 @@ export const Wires = ({ block, ctx, can }) => html`<ol class="wires">${block.ite
   <b>${i + 1}</b><i></i><span>${tx(wire.name)}</span></button></li>`)}</ol>`;
 
 export const Glyphs = ({ block, ctx, can }) => html`<div class=${cx("glyphs", block.do && "pad")}>${block.rows.map((row, i) => html`<div key=${i}>${!block.do && html`<b>${String.fromCharCode(65 + i)}</b>`}${row.map((id) => block.do
-  ? html`<button key=${id} class=${cx(block.lit.includes(id) && "lit")} disabled=${!can || block.lit.includes(id)} aria-label=${_("Sign", "Símbolo")} onClick=${() => press(ctx, block, id)}><${Glyph} id=${id} /></button>`
+  ? html`<button key=${id} class=${cx(block.lit.includes(id) && "lit")} disabled=${!can || block.lit.includes(id)} aria-label=${_("Sign", "Símbolo", "Símbolo")} onClick=${() => press(ctx, block, id)}><${Glyph} id=${id} /></button>`
   : html`<${Glyph} key=${id} id=${id} />`)}</div>`)}</div>`;
 
 export const Switches = ({ block, ctx, can }) => html`<div class=${cx("switches", !block.do && "print")}>${block.label && html`<b>${tx(block.label)}</b>`}
-  <div>${block.items.map((on, i) => html`<button key=${i} class=${on ? "on" : ""} disabled=${!can} aria-label=${`${i + 1}: ${on ? _("up", "para cima") : _("down", "para baixo")}`} onClick=${() => press(ctx, block, i)}><i></i></button>`)}</div></div>`;
+  <div>${block.items.map((on, i) => html`<button key=${i} class=${on ? "on" : ""} disabled=${!can} aria-label=${`${i + 1}: ${on ? _("up", "para cima", "arriba") : _("down", "para baixo", "abajo")}`} onClick=${() => press(ctx, block, i)}><i></i></button>`)}</div></div>`;
 
 export const BigButton = ({ block, ctx, can }) => html`<button class="big-button" style=${`--w:${WIRE[block.color]}`} disabled=${!can} onClick=${() => press(ctx, block, "push")}><span>${block.number}</span></button>`;
 
@@ -48,5 +48,5 @@ export const Maze = ({ block, ctx, can }) => html`<div class=${cx("maze", !block
   ${block.label && html`<b>${tx(block.label)}</b>`}
   <div class="maze-grid" style=${`--n:${block.size}`}>${Array.from({ length: block.size ** 2 }, (_v, i) => html`<span key=${i} class=${cx(...SIDES.map(([side, bit]) => block.open && !(block.open[i] & bit) && `wall-${side}`))}>
     ${i === block.star ? html`<i class="star">★</i>` : i === block.at ? html`<i class="you"></i>` : i === block.goal ? html`<i class="goal"></i>` : null}${i === block.star && i === block.at && html`<i class="you"></i>`}</span>`)}</div>
-  ${block.do && html`<div class="pad-arrows">${ARROWS.map(([side, d]) => html`<button key=${side} class=${side} disabled=${!can} aria-label=${{ up: _("Up", "Cima"), down: _("Down", "Baixo"), left: _("Left", "Esquerda"), right: _("Right", "Direita") }[side]} onClick=${() => press(ctx, block, side)}><svg class="icon" viewBox="0 0 24 24"><path d=${d} /></svg></button>`)}</div>`}
+  ${block.do && html`<div class="pad-arrows">${ARROWS.map(([side, d]) => html`<button key=${side} class=${side} disabled=${!can} aria-label=${{ up: _("Up", "Pra cima", "Arriba"), down: _("Down", "Pra baixo", "Abajo"), left: _("Left", "Esquerda", "Izquierda"), right: _("Right", "Direita", "Derecha") }[side]} onClick=${() => press(ctx, block, side)}><svg class="icon" viewBox="0 0 24 24"><path d=${d} /></svg></button>`)}</div>`}
 </div>`;

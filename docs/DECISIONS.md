@@ -25,6 +25,9 @@ Add an entry when you decide something a later agent might undo by accident.
 | In Murder Night only the murderer may lie | Otherwise no clue can be trusted, and the case can't be solved by thinking. |
 | Same Brain lets the table merge answers | "Soda" and "coke" may or may not be the same. People should argue about it, not the code. |
 | Drawings are lists of points, not images | Small enough to send, sharp on any screen, and they can be replayed. |
+| Spanish is Latin American, and "ustedes" | It reads naturally from Mexico to Argentina. One neutral Spanish is easier to keep good than several. |
+| Shelf descriptions explain the game | People choose from the shelf without opening each box. A test keeps them between 60 and 120 characters. |
+| Copy sits inline, not in translation files | You see all three languages where you change the text, so none is forgotten. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |
 
 ## Known limits

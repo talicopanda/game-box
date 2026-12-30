@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { pendingSeats, secretFor, start, step, viewFor } from "../app/engine.js";
 
+export const LANGS = ["en", "pt", "es"];
+
 export function seeded(seed) {
   let a = seed >>> 0;
   return () => {

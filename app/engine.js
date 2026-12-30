@@ -79,10 +79,10 @@ function finalBlocks(game, state) {
   if (custom) return custom;
   const scored = state.scores?.some((score) => score > 0);
   return [
-    { t: "eyebrow", text: L("That's a wrap", "Fim de jogo") },
+    { t: "eyebrow", text: L("That's a wrap", "Fim de jogo", "Fin del juego") },
     ...(scored
       ? [{ t: "podium", items: state.scores.map((score, seat) => ({ seat, score })).sort((a, b) => b.score - a.score) }, { t: "fx", kind: "confetti" }]
-      : [{ t: "title", text: L("Good game, everyone.", "Boa partida, pessoal.") }]),
+      : [{ t: "title", text: L("Good game, everyone.", "Foi bom, galera.", "Buena partida.") }]),
   ];
 }
 

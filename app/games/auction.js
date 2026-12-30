@@ -23,8 +23,8 @@ function settle(s, made) {
 
 export default {
   id: "auction",
-  name: L("Going Once", "Quem Dá Mais"),
-  tagline: L("“I can name seven.” Go higher, or make them prove it.", "“Eu digo sete.” Aumente ou mande provar."),
+  name: L("Going Once", "Quem Dá Mais", "¿Quién da más?"),
+  tagline: L("How many can you name on a topic? Bid higher than the last person, or call their bluff and make them prove it.", "Quantos você consegue citar de um tema? Aumente o lance ou duvide e mande a pessoa provar.", "¿Cuántos puedes nombrar de un tema? Sube la apuesta, o duda y haz que lo demuestren."),
   min: 2,
   max: 10,
   best: [2, 8],
@@ -32,14 +32,14 @@ export default {
   vibes: ["couples", "brain", "loud"],
   content: "auction.json",
   how: [
-    L("A topic comes up. The first player says how many they could name before the clock runs out.", "Surge um tema. O primeiro diz quantos consegue citar antes de o tempo acabar."),
-    L("The next player goes higher or says “prove it”.", "O próximo aumenta ou diz “então prova”."),
-    L("If you're challenged, start listing. Make your number for a point; fall short and your challenger gets it.", "Se mandarem provar, comece a citar. Se conseguir, o ponto é seu; se não, é de quem desafiou."),
+    L("A topic comes up. The first player says how many they can name before time runs out.", "Aparece um tema. Quem começa fala quantos consegue citar antes do tempo acabar.", "Sale un tema. Quien empieza dice cuántos puede nombrar antes de que se acabe el tiempo."),
+    L("The next player goes higher or says “prove it”.", "A próxima pessoa aumenta ou fala “então prova”.", "La siguiente persona sube el número o dice “demuéstralo”."),
+    L("If you're challenged, start listing. Hit your number and you score; fall short and your challenger does.", "Se duvidarem de você, comece a citar. Chegou no número, o ponto é seu. Se não, é de quem duvidou.", "Si dudan de ti, empieza a nombrar. Si llegas a tu número, el punto es tuyo; si no, de quien dudó."),
   ],
   options: [
-    { id: "seconds", label: L("Time to name them", "Tempo para citar"), default: 30, values: [20, 30, 45].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`) })) },
-    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade"), default: null },
-    { id: "categories", type: "categories", label: L("Topics", "Temas"), default: null },
+    { id: "seconds", label: L("Time to name them", "Tempo pra citar", "Tiempo para nombrarlos"), default: 30, values: [20, 30, 45].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`, `${n}s`) })) },
+    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade", "Dificultad"), default: null },
+    { id: "categories", type: "categories", label: L("Topics", "Temas", "Temas"), default: null },
   ],
 
   setup({ players, options, deck, rng }) {
@@ -51,7 +51,7 @@ export default {
   pending: () => [],
 
   view(s, seat) {
-    const topic = { t: "card", label: L("How many can you name?", "Quantos você consegue citar?"), text: s.item.prompt, big: true };
+    const topic = { t: "card", label: L("How many can you name?", "Quantos você consegue citar?", "¿Cuántos puedes nombrar?"), text: s.item.prompt, big: true };
     const turn = s.players[s.turn].name;
     const bidder = s.bidder == null ? null : s.players[s.bidder].name;
     switch (s.phase) {
@@ -60,15 +60,15 @@ export default {
         const amounts = s.bid ? RAISES.map((more) => s.bid + more) : OPENERS;
         return {
           blocks: [
-            { t: "eyebrow", text: s.bid ? L("{who} says {n}", "{who} diz {n}", { who: bidder, n: s.bid }) : L("Round {n} · {d}", "Rodada {n} · {d}", { n: s.round, d: levelName(s.item) }) },
+            { t: "eyebrow", text: s.bid ? L("{who} says {n}", "{who} falou {n}", "{who} dice {n}", { who: bidder, n: s.bid }) : L("Round {n} · {d}", "Rodada {n} · {d}", "Ronda {n} · {d}", { n: s.round, d: levelName(s.item) }) },
             topic,
-            { t: "title", text: s.bid ? L("{who}, higher or prove it?", "{who}, aumenta ou manda provar?", { who: turn }) : L("{who}, how many in {n} seconds?", "{who}, quantos em {n} segundos?", { who: turn, n: s.seconds }) },
+            { t: "title", text: s.bid ? L("{who}, higher or prove it?", "{who}, aumenta ou manda provar?", "{who}, ¿subes o pides pruebas?", { who: turn }) : L("{who}, how many in {n} seconds?", "{who}, quantos em {n} segundos?", "{who}, ¿cuántos en {n} segundos?", { who: turn, n: s.seconds }) },
             ...(mine
               ? [
-                  { t: "pick", do: "bid", by: s.turn, instant: true, layout: "trio", options: amounts.map((n) => ({ value: n, label: L(`${n}`, `${n}`) })) },
+                  { t: "pick", do: "bid", by: s.turn, instant: true, layout: "trio", options: amounts.map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
                   { t: "buttons", items: [s.bid
-                    ? { label: L("{who}, prove it!", "{who}, então prova!", { who: bidder }), do: { type: "challenge" }, by: s.turn, kind: "bad" }
-                    : { label: L("Different topic", "Outro tema"), do: { type: "swap" }, by: s.turn, kind: "quiet" }] },
+                    ? { label: L("{who}, prove it!", "{who}, então prova!", "¡Demuéstralo, {who}!", { who: bidder }), do: { type: "challenge" }, by: s.turn, kind: "bad" }
+                    : { label: L("Different topic", "Outro tema", "Otro tema"), do: { type: "swap" }, by: s.turn, kind: "quiet" }] },
                 ]
               : []),
           ],
@@ -78,23 +78,23 @@ export default {
         return {
           tone: "color",
           blocks: [
-            { t: "eyebrow", text: L("{who} isn't buying it", "{who} não acreditou", { who: turn }) },
-            { t: "title", big: true, text: L("{who}, name {n}", "{who}, cite {n}", { who: bidder, n: s.bid }) },
+            { t: "eyebrow", text: L("{who} isn't buying it", "{who} duvidou", "{who} no se lo cree", { who: turn }) },
+            { t: "title", big: true, text: L("{who}, name {n}", "{who}, cite {n}", "{who}, nombra {n}", { who: bidder, n: s.bid }) },
             topic,
-            { t: "text", text: L("{who} counts. The table settles arguments.", "{who} conta. A mesa resolve as dúvidas.", { who: turn }) },
-            { t: "buttons", items: [{ label: L("Start the clock", "Começar"), do: { type: "start" }, by: s.bidder, kind: "primary" }] },
+            { t: "text", text: L("{who} keeps count. The table settles arguments.", "{who} faz a contagem. Na dúvida, a mesa decide.", "{who} lleva la cuenta. Si hay dudas, decide la mesa.", { who: turn }) },
+            { t: "buttons", items: [{ label: L("Start the clock", "Começar", "Empezar"), do: { type: "start" }, by: s.bidder, kind: "primary" }] },
           ],
         };
       case "list":
         return {
           blocks: [
             { t: "timer", endsAt: s.endsAt, total: s.seconds },
-            { t: "title", big: true, text: L("{a} of {b}", "{a} de {b}", { a: s.got, b: s.bid }) },
+            { t: "title", big: true, text: L("{a} of {b}", "{a} de {b}", "{a} de {b}", { a: s.got, b: s.bid }) },
             { t: "card", text: s.item.prompt },
             { t: "buttons", items: [
-              { label: L("That counts", "Valeu"), do: { type: "count" }, by: s.turn, kind: "good" },
-              { label: L("Time's up", "Acabou o tempo"), do: { type: "short" }, by: s.turn, kind: "plain" },
-              ...(s.got ? [{ label: L("Take one back", "Tirar um"), do: { type: "uncount" }, by: s.turn, kind: "quiet" }] : []),
+              { label: L("That counts", "Essa valeu", "Esa vale"), do: { type: "count" }, by: s.turn, kind: "good" },
+              { label: L("Time's up", "Acabou o tempo", "Se acabó el tiempo"), do: { type: "short" }, by: s.turn, kind: "plain" },
+              ...(s.got ? [{ label: L("Take one back", "Tirar um", "Quitar uno"), do: { type: "uncount" }, by: s.turn, kind: "quiet" }] : []),
             ] },
           ],
         };
@@ -103,12 +103,12 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.made ? "confetti" : "boom" },
-            { t: "eyebrow", text: L("{a} of {b}", "{a} de {b}", { a: s.got, b: s.bid }) },
-            { t: "title", big: true, text: s.made ? L("{who} did it!", "{who} conseguiu!", { who: bidder }) : L("All talk, {who}", "Só papo, {who}", { who: bidder }) },
-            { t: "text", text: s.made ? L("{who} should have kept quiet.", "{who} devia ter ficado na sua.", { who: turn }) : L("{who} called it. Point taken.", "{who} percebeu o blefe e leva o ponto.", { who: turn }) },
+            { t: "eyebrow", text: L("{a} of {b}", "{a} de {b}", "{a} de {b}", { a: s.got, b: s.bid }) },
+            { t: "title", big: true, text: s.made ? L("{who} did it!", "{who} conseguiu!", "¡{who} lo logró!", { who: bidder }) : L("All talk, {who}", "Só papo, {who}", "Puro cuento, {who}", { who: bidder }) },
+            { t: "text", text: s.made ? L("{who} should have kept quiet.", "{who} devia ter ficado na sua.", "{who} debió guardar silencio.", { who: turn }) : L("{who} called it. Point taken.", "{who} sacou o blefe e leva o ponto.", "{who} notó el bluf y se lleva el punto.", { who: turn }) },
             { t: "card", text: s.item.prompt },
             scoreBlock(s),
-            { t: "buttons", items: [{ label: L("Next topic", "Próximo tema"), do: { type: "next" }, kind: "primary", open: true }] },
+            { t: "buttons", items: [{ label: L("Next topic", "Próximo tema", "Siguiente tema"), do: { type: "next" }, kind: "primary", open: true }] },
           ],
         };
     }

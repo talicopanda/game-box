@@ -21,8 +21,8 @@ function newRound(s, rng) {
 function card(s, seat) {
   const category = s.cats[s.item.category];
   return seat === s.fake
-    ? { t: "secret", tone: "bad", label: category, text: L("You're the fake", "Você é a farsa"), sub: L("You don't know what you're all drawing. Add a line that looks confident.", "Você não sabe o que estão desenhando. Faça um traço com cara de quem sabe.") }
-    : { t: "secret", label: category, text: s.item.word, sub: L("Prove you know it, without making it obvious to the fake.", "Mostre que sabe, sem deixar óbvio para a farsa.") };
+    ? { t: "secret", tone: "bad", label: category, text: L("You're the fake", "Só você não sabe", "Solo tú no lo sabes"), sub: L("Everyone else knows what you're drawing. Add a line that looks confident.", "Todo mundo sabe o que é o desenho. Faça um traço com cara de quem também sabe.", "Los demás saben qué es el dibujo. Haz un trazo como si tú también lo supieras.") }
+    : { t: "secret", label: category, text: s.item.word, sub: L("Prove you know it without making it obvious to the fake.", "Mostre que você sabe, sem entregar pra quem está fingindo.", "Demuestra que lo sabes, sin ponérselo fácil a quien está fingiendo.") };
 }
 
 function score(s) {
@@ -33,8 +33,8 @@ function score(s) {
 
 export default {
   id: "artist",
-  name: L("One-Line Artist", "Artista de um Traço"),
-  tagline: L("One drawing, one line each, one person faking it.", "Um desenho, um traço cada, alguém fingindo."),
+  name: L("One-Line Artist", "Um Traço Só", "Un solo trazo"),
+  tagline: L("Take turns adding one line to the same drawing. One person has no idea what it is. Find them.", "Cada um faz um traço no mesmo desenho. Uma pessoa não sabe o que é. Descubram quem.", "Cada quien agrega un trazo al mismo dibujo. Una persona no sabe qué es. Descubran quién."),
   min: 4,
   max: 10,
   best: [5, 8],
@@ -42,14 +42,14 @@ export default {
   vibes: ["bluff", "loud"],
   content: "sketch.json",
   how: [
-    L("Everyone knows what to draw, except one person, who only knows the category.", "Todos sabem o que desenhar, menos uma pessoa, que só conhece a categoria."),
-    L("Take turns adding one single line to the same drawing. Lift your finger and your turn is over.", "Um de cada vez, façam um único traço no mesmo desenho. Levantou o dedo, acabou a vez."),
-    L("Vote on who was faking. If you catch them, they can still win by naming the drawing.", "Votem em quem estava fingindo. Se for pega, a pessoa ainda vence se disser o que era."),
+    L("Everyone knows what to draw, except one person, who only knows the category.", "Todo mundo sabe o que desenhar, menos uma pessoa, que só recebe a categoria.", "Todos saben qué dibujar, menos una persona, que solo recibe la categoría."),
+    L("Take turns adding a single line to the same drawing. Lift your finger and your turn is over.", "Um de cada vez, façam um único traço no mesmo desenho. Levantou o dedo, acabou a vez.", "Por turnos, agreguen un solo trazo al mismo dibujo. Si levantas el dedo, se acaba tu turno."),
+    L("Vote on who was faking. If you catch them, they can still win by naming the drawing.", "Votem em quem estava fingindo. Se acertarem, essa pessoa ainda ganha se disser o que era o desenho.", "Voten por quien estaba fingiendo. Si aciertan, esa persona aún gana si dice qué era el dibujo."),
   ],
   options: [
-    { id: "laps", label: L("Lines each", "Traços por pessoa"), default: 2, values: [1, 2, 3].map((n) => ({ value: n, label: L(`${n}`, `${n}`) })) },
-    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade"), default: null },
-    { id: "categories", type: "categories", label: L("Drawings of", "Desenhos de"), default: null },
+    { id: "laps", label: L("Lines each", "Traços por pessoa", "Trazos por persona"), default: 2, values: [1, 2, 3].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
+    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade", "Dificultad"), default: null },
+    { id: "categories", type: "categories", label: L("Drawings of", "Desenhos de", "Dibujos de"), default: null },
   ],
 
   setup({ players, options, content, deck, rng }) {
@@ -66,26 +66,26 @@ export default {
 
   view(s, seat) {
     if (isVoting(s)) {
-      const vote = voteView(s, seat, L("Who was faking it?", "Quem estava fingindo?"));
+      const vote = voteView(s, seat, L("Who was faking it?", "Quem estava fingindo?", "¿Quién estaba fingiendo?"));
       return { ...vote, blocks: [{ t: "sketch", strokes: s.lines, players: true, small: true }, ...vote.blocks] };
     }
     switch (s.phase) {
       case "deal":
-        return { blocks: [card(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi"), do: { type: "seen" }, kind: "primary", peek: true }] }] };
+        return { blocks: [card(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi", "Entendido"), do: { type: "seen" }, kind: "primary", peek: true }] }] };
       case "draw": {
         const who = turn(s);
         return {
           steady: true,
           blocks: [
-            { t: "starter", seat: who, text: L("{who} draws line {a} of {b}", "{who} faz o traço {a} de {b}", { who: s.players[who].name, a: s.lines.length + 1, b: s.order.length * s.laps }) },
-            { t: "draw", do: "line", by: who, one: true, ink: s.players[who].color, base: s.lines, confirm: L("That's my line", "Esse é o meu traço") },
+            { t: "starter", seat: who, text: L("{who} draws line {a} of {b}", "{who} faz o traço {a} de {b}", "{who} hace el trazo {a} de {b}", { who: s.players[who].name, a: s.lines.length + 1, b: s.order.length * s.laps }) },
+            { t: "draw", do: "line", by: who, one: true, ink: s.players[who].color, base: s.lines, confirm: L("That's my line", "Esse é o meu traço", "Este es mi trazo") },
           ],
         };
       }
       case "talk":
         return {
           blocks: [
-            { t: "title", text: L("So. Who had no idea?", "E aí, quem não fazia ideia?") },
+            { t: "title", text: L("So. Who had no idea?", "E aí, quem não fazia a menor ideia?", "A ver, ¿quién no tenía ni idea?") },
             { t: "sketch", strokes: s.lines, players: true },
             { t: "order-line", seats: s.order },
             voteButtons(),
@@ -95,13 +95,13 @@ export default {
         return {
           tone: "color",
           blocks: [
-            { t: "eyebrow", text: L("Caught!", "Pegaram!") },
-            { t: "title", big: true, text: L("{who} was faking it", "{who} estava fingindo", { who: s.players[s.fake].name }) },
+            { t: "eyebrow", text: L("Caught!", "Pegaram!", "¡Acertaron!") },
+            { t: "title", big: true, text: L("{who} was faking it", "{who} estava fingindo", "{who} estaba fingiendo", { who: s.players[s.fake].name }) },
             { t: "sketch", strokes: s.lines, players: true, small: true },
-            { t: "text", text: L("One last chance: what was everybody drawing? Say it out loud.", "Última chance: o que todos estavam desenhando? Diga em voz alta.") },
+            { t: "text", text: L("One last chance: what was everybody drawing? Say it out loud.", "Última chance: o que todo mundo estava desenhando? Fale em voz alta.", "Última oportunidad: ¿qué estaban dibujando los demás? Dilo en voz alta.") },
             { t: "buttons", items: [
-              { label: L("They got it", "Acertou"), do: { type: "steal", value: true }, kind: "good" },
-              { label: L("Wrong", "Errou"), do: { type: "steal", value: false }, kind: "bad" },
+              { label: L("They got it", "Acertou", "Acertó"), do: { type: "steal", value: true }, kind: "good" },
+              { label: L("Wrong", "Errou", "Falló"), do: { type: "steal", value: false }, kind: "bad" },
             ] },
           ],
         };
@@ -112,12 +112,12 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: caught ? "confetti" : "boom" },
-            { t: "eyebrow", text: caught ? L("The artists win", "Os artistas venceram") : s.stolen ? L("{who} named it and wins", "{who} acertou e venceu", { who }) : L("{who} was the fake, and got away", "{who} era a farsa e escapou", { who }) },
+            { t: "eyebrow", text: caught ? L("The artists win", "Os artistas venceram", "Ganaron los artistas") : s.stolen ? L("{who} named it and wins", "{who} acertou o desenho e venceu", "{who} adivinó el dibujo y ganó", { who }) : L("{who} was the fake and got away with it", "{who} estava fingindo e escapou", "{who} estaba fingiendo y se salió con la suya", { who }) },
             { t: "title", big: true, text: s.item.word },
             { t: "sketch", strokes: s.lines, players: true, replay: true },
             ...ballotBlocks(s),
             scoreBlock(s),
-            { t: "buttons", items: [{ label: L("Next drawing", "Próximo desenho"), do: { type: "next" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Next drawing", "Próximo desenho", "Siguiente dibujo"), do: { type: "next" }, kind: "primary" }] },
           ],
         };
       }

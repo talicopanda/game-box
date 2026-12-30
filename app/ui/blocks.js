@@ -15,8 +15,8 @@ export const Person = ({ person, size }) => html`<span class="person"><${Face} p
 
 const allowed = (ctx, thing) => ctx.view.private || ctx.host || thing.open || (thing.by != null && thing.by === ctx.seat);
 const Waiting = ({ ctx, thing }) => html`<p class="hint">${thing?.by != null
-  ? _(`${ctx.players[thing.by].name} decides this one.`, `Quem decide é ${ctx.players[thing.by].name}.`)
-  : _(`${ctx.hostName ?? "The host"} moves things along.`, `Quem avança é ${ctx.hostName ?? "o anfitrião"}.`)}</p>`;
+  ? _(`${ctx.players[thing.by].name} decides this one.`, `Quem decide é ${ctx.players[thing.by].name}.`, `Decide ${ctx.players[thing.by].name}.`)
+  : _(`${ctx.hostName ?? "The host"} moves things along.`, `${ctx.hostName ?? "Quem criou a sala"} toca o jogo.`, `${ctx.hostName ?? "Quien abrió la sala"} lleva el juego.`)}</p>`;
 
 function Buttons({ block, ctx }) {
   const items = block.items.filter((item) => allowed(ctx, item));
@@ -25,7 +25,7 @@ function Buttons({ block, ctx }) {
   return html`<div class=${cx("foot", block.row && "row")}>
     ${items.map((item) => html`<button key=${JSON.stringify(item.do)} class=${cx("btn", item.kind)} disabled=${item.peek && !ctx.peeked}
       onClick=${() => { play("tap"); buzz(); ctx.act(item.do); }}>${tx(item.label)}</button>`)}
-    ${items.some((item) => item.peek) && !ctx.peeked && html`<p class="hint">${_("Tap the card first", "Toque na carta primeiro")}</p>`}
+    ${items.some((item) => item.peek) && !ctx.peeked && html`<p class="hint">${_("Tap the card first", "Primeiro, toque na carta", "Primero toca la carta")}</p>`}
   </div>`;
 }
 
@@ -39,7 +39,7 @@ function Secret({ block, ctx }) {
   const flip = () => { setOpen(!open); play("flip"); buzz(); if (!open) ctx.onPeek?.(); };
   return html`<button ref=${card} class=${cx("flip", open && "open")} onClick=${flip} aria-expanded=${open}>
     <span class="flip-in">
-      <span class="flip-back" aria-hidden=${open}><span class="flip-eye">👀</span><b>${_("Tap to look", "Toque para ver")}</b><small>${_("Tap again to hide", "Toque de novo para esconder")}</small></span>
+      <span class="flip-back" aria-hidden=${open}><span class="flip-eye">👀</span><b>${_("Tap to peek", "Toque pra ver", "Toca para ver")}</b><small>${_("Tap again to hide", "Toque de novo pra esconder", "Toca otra vez para taparla")}</small></span>
       <span class=${cx("flip-front", open && block.tone)} aria-hidden=${!open}>${open && html`
         ${block.icon && html`<${RoleIcon} role=${block.icon} />`}
         <small>${tx(block.label)}</small><strong class=${cx(block.huge && "huge", tx(block.text).length > 26 && "long")}>${tx(block.text)}</strong>${block.sub && html`<span>${rich(block.sub)}</span>`}`}
@@ -104,7 +104,7 @@ function Input({ block, ctx }) {
     ${values.map((value, i) => html`<input key=${i} value=${value} onInput=${(event) => set(i, event.currentTarget.value)} maxlength=${block.max} placeholder=${placeholder(i)} aria-label=${placeholder(i)}
       inputmode=${numeric ? "numeric" : "text"} enterkeyhint=${i < count - 1 ? "next" : "done"} autocomplete="off" autocorrect="off" spellcheck="false"
       onKeyDown=${(event) => { if (event.key === "Enter" && i < count - 1) { event.preventDefault(); event.currentTarget.nextElementSibling?.focus(); } }} />`)}
-    ${block.hints && html`<button type="button" class="btn quiet small" onClick=${suggest} disabled=${values.every((v) => v.trim())}>${_("Give me an idea", "Me dê uma ideia")}</button>`}
+    ${block.hints && html`<button type="button" class="btn quiet small" onClick=${suggest} disabled=${values.every((v) => v.trim())}>${_("Give me an idea", "Me dá uma ideia", "Dame una idea")}</button>`}
     <div class="foot"><button class="btn primary" disabled=${!ready}>${tx(block.confirm)}</button></div>
   </form>`;
 }
@@ -216,7 +216,7 @@ function Order({ block, ctx }) {
         // On long lists only the grip drags, so the page can still be scrolled.
         const short = ids.length <= 7;
         return html`<div key=${item.id} class=${cx("order-item", held && "held", short && "grab")} style=${`transform:translateY(${y}px);--c:${COLORS[ctx.players[item.seat].color]}`}
-          tabindex="0" role="button" aria-label=${`${ids.indexOf(item.id) + 1}. ${ctx.players[item.seat].name}. ${_("Use arrow keys to move", "Use as setas para mover")}`} onKeyDown=${(event) => keys(event, item.id)} ...${short ? grab : {}}>
+          tabindex="0" role="button" aria-label=${`${ids.indexOf(item.id) + 1}. ${ctx.players[item.seat].name}. ${_("Use the arrow keys to move", "Use as setas pra mover", "Usa las flechas para mover")}`} onKeyDown=${(event) => keys(event, item.id)} ...${short ? grab : {}}>
           <${Person} person=${ctx.players[item.seat]} />${item.note && html`<small>${tx(item.note)}</small>`}<span class="grip grab" aria-hidden="true" ...${short ? {} : grab}></span>
         </div>`;
       })}
@@ -248,7 +248,7 @@ export function Timer({ block, ctx }) {
   }, [block.endsAt]);
   const whole = Math.ceil(seconds);
   return html`<div class=${cx("timer", whole <= 5 && "hot")} role="timer" style=${`--left:${Math.min(1, seconds / block.total)}`}>
-    <span>${whole > 0 ? (block.total > 60 ? `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}` : whole) : _("Time!", "Tempo!")}</span><i></i>
+    <span>${whole > 0 ? (block.total > 60 ? `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}` : whole) : _("Time!", "Acabou!", "¡Tiempo!")}</span><i></i>
   </div>`;
 }
 
@@ -324,7 +324,7 @@ const VIEWS = {
     return html`<ul class="bars">${block.items.map((item) => html`<li style=${`--w:${item.count / top};--c:${item.seat != null ? COLORS[ctx.players[item.seat].color] : "#bbb"}`}>
       <span class="bar">${label(ctx, item)}<b>${item.count}</b></span><span class="voters">${item.voters.map((seat) => html`<${Face} person=${ctx.players[seat]} size="xs" />`)}</span></li>`)}</ul>`;
   },
-  scores: ({ block, ctx }) => html`<details class="scores" open=${block.items.length <= 8}><summary>${_("Scores", "Placar")}</summary><ul>${block.items.map((item) => html`<li key=${item.seat}><${Person} person=${ctx.players[item.seat]} size="s" />${item.delta > 0 && html`<em>+${item.delta}</em>`}<b>${item.score}</b></li>`)}</ul></details>`,
+  scores: ({ block, ctx }) => html`<details class="scores" open=${block.items.length <= 8}><summary>${_("Scores", "Placar", "Marcador")}</summary><ul>${block.items.map((item) => html`<li key=${item.seat}><${Person} person=${ctx.players[item.seat]} size="s" />${item.delta > 0 && html`<em>+${item.delta}</em>`}<b>${item.score}</b></li>`)}</ul></details>`,
   podium: ({ block, ctx }) => html`<ol class="podium">${block.items.map((item) => {
     const place = 1 + block.items.filter((other) => other.score > item.score).length;
     return html`<li key=${item.seat} class=${place === 1 && item.score > 0 ? "win" : ""}><i>${place}</i><${Person} person=${ctx.players[item.seat]} /><b>${item.score}</b></li>`;
@@ -338,14 +338,14 @@ const VIEWS = {
     ${[[block.a, block.la, "good"], [block.b, block.lb, "bad"]].map(([n, text, kind]) => n > 0 && html`<span class=${kind} style=${`flex:${n}`}><b>${n}</b> ${tx(text)}</span>`)}</div></div>`,
   teams: ({ block, ctx }) => html`<div class="teams">${block.items.map((team) => html`<div class=${cx("team", `tint-${team.tint}`, team.win && "win")}><header><b>${tx(team.name)}</b>${team.score != null && html`<strong>${team.score}</strong>`}</header>
     <div>${team.seats.map((seat) => html`<${Person} person=${ctx.players[seat]} size="xs" />`)}</div></div>`)}</div>`,
-  hearts: ({ block }) => html`<p class="hearts"><span>${tx(block.text)}</span><span role="img" aria-label=${_(`${block.n} of ${block.of} lives`, `${block.n} de ${block.of} vidas`)}>${Array.from({ length: block.of }, (_v, i) => html`<i class=${i < block.n ? "" : "gone"}>♥</i>`)}</span></p>`,
+  hearts: ({ block }) => html`<p class="hearts"><span>${tx(block.text)}</span><span role="img" aria-label=${_(`${block.n} of ${block.of} lives`, `${block.n} de ${block.of} vidas`, `${block.n} de ${block.of} vidas`)}>${Array.from({ length: block.of }, (_v, i) => html`<i class=${i < block.n ? "" : "gone"}>♥</i>`)}</span></p>`,
   scale: ({ block }) => html`<div class="scale"><b>${tx(block.title)}</b><div><span><i>1</i>${tx(block.low)}</span><span>${tx(block.high)}<i>100</i></span></div></div>`,
   numbers: ({ block, ctx }) => html`<ol class="numbers">${block.items.map((item, i) => html`<li key=${`${item.seat}-${i}`} class=${cx(item.n != null && "up", item.bad && "bad")}><${Person} person=${ctx.players[item.seat]} size="s" />${item.note && html`<small>${tx(item.note)}</small>`}<b>${item.n ?? "?"}</b></li>`)}</ol>`,
   answers: ({ block, ctx }) => html`<ul class="answers">${block.items.map((item) => html`<li key=${item.seat}><${Person} person=${ctx.players[item.seat]} size="s" /><p>${tx(item.text)}</p></li>`)}</ul>`,
   path: ({ block }) => html`<ol class="path">${block.items.map((item) => html`<li>${tx(item)}</li>`)}</ol>`,
   matches: ({ block, ctx }) => html`<ul class="matches">${block.items.map((item) => html`<li>
     ${[item.a, item.b].map((text, side) => html`<div class=${item.picks.includes(side) ? "on" : ""}><span>${tx(text)}</span><span class="faces">${[0, 1].filter((seat) => item.picks[seat] === side).map((seat) => html`<${Face} person=${ctx.players[seat]} size="s" />`)}</span></div>`)}
-    ${item.fooled.length > 0 && html`<small>${item.fooled.length === 2 ? _("You both got this wrong", "Os dois erraram esta") : _(`${ctx.players[item.fooled[0]].name} didn't see that coming`, `${ctx.players[item.fooled[0]].name} não esperava por essa`)}</small>`}</li>`)}</ul>`,
+    ${item.fooled.length > 0 && html`<small>${item.fooled.length === 2 ? _("You both missed this one", "Ninguém acertou essa", "Nadie acertó esta") : _(`${ctx.players[item.fooled[0]].name} didn't see that coming`, `${ctx.players[item.fooled[0]].name} não esperava por essa`, `${ctx.players[item.fooled[0]].name} no se lo esperaba`)}</small>`}</li>`)}</ul>`,
   chips: ({ block }) => html`<ul class="wordlist">${block.items.map((item) => html`<li>${tx(item)}</li>`)}</ul>`,
   crown: ({ block, ctx }) => html`<div class=${cx("crown", block.plain && "plain")}>${block.seats.map((seat) => html`<span>${!block.plain && html`<i aria-hidden="true">👑</i>`}<${Face} person=${ctx.players[seat]} size="xl" /></span>`)}</div>`,
   embers: ({ block }) => html`<p class="embers"><span aria-hidden="true">${"🔥".repeat(block.level)}</span> ${tx(block.text)}</p>`,

@@ -1,32 +1,33 @@
 // Small helpers shared by every game. Everything here is pure.
 
-// All copy is a { en, pt } pair, resolved on the device that shows it, so people
+// All copy is { en, pt, es }, resolved on the device that shows it, so people
 // in the same room can each read the game in their own language.
-export function L(en, pt, vars) {
-  if (!vars) return { en, pt };
+export function L(en, pt, es, vars) {
+  if (!vars) return { en, pt, es };
   const fill = (template, lang) =>
     template.replace(/\{(\w+)\}/g, (match, key) => {
       const value = vars[key];
       if (value == null) return match;
       return typeof value === "object" ? value[lang] ?? value.en : String(value);
     });
-  return { en: fill(en, "en"), pt: fill(pt, "pt") };
+  return { en: fill(en, "en"), pt: fill(pt, "pt"), es: fill(es, "es") };
 }
 
 // Card difficulty. Items in a content file carry the number as `level`.
 export const LEVELS = [
-  { id: 1, name: L("Easy", "Fácil") },
-  { id: 2, name: L("Medium", "Médio") },
-  { id: 3, name: L("Hard", "Difícil") },
+  { id: 1, name: L("Easy", "Fácil", "Fácil") },
+  { id: 2, name: L("Medium", "Médio", "Medio") },
+  { id: 3, name: L("Hard", "Difícil", "Difícil") },
 ];
 export const levelName = (item) => LEVELS.find((level) => level.id === item.level).name;
 
 export function names(state, seats) {
   const list = seats.map((seat) => state.players[seat].name);
-  if (list.length < 2) return L(list[0] ?? "", list[0] ?? "");
+  if (list.length < 2) return L(list[0] ?? "", list[0] ?? "", list[0] ?? "");
   const head = list.slice(0, -1).join(", ");
   const last = list[list.length - 1];
-  return L(`${head} and ${last}`, `${head} e ${last}`);
+  const y = /^h?[ií](?!e)/i.test(last) ? "e" : "y"; // "Ana e Inés"
+  return L(`${head} and ${last}`, `${head} e ${last}`, `${head} ${y} ${last}`);
 }
 
 export function shuffle(items, rng = Math.random) {
@@ -85,4 +86,4 @@ export function scoreBlock(state) {
   };
 }
 
-export const ORDINAL = [L("first", "primeiro"), L("second", "segundo"), L("third", "terceiro")];
+export const ORDINAL = [L("first", "primeiro", "primero"), L("second", "segundo", "segundo"), L("third", "terceiro", "tercero")];

@@ -13,16 +13,16 @@ function newRound(s) {
 export const hits = (s, seat) => range(ROUND).filter((i) => s.taps[seat][ROUND + i] === s.taps[1 - seat][i]).length;
 
 const VERDICTS = [
-  [12, L("Get out of each other's heads.", "Saiam da cabeça um do outro.")],
-  [9, L("You've been paying attention.", "Vocês andam prestando atenção.")],
-  [6, L("Plenty left to find out. Good.", "Ainda há muito a descobrir. Que bom.")],
-  [0, L("So… have you two met?", "Então… vocês já se conhecem?")],
+  [12, L("Get out of each other's heads.", "Vocês leem pensamento. Dá até medo.", "Se leen la mente. Da un poco de miedo.")],
+  [9, L("You've been paying attention.", "Dá pra ver que vocês prestam atenção.", "Se nota que se prestan atención.")],
+  [6, L("Plenty left to find out. Good.", "Ainda tem muito pra descobrir. Que bom.", "Queda mucho por descubrir. Qué bueno.")],
+  [0, L("So… have you two met?", "Então… vocês já se conheciam?", "Entonces… ¿ya se conocían?")],
 ];
 
 export default {
   id: "peas",
-  name: L("Two Peas", "Unha e Carne"),
-  tagline: L("Twelve quick taps. One of you is about to be surprised.", "Doze toques rápidos. Alguém vai se surpreender."),
+  name: L("Two Peas", "Unha e Carne", "Uña y carne"),
+  tagline: L("This or that, twelve times each. Then guess what the other one picked and see how well you know them.", "Isso ou aquilo, doze vezes cada um. Depois, chute o que a outra pessoa escolheu.", "Esto o aquello, doce veces cada quien. Después adivina qué eligió la otra persona."),
   min: 2,
   max: 2,
   best: [2, 2],
@@ -30,11 +30,11 @@ export default {
   vibes: ["couples"],
   content: "peas.json",
   how: [
-    L("Six either-or questions. Tap your honest answer.", "Seis perguntas de isto ou aquilo. Toque na sua resposta sincera."),
-    L("Then the same six again, as the other person.", "Depois as mesmas seis, respondendo como a outra pessoa."),
-    L("Swap, compare, and start explaining yourselves.", "Troquem, comparem e comecem a se explicar."),
+    L("Six either-or questions. Tap your honest answer.", "Seis perguntas de isso ou aquilo. Toque na sua resposta sincera.", "Seis preguntas de esto o aquello. Toca tu respuesta sincera."),
+    L("Then the same six again, answering as the other person.", "Depois, as mesmas seis, respondendo como a outra pessoa.", "Luego, las mismas seis, respondiendo como la otra persona."),
+    L("Compare, and start explaining yourselves.", "Comparem e comecem a se explicar.", "Comparen y empiecen a dar explicaciones."),
   ],
-  options: [{ id: "categories", type: "categories", label: L("Questions", "Perguntas"), default: null }],
+  options: [{ id: "categories", type: "categories", label: L("Questions", "Perguntas", "Preguntas"), default: null }],
 
   setup({ players, deck }) {
     const s = { players, deck, pos: 0, round: 0, total: 0 };
@@ -45,8 +45,8 @@ export default {
   pending: (s) => (s.phase === "answer" ? [0, 1].filter((seat) => s.taps[seat].length < steps) : []),
 
   finale: (s) => [
-    { t: "eyebrow", text: L("That's a wrap", "Fim de jogo") },
-    { t: "title", big: true, text: L("You read each other right {n} times", "Vocês se acertaram {n} vezes", { n: s.total }) },
+    { t: "eyebrow", text: L("That's a wrap", "Fim de jogo", "Fin del juego") },
+    { t: "title", big: true, text: L("You read each other right {n} times", "Palpites certos: {n}", "Respuestas acertadas: {n}", { n: s.total }) },
   ],
 
   view(s, seat) {
@@ -57,8 +57,8 @@ export default {
       return {
         sub: String(step), steady: step % ROUND > 0,
         blocks: [
-          { t: "eyebrow", text: L("{a} of {b}", "{a} de {b}", { a: (step % ROUND) + 1, b: ROUND }) },
-          { t: "title", big: true, text: step < ROUND ? L("You", "Você") : L("Now as {who}", "Agora como {who}", { who: other }) },
+          { t: "eyebrow", text: L("{a} of {b}", "{a} de {b}", "{a} de {b}", { a: (step % ROUND) + 1, b: ROUND }) },
+          { t: "title", big: true, text: step < ROUND ? L("You", "Você", "Tú") : L("Now as {who}", "Agora você é {who}", "Ahora eres {who}", { who: other }) },
           { t: "pick", do: "tap", instant: true, layout: "duo", options: [{ value: 0, label: card.a }, { value: 1, label: card.b }] },
         ],
       };
@@ -68,14 +68,14 @@ export default {
       tone: "color",
       blocks: [
         { t: "fx", kind: scores[0] + scores[1] >= 9 ? "confetti" : "none" },
-        { t: "title", big: true, text: L("{n} out of 12", "{n} de 12", { n: scores[0] + scores[1] }) },
+        { t: "title", big: true, text: L("{n} out of 12", "{n} de 12", "{n} de 12", { n: scores[0] + scores[1] }) },
         { t: "text", text: VERDICTS.find(([min]) => scores[0] + scores[1] >= min)[1] },
-        { t: "note", text: L("**{a}** read {b} right {x}/6. **{b}** read {a} right {y}/6.", "**{a}** acertou {x}/6 sobre {b}. **{b}** acertou {y}/6 sobre {a}.", { a: s.players[0].name, b: s.players[1].name, x: scores[0], y: scores[1] }) },
+        { t: "note", text: L("**{a}** read {b} right {x}/6. **{b}** read {a} right {y}/6.", "**{a}** acertou {x}/6 sobre {b}. **{b}** acertou {y}/6 sobre {a}.", "**{a}** acertó {x}/6 sobre {b}. **{b}** acertó {y}/6 sobre {a}.", { a: s.players[0].name, b: s.players[1].name, x: scores[0], y: scores[1] }) },
         { t: "matches", items: s.cards.map((card, i) => ({
           a: card.a, b: card.b, picks: [s.taps[0][i], s.taps[1][i]],
           fooled: [0, 1].filter((guesser) => s.taps[guesser][ROUND + i] !== s.taps[1 - guesser][i]),
         })) },
-        { t: "buttons", items: [{ label: L("Six more", "Mais seis"), do: { type: "next" }, kind: "primary" }] },
+        { t: "buttons", items: [{ label: L("Six more", "Mais seis", "Seis más"), do: { type: "next" }, kind: "primary" }] },
       ],
     };
   },

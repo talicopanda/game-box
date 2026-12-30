@@ -24,13 +24,13 @@ const quoted = (s) => {
   const list = s.trail.at(-1).map((word) => `“${word}”`);
   const last = list.at(-1);
   const head = list.slice(0, -1).join(", ");
-  return L(`${head} and ${last}`, `${head} e ${last}`);
+  return L(`${head} and ${last}`, `${head} e ${last}`, `${head} ${/^“h?[ií](?!e)/i.test(last) ? "e" : "y"} ${last}`);
 };
 
 export default {
   id: "meld",
-  name: L("Mind Meld", "Telepatia"),
-  tagline: L("Start miles apart. Land on the same word.", "Comecem longe. Cheguem à mesma palavra."),
+  name: L("Mind Meld", "Telepatia", "Telepatía"),
+  tagline: L("Everyone says a word at once. Use those words to find a link, and repeat until you all say the same one.", "Todo mundo fala uma palavra ao mesmo tempo. Achem uma ligação e repitam até falarem a mesma.", "Todos dicen una palabra a la vez. Busquen una conexión y repitan hasta decir la misma."),
   min: 2,
   max: 4,
   best: [2, 3],
@@ -38,9 +38,9 @@ export default {
   vibes: ["couples", "team"],
   content: "fishbowl.json",
   how: [
-    L("Everyone secretly writes any word at all. Reveal them together.", "Cada um escreve uma palavra qualquer em segredo. Revelem juntos."),
-    L("Now everyone writes the word that connects the ones on the table. “Beach” and “night” might both lead to “moon”.", "Agora cada um escreve a palavra que liga as que estão na mesa. “Praia” e “noite” podem levar a “lua”."),
-    L("Keep going until you all write the same thing. No hints, no repeats.", "Continuem até todos escreverem a mesma coisa. Sem dicas, sem repetir."),
+    L("Everyone secretly writes a word, any word. Then you see them all at once.", "Cada um escreve uma palavra em segredo, qualquer uma. Depois todas aparecem juntas.", "Cada quien escribe en secreto una palabra, la que sea. Luego aparecen todas juntas."),
+    L("Now everyone writes a word that connects them all. “Beach” and “night” might both lead to “moon”.", "Agora cada um escreve uma palavra que ligue todas elas. “Praia” e “noite” podem levar a “lua”.", "Ahora cada quien escribe una palabra que las conecte. “Playa” y “noche” pueden llevar a “luna”."),
+    L("Keep going until you all write the same thing. No hints, no repeats.", "Continuem até todo mundo escrever a mesma. Sem dar dica, sem repetir palavra.", "Sigan hasta que todos escriban la misma. Sin dar pistas ni repetir palabras."),
   ],
   options: [],
 
@@ -52,15 +52,15 @@ export default {
 
   pending: (s) => (s.phase === "write" ? missing(s.words, everyone(s)) : []),
   aside: (s) => [
-    { t: "eyebrow", text: L("Try {n}", "Tentativa {n}", { n: s.trail.length + 1 }) },
-    { t: "title", text: s.trail.length ? L("What connects {w}?", "O que liga {w}?", { w: quoted(s) }) : L("Any word at all.", "Qualquer palavra.") },
+    { t: "eyebrow", text: L("Try {n}", "Tentativa {n}", "Intento {n}", { n: s.trail.length + 1 }) },
+    { t: "title", text: s.trail.length ? L("What connects {w}?", "O que liga {w}?", "¿Qué conecta {w}?", { w: quoted(s) }) : L("Any word at all.", "Qualquer palavra.", "La palabra que sea.") },
   ],
 
   finale: (s) => [
     { t: "fx", kind: s.matches ? "confetti" : "none" },
-    { t: "eyebrow", text: L("Minds melded", "Mentes conectadas") },
-    { t: "title", big: true, text: s.matches === 1 ? L("1 match", "1 sintonia") : L("{n} matches", "{n} sintonias", { n: s.matches }) },
-    ...(s.matches ? [{ t: "text", text: s.best === 1 ? L("Best: first try. Suspicious.", "Recorde: de primeira. Suspeito.") : L("Best: {n} tries.", "Recorde: {n} tentativas.", { n: s.best }) }] : []),
+    { t: "eyebrow", text: L("Minds melded", "Mentes conectadas", "Mentes conectadas") },
+    { t: "title", big: true, text: s.matches === 1 ? L("1 match", "1 conexão", "1 conexión") : L("{n} matches", "{n} conexões", "{n} conexiones", { n: s.matches }) },
+    ...(s.matches ? [{ t: "text", text: s.best === 1 ? L("Best: first try. Suspicious.", "Recorde: de primeira. Suspeito.", "Récord: al primer intento. Sospechoso.") : L("Best: {n} tries.", "Recorde: {n} tentativas.", "Récord: {n} intentos.", { n: s.best }) }] : []),
   ],
 
   view(s, seat) {
@@ -69,22 +69,22 @@ export default {
         const first = !s.trail.length;
         return {
           blocks: [
-            { t: "eyebrow", text: L("Try {n}", "Tentativa {n}", { n: s.trail.length + 1 }) },
-            { t: "title", text: first ? L("Write any word. The first one in your head.", "Escreva qualquer palavra. A primeira que vier.") : L("What connects {w}?", "O que liga {w}?", { w: quoted(s) }) },
-            { t: "input", do: "word", max: 24, placeholder: L("One word", "Uma palavra"), confirm: L("Lock it in", "Confirmar"), hints: first ? s.ideas.slice(seat * 6, seat * 6 + 6) : undefined },
+            { t: "eyebrow", text: L("Try {n}", "Tentativa {n}", "Intento {n}", { n: s.trail.length + 1 }) },
+            { t: "title", text: first ? L("Write any word. The first one that comes to mind.", "Escreva qualquer palavra. A primeira que vier à cabeça.", "Escribe cualquier palabra. La primera que se te ocurra.") : L("What connects {w}?", "O que liga {w}?", "¿Qué conecta {w}?", { w: quoted(s) }) },
+            { t: "input", do: "word", max: 24, placeholder: L("One word", "Uma palavra", "Una palabra"), confirm: L("Lock it in", "Confirmar", "Confirmar"), hints: first ? s.ideas.slice(seat * 6, seat * 6 + 6) : undefined },
           ],
         };
       }
       case "reveal":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Try {n}", "Tentativa {n}", { n: s.trail.length }) },
-            { t: "title", big: true, text: L("Not yet", "Ainda não") },
+            { t: "eyebrow", text: L("Try {n}", "Tentativa {n}", "Intento {n}", { n: s.trail.length }) },
+            { t: "title", big: true, text: L("Not yet", "Ainda não", "Todavía no") },
             answers(s, s.trail.at(-1)),
-            ...(s.trail.length > 1 ? [{ t: "text", text: L("Already used:", "Já usadas:") }, { t: "chips", items: s.trail.slice(0, -1).flat() }] : []),
+            ...(s.trail.length > 1 ? [{ t: "text", text: L("Already used:", "Já usadas:", "Ya usadas:") }, { t: "chips", items: s.trail.slice(0, -1).flat() }] : []),
             { t: "buttons", items: [
-              { label: L("Go again", "De novo"), do: { type: "again" }, kind: "primary" },
-              { label: L("Close enough, count it", "Foi quase, vale"), do: { type: "count" }, kind: "quiet" },
+              { label: L("Go again", "Tentar de novo", "Intentar otra vez"), do: { type: "again" }, kind: "primary" },
+              { label: L("Close enough, count it", "Quase igual, vale", "Casi igual, cuenta"), do: { type: "count" }, kind: "quiet" },
             ] },
           ],
         };
@@ -93,11 +93,11 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: "confetti" },
-            { t: "eyebrow", text: s.trail.length === 1 ? L("First try!", "De primeira!") : L("In {n} tries", "Em {n} tentativas", { n: s.trail.length }) },
-            { t: "title", big: true, text: s.close ? L("Close enough!", "Foi quase, valeu!") : s.trail.at(-1)[0] },
-            { t: "text", text: L("How you got there:", "O caminho até aqui:") },
+            { t: "eyebrow", text: s.trail.length === 1 ? L("First try!", "De primeira!", "¡Al primer intento!") : L("In {n} tries", "Em {n} tentativas", "En {n} intentos", { n: s.trail.length }) },
+            { t: "title", big: true, text: s.close ? L("Close enough!", "Quase igual, valeu!", "¡Casi igual, cuenta!") : s.trail.at(-1)[0] },
+            { t: "text", text: L("How you got there:", "O caminho até aqui:", "El camino hasta aquí:") },
             { t: "path", items: s.trail.map((words) => words.join(" · ")) },
-            { t: "buttons", items: [{ label: L("New words", "Novas palavras"), do: { type: "fresh" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("New words", "Novas palavras", "Palabras nuevas"), do: { type: "fresh" }, kind: "primary" }] },
           ],
         };
     }

@@ -28,12 +28,12 @@ function openStage(s, rng) {
   go(s, "stage");
 }
 
-const planBlock = (s) => ({ t: "path", items: s.plan.map((id, i) => L("{s}: {i}", "{s}: {i}", { s: s.stages[i].name, i: idea(s, i, id) })) });
+const planBlock = (s) => ({ t: "path", items: s.plan.map((id, i) => L("{s}: {i}", "{s}: {i}", "{s}: {i}", { s: s.stages[i].name, i: idea(s, i, id) })) });
 
 export default {
   id: "date",
-  name: L("Date Night Draft", "Rolê a Dois"),
-  tagline: L("Choose in secret. Whatever overlaps is your next date.", "Escolham em segredo. O que coincidir vira o próximo encontro."),
+  name: L("Date Night Draft", "Rolê a Dois", "Plan de dos"),
+  tagline: L("You each pick date ideas in secret, step by step. Where you overlap becomes your plan.", "Cada um escolhe ideias de date em segredo, etapa por etapa. O que coincidir vira o plano de vocês.", "Cada quien elige ideas para una cita en secreto, paso a paso. Donde coincidan, ese es el plan."),
   min: 2,
   max: 2,
   best: [2, 2],
@@ -41,13 +41,13 @@ export default {
   vibes: ["couples"],
   content: "date.json",
   how: [
-    L("For each part of the evening you get four ideas. Secretly pick the two you like most.", "Para cada parte da noite há quatro ideias. Escolha em segredo as duas de que mais gosta."),
-    L("Where you agree, it's locked in. Where you don't, plead your case or let the coin decide.", "Onde vocês concordarem, está fechado. Onde não, defendam sua ideia ou joguem a moeda."),
-    L("You end up with an actual plan. Pick a day before you put the phone away.", "No fim, há um plano de verdade. Marquem o dia antes de guardar o celular."),
+    L("For each part of the evening you get four ideas. Secretly pick the two you like most.", "Cada parte da noite tem quatro ideias. Escolha em segredo as duas que mais te animam.", "Cada parte de la noche tiene cuatro ideas. Elige en secreto las dos que más te gusten."),
+    L("Where you agree, it's locked in. Where you don't, plead your case or let the coin decide.", "Coincidiu? Fechado. Se não, cada um defende a sua ideia ou a moeda decide.", "¿Coinciden? Queda cerrado. Si no, defiendan su idea o que decida la moneda."),
+    L("You end up with an actual plan. Pick a day before you put the phone away.", "No fim, vocês têm um plano de verdade. Marquem o dia antes de guardar o celular.", "Al final tienen un plan de verdad. Pongan fecha antes de guardar el celular."),
   ],
   options: [{
-    id: "at", label: L("Tonight we're", "A ideia é"), default: "out",
-    values: [{ value: "out", label: L("Going out", "Sair") }, { value: "in", label: L("Staying in", "Ficar em casa") }],
+    id: "at", label: L("Tonight we're", "A ideia é", "La idea es"), default: "out",
+    values: [{ value: "out", label: L("Going out", "Sair", "Salir") }, { value: "in", label: L("Staying in", "Ficar em casa", "Quedarse en casa") }],
   }],
 
   setup({ players, options, content, rng }) {
@@ -59,8 +59,8 @@ export default {
   pending: (s) => (s.phase === "choose" ? [0, 1].filter((seat) => s.picks[seat].length < s.stages.length) : []),
 
   finale: (s) => [
-    { t: "eyebrow", text: L("Your plan", "O plano de vocês") },
-    { t: "title", big: true, text: s.plan.length ? L("It's a date", "Está marcado") : L("Another time, then", "Fica para a próxima") },
+    { t: "eyebrow", text: L("Your plan", "O plano de vocês", "Su plan") },
+    { t: "title", big: true, text: s.plan.length ? L("It's a date", "Encontro marcado", "Cita confirmada") : L("Another time, then", "Fica pra próxima", "Otra vez será") },
     ...(s.plan.length ? [planBlock(s)] : []),
   ],
 
@@ -71,9 +71,9 @@ export default {
         return {
           sub: String(stage),
           blocks: [
-            { t: "eyebrow", text: L("Part {a} of {b}", "Parte {a} de {b}", { a: stage + 1, b: s.stages.length }) },
+            { t: "eyebrow", text: L("Part {a} of {b}", "Parte {a} de {b}", "Parte {a} de {b}", { a: stage + 1, b: s.stages.length }) },
             { t: "title", text: s.stages[stage].name },
-            { t: "pick", do: "pick", many: 2, layout: "list", hint: L("Pick two.", "Escolha duas."), options: s.menu[stage].map((item) => ({ value: item.id, label: item.idea })), confirm: L("These two", "Estas duas") },
+            { t: "pick", do: "pick", many: 2, layout: "list", hint: L("Pick two.", "Escolha duas.", "Elige dos."), options: s.menu[stage].map((item) => ({ value: item.id, label: item.idea })), confirm: L("These two", "Essas duas", "Estas dos") },
           ],
         };
       }
@@ -86,18 +86,18 @@ export default {
             blocks: [
               { t: "fx", kind: "tap" },
               { t: "eyebrow", text: name },
-              { t: "title", big: true, text: L("You both said", "Vocês dois disseram") },
+              { t: "title", big: true, text: L("You both picked", "Nisso vocês concordam", "En esto coinciden") },
               { t: "card", text: idea(s, stage, s.locked), big: true },
-              { t: "buttons", items: [{ label: L("Lock it in", "Fechado"), do: { type: "keep" }, kind: "primary" }] },
+              { t: "buttons", items: [{ label: L("Lock it in", "Confirmar", "Confirmar"), do: { type: "keep" }, kind: "primary" }] },
             ],
           };
         }
         return {
           blocks: [
             { t: "eyebrow", text: name },
-            { t: "title", text: L("Not one thing in common. Twenty seconds each to sell yours.", "Nada em comum. Vinte segundos para cada um vender a sua ideia.") },
-            { t: "pick", do: "settle", layout: "list", confirm: L("We agree on this", "Fechamos nesta"), options: s.menu[stage].map((item) => ({ value: item.id, label: item.idea, sub: s.players[s.picks[0][stage].includes(item.id) ? 0 : 1].name })) },
-            { t: "buttons", items: [{ label: L("Flip a coin", "Jogar a moeda"), do: { type: "flip" }, kind: "quiet" }] },
+            { t: "title", text: L("Not one thing in common. Twenty seconds each to sell yours.", "Nada em comum. Vinte segundos pra cada um vender a sua ideia.", "Nada en común. Veinte segundos para que cada quien venda su idea.") },
+            { t: "pick", do: "settle", layout: "list", confirm: L("We agree on this", "Fechamos nessa", "Nos quedamos con esta"), options: s.menu[stage].map((item) => ({ value: item.id, label: item.idea, sub: s.players[s.picks[0][stage].includes(item.id) ? 0 : 1].name })) },
+            { t: "buttons", items: [{ label: L("Flip a coin", "Tirar cara ou coroa", "Lanzar una moneda"), do: { type: "flip" }, kind: "quiet" }] },
           ],
         };
       }
@@ -106,10 +106,10 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: "confetti" },
-            { t: "title", big: true, text: L("It's a date", "Está marcado") },
+            { t: "title", big: true, text: L("It's a date", "Encontro marcado", "Cita confirmada") },
             planBlock(s),
-            { t: "text", text: L("Now open your calendars. When?", "Agora abram a agenda. Quando?") },
-            { t: "buttons", items: [{ label: L("Draft another", "Montar outro"), do: { type: "next" }, kind: "primary" }] },
+            { t: "text", text: L("Now open your calendars. When?", "Agora abram a agenda. Quando vai ser?", "Ahora abran la agenda. ¿Cuándo?") },
+            { t: "buttons", items: [{ label: L("Draft another", "Montar outro", "Armar otro"), do: { type: "next" }, kind: "primary" }] },
           ],
         };
     }

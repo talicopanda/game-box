@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { tooClose } from "../app/games/fibs.js";
 import { GAMES } from "../app/games/index.js";
+import { LANGS } from "./helpers.js";
 
 const dir = new URL("../content/", import.meta.url);
 const files = (await readdir(dir)).filter((file) => file.endsWith(".json"));
@@ -14,7 +15,7 @@ const FIELDS = {
 };
 
 function assertTranslated(field, where) {
-  for (const lang of ["en", "pt"]) assert.ok(typeof field?.[lang] === "string" && field[lang].trim(), `${where} is missing "${lang}"`);
+  for (const lang of LANGS) assert.ok(typeof field?.[lang] === "string" && field[lang].trim(), `${where} is missing "${lang}"`);
 }
 
 test("every game's content file exists, and none are orphaned", () => {
@@ -65,7 +66,7 @@ for (const file of files) {
           for (const field of ["name", "job", "who", "secret"]) assertTranslated(role[field], `${item.id} cast[${i}] ${field}`);
           assert.equal(role.acts.length, 3, `${item.id} cast[${i}]`);
           role.acts.forEach((text) => assertTranslated(text, `${item.id} cast[${i}] act`));
-          assert.equal(/You are the murderer/.test(role.secret.en) && /Você matou/.test(role.secret.pt), i === item.culprit, `${item.id} cast[${i}] must know what they did`);
+          assert.equal(/You are the murderer/.test(role.secret.en) && /Você matou/.test(role.secret.pt) && /Mataste/.test(role.secret.es), i === item.culprit, `${item.id} cast[${i}] must know what they did`);
         });
         assert.equal(item.evidence.length, 3, item.id);
         assert.equal(item.solution.length, 2, item.id);
@@ -74,11 +75,11 @@ for (const file of files) {
     }
     if (data.game === "fibs") {
       for (const item of data.items) {
-        for (const lang of ["en", "pt"]) assert.equal(item.fact[lang].split("____").length, 2, `${item.id} needs exactly one gap in ${lang}`);
+        for (const lang of LANGS) assert.equal(item.fact[lang].split("____").length, 2, `${item.id} needs exactly one gap in ${lang}`);
         assert.equal(item.decoys.length, 2, item.id);
         item.decoys.forEach((decoy, i) => {
           assertTranslated(decoy, `${item.id} decoys[${i}]`);
-          assert.ok(!tooClose(decoy.en, item.truth) && !tooClose(decoy.pt, item.truth), `${item.id} decoys[${i}] is too close to the truth`);
+          assert.ok(LANGS.every((lang) => !tooClose(decoy[lang], item.truth)), `${item.id} decoys[${i}] is too close to the truth`);
         });
       }
     }

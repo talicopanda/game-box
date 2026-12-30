@@ -30,20 +30,20 @@ function newRound(s) {
 
 export default {
   id: "lowest",
-  name: L("Lowest Wins", "Menor Ganha"),
-  tagline: L("Pick low. But not what everyone else picks.", "Escolha baixo. Mas não o mesmo que os outros."),
+  name: L("Lowest Wins", "Menor Ganha", "Gana el menor"),
+  tagline: L("Everyone secretly picks a number. The lowest one nobody else picked wins.", "Cada um escolhe um número em segredo. Ganha o menor que ninguém repetiu.", "Cada quien elige un número en secreto. Gana el más bajo que nadie repitió."),
   min: 3, // people it can be played with
   max: 8,
   best: [4, 6], // people it is at its best with
   minutes: 5,
   vibes: ["bluff"], // which shelves it is on: couples, brain, bluff, talk, team, loud
   how: [
-    L("Everyone secretly picks a number.", "Cada um escolhe um número em segredo."),
-    L("The lowest number nobody else picked wins.", "Vence o menor número que ninguém mais escolheu."),
-    L("Threaten each other before you choose.", "Ameacem uns aos outros antes de escolher."),
+    L("Everyone secretly picks a number.", "Cada um escolhe um número em segredo.", "Cada quien elige un número en secreto."),
+    L("The lowest number nobody else picked wins.", "Ganha o menor número que ninguém repetiu.", "Gana el número más bajo que nadie repitió."),
+    L("Threaten each other before you choose.", "Antes de escolher, vale ameaçar.", "Antes de elegir, se vale amenazar."),
   ],
   options: [
-    { id: "top", label: L("Highest number", "Maior número"), default: 5, values: [5, 9].map((n) => ({ value: n, label: L(`${n}`, `${n}`) })) },
+    { id: "top", label: L("Highest number", "Maior número", "Número más alto"), default: 5, values: [5, 9].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
   ],
 
   // Returns the first state. It must be plain data.
@@ -62,9 +62,9 @@ export default {
     if (s.phase === "pick") {
       return {
         blocks: [
-          { t: "eyebrow", text: L("Round {n}", "Rodada {n}", { n: s.round }) },
-          { t: "title", text: L("{who}, pick a number", "{who}, escolha um número", { who: s.players[seat].name }) },
-          { t: "pick", do: "choose", options: range(s.top).map((i) => ({ value: i + 1, label: L(`${i + 1}`, `${i + 1}`) })), confirm: L("Lock it in", "Confirmar") },
+          { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
+          { t: "title", text: L("{who}, pick a number", "{who}, escolha um número", "{who}, elige un número", { who: s.players[seat].name }) },
+          { t: "pick", do: "choose", options: range(s.top).map((i) => ({ value: i + 1, label: L(`${i + 1}`, `${i + 1}`, `${i + 1}`) })), confirm: L("Lock it in", "Confirmar", "Confirmar") },
         ],
       };
     }
@@ -72,10 +72,10 @@ export default {
       tone: "color",
       blocks: [
         { t: "fx", kind: s.winner == null ? "boom" : "confetti" },
-        { t: "title", big: true, text: s.winner == null ? L("Nobody wins!", "Ninguém ganhou!") : L("{who} wins!", "{who} venceu!", { who: s.players[s.winner].name }) },
+        { t: "title", big: true, text: s.winner == null ? L("Nobody wins!", "Ninguém ganhou!", "¡No ganó nadie!") : L("{who} wins!", "{who} ganhou!", "¡Ganó {who}!", { who: s.players[s.winner].name }) },
         { t: "answers", items: everyone(s).map((i) => ({ seat: i, text: String(s.picks[i]) })) },
         scoreBlock(s),
-        { t: "buttons", items: [{ label: L("Next round", "Próxima rodada"), do: { type: "next" }, kind: "primary" }] },
+        { t: "buttons", items: [{ label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary" }] },
       ],
     };
   },
@@ -145,7 +145,7 @@ In a private phase the engine only calls `view` for seats in `pending`. Everyone
 **Let any phone press "Next round".** Add `open: true` to the button:
 
 ```js
-{ label: L("Next round", "Próxima rodada"), do: { type: "next" }, kind: "primary", open: true }
+{ label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary", open: true }
 ```
 
 **Put a game on the couples shelf.** Include `"couples"` in `vibes`. For exactly two people, use `min: 2, max: 2, best: [2, 2]`.
@@ -157,8 +157,8 @@ pending: (s) => (s.phase === "rate" ? missing(s.ratings, everyone(s)) : []),
 
 // in view, for the private phase
 blocks: [
-  { t: "dial", left: L("No", "Não"), right: L("Yes", "Sim"), value: s.drafts[seat] ?? 50, do: "turn" },
-  { t: "buttons", items: [{ label: L("Lock it in", "Confirmar"), do: { type: "lock" }, kind: "primary" }] },
+  { t: "dial", left: L("No", "Não", "No"), right: L("Yes", "Sim", "Sí"), value: s.drafts[seat] ?? 50, do: "turn" },
+  { t: "buttons", items: [{ label: L("Lock it in", "Confirmar", "Confirmar"), do: { type: "lock" }, kind: "primary" }] },
 ],
 
 // in act
@@ -196,7 +196,7 @@ case "lock":
 
 ## Blocks
 
-Text can be an `L()` pair or a plain string, such as something a player typed. Only `title`, `text`, `note` and a secret's `sub` understand `**bold**`. Seats are numbers; the screen turns them into names and faces.
+Text is `L(english, portuguese, spanish)`, or a plain string such as something a player typed. To fill in `{placeholders}`, pass the values last: `L("Round {n}", "Rodada {n}", "Ronda {n}", { n: 2 })`. A value can itself be an `L()`. Only `title`, `text`, `note` and a secret's `sub` understand `**bold**`. Seats are numbers; the screen turns them into names and faces.
 
 | `t` | Fields | Use |
 | --- | --- | --- |

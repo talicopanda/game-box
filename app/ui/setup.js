@@ -79,22 +79,22 @@ export function Setup({ id, openCrew }) {
   };
 
   return html`<main class="setup" style=${themeStyle(id)}>
-    <header class="topbar"><a class="icon-btn" href="#/" aria-label=${_("Back", "Voltar")}><${Icon} name="back" /></a><${Toggles} /></header>
+    <header class="topbar"><a class="icon-btn" href="#/" aria-label=${_("Back", "Voltar", "Volver")}><${Icon} name="back" /></a><${Toggles} /></header>
     <section class="cover"><${Art} id=${id} /><h1>${tx(game.name)}</h1><p>${tx(game.tagline)}</p>
-      <ul class="facts"><li>${headcount(game)} ${_("players", "pessoas")}</li><li>${game.minutes > 60 ? _("all evening", "a noite toda") : `~${game.minutes} min`}</li></ul></section>
+      <ul class="facts"><li>${headcount(game)} ${_("players", "pessoas", "personas")}</li><li>${game.minutes > 60 ? _("all evening", "a noite toda", "toda la noche") : `~${game.minutes} min`}</li></ul></section>
     <section class="panel">
-      <h2>${_("How it works", "Como funciona")}</h2>
+      <h2>${_("How to play", "Como se joga", "Cómo se juega")}</h2>
       <ol class="how">${game.how.map((line) => html`<li>${tx(line)}</li>`)}</ol>
       ${game.options.length > 0 && html`<div class="options-form">${game.options.map((option) => html`<${Option} key=${option.id} option=${option} options=${options} count=${count} categories=${content?.categories} set=${set} />`)}</div>`}
       <div class="foot start">
-        ${state === "error" && html`<p class="hint error" role="alert">${_("Couldn't load the cards. Check your connection and try again.", "Não deu para carregar as cartas. Verifique a conexão e tente de novo.")}</p>`}
+        ${state === "error" && html`<p class="hint error" role="alert">${_("Couldn't load the cards. Check your connection and try again.", "Não deu pra carregar as cartas. Veja sua conexão e tente de novo.", "No se pudieron cargar las cartas. Revisa tu conexión e intenta otra vez.")}</p>`}
         ${game.phones && !room && html`<p class="note">${lonely
-          ? _("Everyone needs their own phone for this one. Open a room, get people in, then pick it from the shelf.", "Neste, cada um precisa do próprio celular. Abra uma sala, chame o pessoal e escolha o jogo na prateleira.")
-          : _("On one phone this is just the table and the pile. For secret hands, open a room so everyone uses their own phone.", "Num só celular, isto é só a mesa e o monte. Para ter cartas na mão, abra uma sala e cada um usa o seu.")}</p>`}
-        ${lonely ? null : crowded ? html`<div class="bench"><p><b>${_(`This one's for ${game.max}. Who's in?`, `Este é para ${game.max}. Quem joga?`)}</b></p><div>${everyone.map((person, i) => html`<button key=${i} aria-pressed=${!out.includes(i)} onClick=${() => bench(i)}><${Person} person=${person} size="s" /></button>`)}</div></div>`
-          : list.length > 0 && html`<button class="who" onClick=${room ? () => go("room") : openCrew}><${Faces} list=${list} /><span>${room ? _(`Room ${session.room.code}`, `Sala ${session.room.code}`) : _("Edit", "Editar")}</span></button>`}
+          ? _("This one needs a phone each. Open a room, get people in, then pick it from the shelf.", "Esse precisa de um celular por pessoa. Crie uma sala, chame a galera e escolha o jogo na prateleira.", "Este necesita un celular por persona. Abre una sala, invita a los demás y elige el juego en el estante.")
+          : _("On one phone, this is just the table and the pile. For secret hands, open a room so everyone uses their own.", "Num celular só, é só a mesa e o monte. Pra cada um ter cartas na mão, crie uma sala.", "En un solo celular, solo tienes la mesa y la pila. Para que cada quien tenga su mano, abre una sala.")}</p>`}
+        ${lonely ? null : crowded ? html`<div class="bench"><p><b>${_(`This one's for ${game.max}. Who's in?`, `Esse é pra ${game.max}. Quem joga?`, `Este es para ${game.max}. ¿Quiénes juegan?`)}</b></p><div>${everyone.map((person, i) => html`<button key=${i} aria-pressed=${!out.includes(i)} onClick=${() => bench(i)}><${Person} person=${person} size="s" /></button>`)}</div></div>`
+          : list.length > 0 && html`<button class="who" onClick=${room ? () => go("room") : openCrew}><${Faces} list=${list} /><span>${room ? _(`Room ${session.room.code}`, `Sala ${session.room.code}`, `Sala ${session.room.code}`) : _("Edit", "Editar", "Editar")}</span></button>`}
         <button class=${cx("btn", "primary")} disabled=${state === "loading" || (!lonely && crowded && short > 0)} onClick=${begin}>
-          ${lonely ? _("Open a room", "Abrir uma sala") : short > 0 ? (list.length ? _(`Add ${short} more to play`, `Adicione mais ${short} para jogar`) : _("Add players", "Adicionar jogadores")) : _("Deal us in", "Começar")}</button>
+          ${lonely ? _("Open a room", "Criar uma sala", "Abrir una sala") : short > 0 ? (list.length ? _(`Add ${short} more to play`, `${short === 1 ? "Falta" : "Faltam"} ${short} pra jogar`, `${short === 1 ? "Falta" : "Faltan"} ${short} para jugar`) : _("Add players", "Colocar os nomes", "Agregar nombres")) : _("Deal us in", "Bora jogar", "A jugar")}</button>
       </div>
     </section>
   </main>`;
