@@ -28,6 +28,11 @@ Every game plays two ways:
 | Secret Missions | 3+ | 4+ | Runs in the background all evening. |
 | Bet You Think I'll Say | 2–8 | 2–4 | Predict each other's answers. |
 | Campfire | 2+ | 2–8 | Conversation cards. |
+| Dead Ends | 2–12 | 2–8 | Strange endings, solved with yes or no questions. |
+| Going Once | 2–10 | 2–8 | "I can name seven." Go higher, or make them prove it. |
+| Fibs | 2–10 | 3–8 | A true fact with a gap. Hide your lie among the truth. |
+| Ballpark | 2–12 | 3–10 | Number questions nobody knows. Back the best guess. |
+| Inside Job | 4–10 | 5–8 | A yes or no word hunt, with an insider steering it. |
 | Two Peas | 2 | 2 | Quick either-or picks, then guess theirs. |
 | Date Night Draft | 2 | 2 | Secret picks become an actual plan. |
 

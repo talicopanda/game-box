@@ -38,6 +38,8 @@ const NAMES = ["Ana", "Beto", "Carla", "Dudu", "Elisa", "Fábio", "Gabi", "Hugo"
 const FACES = ["🦊", "🐸", "🐙", "🦁", "🐼", "🦉", "🐯", "🦄"];
 
 // Opens the site as a fresh phone with `n` players already added.
+// Press things with page.tap, not page.click: it is what phones do, and Playwright's
+// WebKit sometimes ignores mouse clicks completely on a Mac, even on a blank page.
 export async function phone(browser, url, { n = 0, lang = "en", device = "iPhone 13", hash = "" } = {}) {
   const context = await browser.newContext({ ...devices[device] });
   await context.addInitScript(([crew, lang]) => {

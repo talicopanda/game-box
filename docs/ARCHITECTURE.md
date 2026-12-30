@@ -32,7 +32,7 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 
 ## Addresses
 
-`#/` shelf · `#/couples`, `#/bluff`, `#/talk`, `#/team`, `#/loud` filtered shelf · `#/g/<id>` game page · `#/play` current game · `#/room` room lobby · `#/join/<CODE>` join
+`#/` shelf · `#/couples`, `#/brain`, `#/bluff`, `#/talk`, `#/team`, `#/loud` filtered shelf · `#/g/<id>` game page · `#/play` current game · `#/room` room lobby · `#/join/<CODE>` join
 
 ## Saved on the phone
 

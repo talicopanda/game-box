@@ -26,6 +26,12 @@ const inspect = (page) => page.evaluate(() => {
     const hit = document.elementFromPoint(box.left + box.width / 2, y);
     if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest(".foot .btn")) found.push(`covered up: ${el.className}`);
   }
+  // A face-down card must show its back, not a blank front. This was live once.
+  for (const el of all(".stage .flip:not(.open)")) {
+    const box = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, Math.min(box.top + box.height / 2, innerHeight - 150));
+    if (el.contains(hit) && !hit.closest(".flip-back") && hit !== el) found.push("a face-down card looks blank");
+  }
   // A .foot background that escapes its box once hid whole screens.
   for (const el of all(".foot")) {
     if (parseFloat(getComputedStyle(el, "::before").height) > el.getBoundingClientRect().height + 60) found.push("a .foot background covers the screen");
@@ -41,7 +47,7 @@ for (const game of wanted) {
   const browser = await launch(engine);
   const page = await phone(browser, site.url, { n: Math.max(game.min, Math.min(game.best[0], 7)), lang, device });
   await go(page, `#/g/${game.id}`);
-  await page.click(".start .btn.primary");
+  await page.tap(".start .btn.primary");
   await page.waitForSelector(".play");
   const seen = new Set();
   for (let turn = 0; turn < Number(turns); turn++) {
@@ -56,21 +62,27 @@ for (const game of wanted) {
       await shot(page, `${game.id}-${lang}-${String(seen.size).padStart(2, "0")}`);
       for (const problem of new Set(await inspect(page))) report(game.id, problem);
     }
-    if (await page.$(".flip:not(.open)")) await page.click(".flip");
+    if (await page.$(".flip:not(.open)")) {
+      await page.tap(".flip");
+      if (await page.evaluate(() => { const side = document.querySelector(".flip-front"); return side.scrollHeight > side.clientHeight + 2; })) report(game.id, "text spills out of the secret card");
+    }
     for (const [i, input] of (await page.$$(".stage .input input")).entries()) {
       await input.fill((await input.getAttribute("inputmode")) === "numeric" ? String(3 + i + turn) : pickOne(["Moonwalk", "Capybara", "Grandma's lasagne", "Bad karaoke"]));
     }
     // Tap options until the confirm button wakes up (some screens want more than one).
-    const instant = await page.$(".options.duo");
+    const instant = await page.$(".options.instant");
+    // Some instant screens also have a button, like "prove it". Press it now and then.
+    const other = instant && (await page.$(".stage .foot .btn:not([disabled]):not(.quiet)"));
+    if (other && Math.random() < 0.4) { await other.tap(); continue; }
     for (const option of (await page.$$(".stage .option:not([disabled])")).sort(() => Math.random() - 0.5)) {
-      await option.click();
+      await option.tap();
       if (instant || (await page.$(".pick .btn.primary:not([disabled])"))) break;
     }
     if (instant) continue;
     const buttons = [];
     for (const button of await page.$$(".stage .foot .btn:not([disabled])")) if (!REROLL.test(await button.textContent())) buttons.push(button);
     if (!buttons.length) { report(game.id, `stuck on "${kind}"`); break; }
-    await pickOne(buttons).click();
+    await pickOne(buttons).tap();
   }
   page.errors.forEach((error) => report(game.id, error));
   console.log(`${game.id}: ${seen.size} kinds of screen`);

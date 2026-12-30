@@ -36,7 +36,7 @@ export default {
   max: 8,
   best: [4, 6], // people it is at its best with
   minutes: 5,
-  vibes: ["bluff"], // which shelves it is on: couples, bluff, talk, team, loud
+  vibes: ["bluff"], // which shelves it is on: couples, brain, bluff, talk, team, loud
   how: [
     L("Everyone secretly picks a number.", "Cada um escolhe um número em segredo."),
     L("The lowest number nobody else picked wins.", "Vence o menor número que ninguém mais escolheu."),
@@ -166,7 +166,11 @@ case "lock":
 
 **Several private steps in a row for one person.** Return a different `sub` for each step. See `app/games/peas.js`.
 
-**A "who is it?" vote.** Reuse `app/games/suspects.js`. See `app/games/impostor.js`.
+**A "who is it?" vote.** Reuse `app/games/suspects.js`. See `app/games/impostor.js`. To leave out people everyone knows are innocent, list their seats in `s.cleared`, as `app/games/inside.js` does.
+
+**Counting taps on one screen.** Change the number without calling `go()`, so the screen's key stays the same and quick taps all land. See `count` in `app/games/auction.js`.
+
+**A timer on a shared screen.** It rings but can't press anything, so give somebody a "time's up" button. Only private screens can use the timer's `do`.
 
 **Teams.** See `app/games/duel.js` (two teams) or `app/games/fishbowl.js` (turns against the clock).
 
@@ -175,6 +179,7 @@ case "lock":
 - **Choice:** `{ id, label, default, values: [{ value, label, note? }] }`. `values` can be `(count) => [...]`. Hidden when only one value is possible.
 - **Switch:** `{ id, type: "toggle", label, note?, default }`.
 - **Card categories:** `{ id: "categories", type: "categories", label, default: null }`, where `null` means all of them.
+- **Difficulty:** `{ id: "levels", type: "levels", label, default: null }`. Items need a `level` of 1, 2 or 3. Show it with `levelName(s.item)` from the kit.
 
 `default` can be `(count, isRoom) => value`. `when: (options) => boolean` hides an option.
 
@@ -191,7 +196,7 @@ Text can be an `L()` pair or a plain string, such as something a player typed. O
 | `card` | `text`, `label`, `sub`, `big`, `fill`, `tone: "bad"` | A card from the box. |
 | `secret` | `text`, `label`, `sub`, `tone: "bad"`, `huge`, `icon` | Face-down card, tap to flip. Pair it with a button that has `peek: true`. |
 | `buttons` | `items: [{ label, do: { type, value? }, kind, by, open, peek }]`, `row` | `kind` is `primary`, `quiet`, `good`, `bad` or `plain`. `peek` keeps it disabled until the secret card is flipped. |
-| `pick` | `do`, `options: [{ value, seat or label, sub, kind }]`, `confirm`, `many`, `instant`, `layout`, `hint`, `by`, `open` | Choose. `many` asks for exactly that number. `instant` skips the confirm button. `layout` is `list`, `sides` or `duo`. |
+| `pick` | `do`, `options: [{ value, seat or label, note, sub, kind }]`, `confirm`, `many`, `instant`, `layout`, `hint`, `by`, `open` | Choose. `many` asks for exactly that number. `instant` skips the confirm button. `note` is large text under the name, `sub` is small. `layout` is `list`, `sides`, `duo` or `trio`. |
 | `input` | `do`, `max`, `placeholder`, `confirm`, `lines`, `mode: "number"`, `hints` | Typing. With `lines`, the value and `placeholder` are arrays. |
 | `dial` | `left`, `right`, `value`, `target`, `do`, `open`, `reveal` | Half-circle gauge, 0 to 100. Leave out `target` until everyone may see it. |
 | `order` | `do`, `items: [{ id, seat, note }]`, `low`, `high`, `open` | Drag into order. The value is the list of ids. |

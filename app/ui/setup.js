@@ -1,5 +1,6 @@
 import { cleanOptions, optionValues } from "../engine.js";
 import { gameById } from "../games/index.js";
+import { LEVELS } from "../kit.js";
 import { play, store, tx, unlockAudio, _ } from "../lib.js";
 import { loadContent, people, session, startGame } from "../session.js";
 import { Art, themeStyle } from "./art.js";
@@ -14,15 +15,16 @@ function Option({ option, options, count, categories, set }) {
     return html`<label class="toggle"><span><b>${tx(option.label)}</b>${option.note && html`<small>${tx(option.note)}</small>`}</span>
       <input type="checkbox" role="switch" checked=${value} onChange=${(event) => set(option.id, event.currentTarget.checked)} /></label>`;
   }
-  if (option.type === "categories") {
-    if (!categories) return null;
-    const all = categories.map((category) => category.id);
+  if (option.type === "categories" || option.type === "levels") {
+    const groups = option.type === "levels" ? LEVELS : categories;
+    if (!groups) return null;
+    const all = groups.map((group) => group.id);
     const chosen = value ?? all;
     const toggle = (id) => {
       const next = chosen.includes(id) ? chosen.filter((other) => other !== id) : [...chosen, id];
       if (next.length) set(option.id, next.length === all.length ? null : next);
     };
-    return html`<fieldset><legend>${tx(option.label)}</legend><div class="chips">${categories.map((category) => html`<button type="button" class="chip" aria-pressed=${chosen.includes(category.id)} onClick=${() => { play("tap"); toggle(category.id); }}>${tx(category.name)}</button>`)}</div></fieldset>`;
+    return html`<fieldset><legend>${tx(option.label)}</legend><div class="chips">${groups.map((group) => html`<button type="button" class="chip" aria-pressed=${chosen.includes(group.id)} onClick=${() => { play("tap"); toggle(group.id); }}>${tx(group.name)}</button>`)}</div></fieldset>`;
   }
   const values = optionValues(option, count);
   if (values.length < 2) return null;

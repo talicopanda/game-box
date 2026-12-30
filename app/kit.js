@@ -13,6 +13,14 @@ export function L(en, pt, vars) {
   return { en: fill(en, "en"), pt: fill(pt, "pt") };
 }
 
+// Card difficulty. Items in a content file carry the number as `level`.
+export const LEVELS = [
+  { id: 1, name: L("Easy", "Fácil") },
+  { id: 2, name: L("Medium", "Médio") },
+  { id: 3, name: L("Hard", "Difícil") },
+];
+export const levelName = (item) => LEVELS.find((level) => level.id === item.level).name;
+
 export function names(state, seats) {
   const list = seats.map((seat) => state.players[seat].name);
   if (list.length < 2) return L(list[0] ?? "", list[0] ?? "");

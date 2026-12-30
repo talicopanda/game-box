@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { tooClose } from "../app/games/fibs.js";
 import { GAMES } from "../app/games/index.js";
 
 const dir = new URL("../content/", import.meta.url);
@@ -9,7 +10,7 @@ const files = (await readdir(dir)).filter((file) => file.endsWith(".json"));
 // The translated fields every item must have.
 const FIELDS = {
   impostor: ["word", "near"], loop: ["word"], question: ["real", "fake"], thread: ["theme", "low", "high"], dial: ["left", "right"],
-  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"],
+  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], fibs: ["fact", "truth"],
 };
 
 function assertTranslated(field, where) {
@@ -44,6 +45,29 @@ for (const file of files) {
     }
     for (const [id, count] of categories) assert.ok(count >= 5, `category ${id} is too small to play on its own`);
     (data.defaultDebatePrompts ?? []).forEach((prompt, i) => assertTranslated(prompt, `defaultDebatePrompts[${i}]`));
+    if (data.items.some((item) => item.level != null)) {
+      for (const item of data.items) assert.ok([1, 2, 3].includes(item.level), `${item.id} needs a level from 1 to 3`);
+      for (const id of categories.keys()) for (const level of [1, 2, 3]) {
+        assert.ok(data.items.filter((item) => item.category === id && item.level === level).length >= 3, `${id} needs three cards at level ${level}`);
+      }
+    }
+    if (data.game === "dead") {
+      for (const item of data.items) {
+        assert.equal(item.clues.length, 2, item.id);
+        item.clues.forEach((clue, i) => assertTranslated(clue, `${item.id} clues[${i}]`));
+      }
+    }
+    if (data.game === "fibs") {
+      for (const item of data.items) {
+        for (const lang of ["en", "pt"]) assert.equal(item.fact[lang].split("____").length, 2, `${item.id} needs exactly one gap in ${lang}`);
+        assert.equal(item.decoys.length, 2, item.id);
+        item.decoys.forEach((decoy, i) => {
+          assertTranslated(decoy, `${item.id} decoys[${i}]`);
+          assert.ok(!tooClose(decoy.en, item.truth) && !tooClose(decoy.pt, item.truth), `${item.id} decoys[${i}] is too close to the truth`);
+        });
+      }
+    }
+    if (data.game === "ballpark") for (const item of data.items) assert.ok(Number.isFinite(item.answer), `${item.id} needs a number`);
     if (data.game === "wheel") {
       for (const item of data.items) {
         assert.equal(item.options.length, 4, item.id);
