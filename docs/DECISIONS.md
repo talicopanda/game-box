@@ -17,6 +17,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | Bet and Petty Court keep no score | From the original brief: the argument is the point. |
 | In Going Once, the challenger counts | They want the bidder to fail, so they won't be generous. The host can also press the buttons. |
 | Secret cards hide their far side with `visibility` | Chrome flattens 3D inside buttons, which once showed the impostor's colours on a closed card. `npm run cards` checks it. |
+| Difficulty ratings are a judgement | They came from the author, not from play. Change a `level` freely when real groups disagree; ids stay the same. |
 | Fibs refuses lies close to the truth | Otherwise the ballot shows the answer twice. |
 | Couples Court became Petty Court | It works for groups too. The couples cases are still in it. |
 | `best` as well as `min` and `max` | "Playable with 3" isn't "good with 3". The shelf sorts by it. |

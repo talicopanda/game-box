@@ -12,8 +12,9 @@
 // that the player's current view actually offers.
 import { L, shuffle } from "./kit.js";
 
-export function createDeck(items, { categories, seen = [], rng = Math.random } = {}) {
-  const allowed = categories?.length ? items.filter((item) => !item.category || categories.includes(item.category)) : items;
+export function createDeck(items, { categories, levels, seen = [], rng = Math.random } = {}) {
+  const wanted = (list, value) => !list?.length || value == null || list.includes(value);
+  const allowed = items.filter((item) => wanted(categories, item.category) && wanted(levels, item.level));
   const pool = allowed.length ? allowed : items;
   const used = new Set(seen);
   const mixed = shuffle(pool, rng);
@@ -22,7 +23,7 @@ export function createDeck(items, { categories, seen = [], rng = Math.random } =
 
 export function start(game, { players, options = {}, content = {}, seen, room = false, rng = Math.random, now = Date.now() }) {
   const settings = cleanOptions(game, options, players.length, room);
-  const deck = content.items ? createDeck(content.items, { categories: settings.categories, seen, rng }) : [];
+  const deck = content.items ? createDeck(content.items, { categories: settings.categories, levels: settings.levels, seen, rng }) : [];
   const roster = players.map(({ name, emoji, color }) => ({ name, emoji, color }));
   const state = game.setup({ players: roster, options: settings, content, deck, rng, now });
   return { step: 1, ...state, players: roster };

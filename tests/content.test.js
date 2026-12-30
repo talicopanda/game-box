@@ -45,6 +45,12 @@ for (const file of files) {
     }
     for (const [id, count] of categories) assert.ok(count >= 5, `category ${id} is too small to play on its own`);
     (data.defaultDebatePrompts ?? []).forEach((prompt, i) => assertTranslated(prompt, `defaultDebatePrompts[${i}]`));
+    if (data.items.some((item) => item.level != null)) {
+      for (const item of data.items) assert.ok([1, 2, 3].includes(item.level), `${item.id} needs a level from 1 to 3`);
+      for (const id of categories.keys()) for (const level of [1, 2, 3]) {
+        assert.ok(data.items.filter((item) => item.category === id && item.level === level).length >= 3, `${id} needs three cards at level ${level}`);
+      }
+    }
     if (data.game === "dead") {
       for (const item of data.items) {
         assert.equal(item.clues.length, 2, item.id);

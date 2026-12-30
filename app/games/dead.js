@@ -1,4 +1,4 @@
-import { L, draw, go } from "../kit.js";
+import { L, draw, go, levelName } from "../kit.js";
 
 function newStory(s) {
   s.item = draw(s);
@@ -12,7 +12,7 @@ function nextRound(s) {
   newStory(s);
 }
 
-const riddle = (s) => ({ t: "card", label: s.item.title, text: s.item.riddle, big: true });
+const riddle = (s) => ({ t: "card", label: L("{t} · {d}", "{t} · {d}", { t: s.item.title, d: levelName(s.item) }), text: s.item.riddle, big: true });
 const truth = (s) => ({ t: "secret", label: L("What really happened", "O que aconteceu de verdade"), text: s.item.twist, sub: s.item.solution });
 
 export default {
@@ -30,7 +30,10 @@ export default {
     L("Everyone else asks questions. The only answers are “yes”, “no” and “doesn't matter”.", "Os outros fazem perguntas. As únicas respostas são “sim”, “não” e “não importa”."),
     L("Piece it together. If you hit a wall, ask for a clue.", "Montem o quebra-cabeça. Se travarem, peçam uma pista."),
   ],
-  options: [{ id: "categories", type: "categories", label: L("Stories", "Histórias"), default: null }],
+  options: [
+    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade"), default: null },
+    { id: "categories", type: "categories", label: L("Stories", "Histórias"), default: null },
+  ],
 
   setup({ players, deck, rng }) {
     const s = { players, deck, pos: 0, round: 1, solved: 0, teller: Math.floor(rng() * players.length) };

@@ -502,3 +502,15 @@ test("inside: the insider and the answerer know the word, and nobody else learns
   assert.equal(t.state.scores[insider], 0);
   assert.equal(t.state.scores[host], 1);
 });
+
+test("decks can be narrowed by difficulty, together with category", async () => {
+  const { createDeck } = await import("../app/engine.js");
+  for (const id of ["dead", "auction"]) {
+    const t = await table(gameById(id), 2, { options: { levels: [3], categories: ["home", "true"] } });
+    assert.ok(t.state.deck.length >= 3);
+    assert.ok(t.state.deck.every((item) => item.level === 3 && ["home", "true"].includes(item.category)));
+    assert.match(JSON.stringify(t.view(t.pending()[0] ?? null)), /Hard/);
+  }
+  const unrated = [{ id: "a" }, { id: "b" }];
+  assert.equal(createDeck(unrated, { levels: [1] }).length, 2, "games without ratings ignore the filter");
+});

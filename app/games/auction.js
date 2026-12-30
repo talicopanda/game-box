@@ -1,4 +1,4 @@
-import { L, addScore, draw, go, scoreBlock } from "../kit.js";
+import { L, addScore, draw, go, levelName, scoreBlock } from "../kit.js";
 
 const RAISES = [1, 2, 3, 4, 5, 8];
 const OPENERS = [2, 3, 4, 5, 6, 8];
@@ -38,6 +38,7 @@ export default {
   ],
   options: [
     { id: "seconds", label: L("Time to name them", "Tempo para citar"), default: 30, values: [20, 30, 45].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`) })) },
+    { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade"), default: null },
     { id: "categories", type: "categories", label: L("Topics", "Temas"), default: null },
   ],
 
@@ -59,7 +60,7 @@ export default {
         const amounts = s.bid ? RAISES.map((more) => s.bid + more) : OPENERS;
         return {
           blocks: [
-            { t: "eyebrow", text: s.bid ? L("{who} says {n}", "{who} diz {n}", { who: bidder, n: s.bid }) : L("Round {n}", "Rodada {n}", { n: s.round }) },
+            { t: "eyebrow", text: s.bid ? L("{who} says {n}", "{who} diz {n}", { who: bidder, n: s.bid }) : L("Round {n} · {d}", "Rodada {n} · {d}", { n: s.round, d: levelName(s.item) }) },
             topic,
             { t: "title", text: s.bid ? L("{who}, higher or prove it?", "{who}, aumenta ou manda provar?", { who: turn }) : L("{who}, how many in {n} seconds?", "{who}, quantos em {n} segundos?", { who: turn, n: s.seconds }) },
             ...(mine

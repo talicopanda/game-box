@@ -62,7 +62,10 @@ for (const game of wanted) {
       await shot(page, `${game.id}-${lang}-${String(seen.size).padStart(2, "0")}`);
       for (const problem of new Set(await inspect(page))) report(game.id, problem);
     }
-    if (await page.$(".flip:not(.open)")) await page.tap(".flip");
+    if (await page.$(".flip:not(.open)")) {
+      await page.tap(".flip");
+      if (await page.evaluate(() => { const side = document.querySelector(".flip-front"); return side.scrollHeight > side.clientHeight + 2; })) report(game.id, "text spills out of the secret card");
+    }
     for (const [i, input] of (await page.$$(".stage .input input")).entries()) {
       await input.fill((await input.getAttribute("inputmode")) === "numeric" ? String(3 + i + turn) : pickOne(["Moonwalk", "Capybara", "Grandma's lasagne", "Bad karaoke"]));
     }

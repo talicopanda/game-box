@@ -27,8 +27,13 @@ function Buttons({ block, ctx }) {
 
 function Secret({ block, ctx }) {
   const [open, setOpen] = useState(false);
+  const card = useRef();
+  // Long secrets can run under the pinned button. Bring the whole card up when it opens.
+  useEffect(() => {
+    if (open && card.current.getBoundingClientRect().bottom > innerHeight - 130) card.current.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [open]);
   const flip = () => { setOpen(!open); play("flip"); buzz(); if (!open) ctx.onPeek?.(); };
-  return html`<button class=${cx("flip", open && "open")} onClick=${flip} aria-expanded=${open}>
+  return html`<button ref=${card} class=${cx("flip", open && "open")} onClick=${flip} aria-expanded=${open}>
     <span class="flip-in">
       <span class="flip-back" aria-hidden=${open}><span class="flip-eye">👀</span><b>${_("Tap to look", "Toque para ver")}</b><small>${_("Tap again to hide", "Toque de novo para esconder")}</small></span>
       <span class=${cx("flip-front", open && block.tone)} aria-hidden=${!open}>${open && html`

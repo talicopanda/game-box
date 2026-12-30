@@ -179,6 +179,7 @@ case "lock":
 - **Choice:** `{ id, label, default, values: [{ value, label, note? }] }`. `values` can be `(count) => [...]`. Hidden when only one value is possible.
 - **Switch:** `{ id, type: "toggle", label, note?, default }`.
 - **Card categories:** `{ id: "categories", type: "categories", label, default: null }`, where `null` means all of them.
+- **Difficulty:** `{ id: "levels", type: "levels", label, default: null }`. Items need a `level` of 1, 2 or 3. Show it with `levelName(s.item)` from the kit.
 
 `default` can be `(count, isRoom) => value`. `when: (options) => boolean` hides an option.
 

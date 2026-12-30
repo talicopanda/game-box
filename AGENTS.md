@@ -90,7 +90,10 @@ Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 - `category` must exist in the file's `categories`, and a test requires at least five items in each category.
 - `duel` and `inside` use `impostor.json`, and `meld` uses `fishbowl.json`. Editing one changes every game that uses it.
 - `fibs.json` and `ballpark.json` must be **true**. Check each new fact against a reliable source, and avoid numbers that change. In `fibs.json`, `truth` and `decoys` must fit the gap in both languages.
-- `dead.json` stories must be original: don't copy riddles from published card games. Eerie rather than gory.
+- `dead.json` and `auction.json` items need a `level`: 1 easy, 2 medium, 3 hard. Every category needs at least three of each.
+  - Dead Ends: 1 = one good question away; 2 = needs a wrong assumption to fall; 3 = two things to work out, or a detail that's easy to dismiss.
+  - Going Once: 1 = anyone can name ten in 30 seconds; 2 = about six; 3 = three or four is impressive.
+- `dead.json` stories must be original: don't copy riddles from published card games. Eerie rather than gory. The `true` category is for real events only: check names, dates and numbers.
 - Good prompts start conversations: specific, a bit cheeky, no right answer. Avoid anything cruel, sexual or needing local knowledge.
 - For couples: warm and funny, never cringe.
 
