@@ -12,11 +12,11 @@ export function tooClose(lie, truth) {
 }
 
 // Everything on the ballot is written the same way, so style can't give it away.
-export const tidy = (text) => {
+const tidy = (text) => {
   const trimmed = text.trim().replace(/[.!]+$/, "");
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 };
-export const tidyPair = (pair) => L(tidy(pair.en), tidy(pair.pt), tidy(pair.es));
+const tidyPair = (pair) => L(tidy(pair.en), tidy(pair.pt), tidy(pair.es));
 
 function newRound(s) {
   s.round += 1;

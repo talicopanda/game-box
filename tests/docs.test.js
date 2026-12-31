@@ -82,8 +82,8 @@ test("the page may talk to everything config.json points to, and runs nothing fr
   const [, policy] = (await read("index.html")).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
   const rules = Object.fromEntries(policy.split(";").map((rule) => rule.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));
   assert.deepEqual([rules["default-src"], rules["script-src"], rules["style-src"]], [["'none'"], ["'self'"], ["'self'"]]);
-  const { relay, feedback } = JSON.parse(await read("config.json"));
-  for (const url of [relay !== "self" && relay, feedback?.url].filter(Boolean)) assert.ok(rules["connect-src"].includes(new URL(url).origin), `add ${url} to connect-src in index.html`);
+  const { relay } = JSON.parse(await read("config.json"));
+  for (const url of [relay !== "self" && relay].filter(Boolean)) assert.ok(rules["connect-src"].includes(new URL(url).origin), `add ${url} to connect-src in index.html`);
 });
 
 test("paths and links in the guides exist", async () => {

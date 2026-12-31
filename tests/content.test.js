@@ -11,7 +11,7 @@ const files = (await readdir(dir)).filter((file) => file.endsWith(".json"));
 // The translated fields every item must have.
 const FIELDS = {
   impostor: ["word", "near"], loop: ["word"], question: ["real", "fake"], thread: ["theme", "low", "high"], dial: ["left", "right"],
-  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], cold: ["title", "scene", "question", "hint", "solution"], alibi: ["crime", "alibi"], interrogation: ["crime", "guilty", "innocent", "secret"], mole: ["plan", "win", "fail"], regift: ["name"], blind: ["name"], field: ["word"], mime: ["word"], gallery: ["phrase"], twist: ["ask", "who"], fibs: ["fact", "truth"],
+  court: ["title", "scenario", "question"], fishbowl: ["word"], peas: ["a", "b"], date: ["idea"], dead: ["title", "riddle", "twist", "solution"], sketch: ["word"], murder: ["title", "reminder"], cold: ["title", "scene", "question", "hint", "solution"], alibi: ["crime", "alibi"], interrogation: ["crime", "guilty", "innocent", "secret"], mole: ["plan", "win", "fail"], regift: ["name"], blind: ["name"], field: ["word"], mime: ["word"], twist: ["ask", "who"], fibs: ["fact", "truth"],
 };
 
 function assertTranslated(field, where) {

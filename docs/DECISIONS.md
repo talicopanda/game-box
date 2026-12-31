@@ -33,7 +33,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | In Charades, the word is a card that turns face down | The actor needs both hands, so the phone lies on the table where everybody can see it. |
 | "Help us choose" changes the shelf instead of opening a new page | The picker, going back and the box covers all keep working. Only head count, phones and family rule a game out; everything else moves it up or down, so there is always something to play. Tune the points in `app/match.js`. |
 | Favorites come first on the shelf | The owner's picks, in his order (`FAVORITES` in `app/games/index.js`). With a head count, only those that work for it. Filters and suggestions ignore them. |
-| Six games take after Jackbox, with other names and all new prompts | Their rules are fun and free to reuse; their names, texts and art aren't. |
+| Four games take after Jackbox, with other names and all new prompts | Their rules are fun and free to reuse; their names, texts and art aren't. Two more, about guessing the title of a drawing and pitching an invention, were removed because the owner didn't enjoy them. |
 | Game pages offer to link phones | People didn't find rooms by themselves. The offer is one tap, never a popup, and hidden offline. The room remembers the game (`session.next`), so nobody has to look for it again. |
 | The page only accepts up and down swipes | People felt it wobble sideways although nothing is wider than the screen. `touch-action` and `overflow-x` on `html` rule it out; pinching still zooms. Rows that scroll sideways, like the filters, are not affected. |
 | `swap(path, work)` runs `work` with the change of screen | Ending a game first would blank the old screen before the transition could photograph it. |
@@ -55,6 +55,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | In Double Life every topic belongs to two spies | One topic narrows it to two people and two topics settle it, so there is always something to bluff about. |
 | In The Interrogation the innocent hide something too | Otherwise an innocent suspect would simply tell everything, and silence would prove guilt. |
 | In Who's the Mole? the loyal also get two choices | Everyone on a mission taps the same number of times, so nobody gives themselves away. |
+| Feedback goes by email or Instagram, not through a form service | FormSubmit, the free service without an account, went offline the day before we needed it. This way nobody new sees people's messages, and there is nothing to break or pay for. |
 | Feedback is asked for quietly | At most one small card a week, after a game, never during one. Money is only mentioned after somebody says they had fun. Keep it that way. |
 | Games inspired by published ones get their own name, theme and cards | Rules are free to use; names, art and text aren't, and this site is public. Don't mention the originals on the site. |
 | Last Card enforces its rules, Card Table doesn't | Last Card is one game with one set of rules. Card Table is a deck. |

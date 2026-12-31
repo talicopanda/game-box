@@ -1,5 +1,5 @@
 // The question after a game, the feedback sheet and the links at the bottom of the shelf.
-import { closeFeedback, feedback, gameEnded, links, openFeedback, sendFeedback } from "../feedback.js";
+import { closeFeedback, feedback, gameEnded, letter, links, mailTo, openFeedback, profile } from "../feedback.js";
 import { gameById } from "../games/index.js";
 import { play, tx, _ } from "../lib.js";
 import { html, useState } from "./h.js";
@@ -36,41 +36,42 @@ export function FeedbackSheet() {
   const { about } = feedback;
   const [rating, setRating] = useState(about.rating);
   const [message, setMessage] = useState("");
-  const [email, setEmail] = useState("");
-  const [state, setState] = useState("idle");
+  const [went, setWent] = useState(null); // "email", "instagram" or "copied"
+  const { email, instagram } = links.feedback;
   const game = gameById(about.game);
-  const submit = async (event) => {
-    event.preventDefault();
-    setState("sending");
-    try {
-      await sendFeedback({ ...about, game, rating, message, email });
-      setState("sent");
-    } catch {
-      setState("error");
-    }
+  const label = [...FACES.map(([id, face, name]) => [id, () => `${face} ${name()}`]), ...REASONS].find(([id]) => id === rating)?.[1]();
+  const { players: n } = about;
+  const mail = letter({
+    title: game && tx(game.name), message,
+    about: [label, game && _(`${n} players`, `${n} pessoas`, `${n} personas`), about.quick && _("ended early", "acabou antes da hora", "terminó antes de tiempo")],
+  });
+  // Instagram can't be opened with a message already written, so it waits in the clipboard.
+  const copy = async () => {
+    setWent("instagram");
+    if (!mail.body) return;
+    try { await navigator.clipboard.writeText(mail.body); setWent("copied"); } catch { /* they can still type it */ }
   };
 
-  if (state === "sent") {
+  if (went) {
     const happy = links.support && (rating === "good" || rating === "great");
     return html`<${Sheet} title=${_("Thank you!", "Valeu!", "¡Gracias!")} onClose=${closeFeedback}>
-      <p>${_("This is how the box gets better.", "É assim que a caixa melhora.", "Así es como mejora la caja.")}</p>
+      <p>${went === "email" ? _("Your email app should be open. Just hit send there.", "Seu app de e-mail deve ter aberto. É só enviar por lá.", "Tu app de correo debería estar abierta. Solo falta enviarlo desde ahí.")
+        : went === "copied" ? _(`Your message is copied. Paste it in a DM to @${instagram}.`, `Sua mensagem foi copiada. Cole numa DM pra @${instagram}.`, `Tu mensaje está copiado. Pégalo en un mensaje para @${instagram}.`)
+        : _(`Send a DM to @${instagram}.`, `Mande uma DM pra @${instagram}.`, `Mándale un mensaje a @${instagram}.`)}</p>
+      ${went === "email" && html`<p class="hint">${_("Nothing opened? Write to", "Não abriu nada? Escreva pra", "¿No se abrió nada? Escribe a")} <b class="address">${email}</b></p>`}
       ${happy && html`<p>${_("Game Box is free, with no ads. If it made your night, you can buy us a coffee.", "O Game Box é grátis e sem anúncio. Se ele animou a sua noite, dá pra pagar um café pra gente.", "Game Box es gratis y sin anuncios. Si te alegró la noche, puedes invitarnos un café.")}</p><${Support} />`}
       <button class="btn quiet" onClick=${closeFeedback}>${_("Back to it", "Voltar", "Volver")}</button>
     <//>`;
   }
   return html`<${Sheet} title=${game ? tx(game.name) : _("What do you think?", "O que você achou?", "¿Qué te parece?")} onClose=${closeFeedback}>
-    <form class="feedback" onSubmit=${submit}>
+    <div class="feedback">
       <${about.quick ? Reasons : Faces} value=${rating} pick=${setRating} />
       <label><b>${_("Anything to add?", "Quer contar mais?", "¿Quieres contar más?")}</b>
-        <textarea rows="4" maxlength="2000" value=${message} onInput=${(event) => setMessage(event.currentTarget.value)} placeholder=${_("What worked, what didn't, what's missing", "O que funcionou, o que não, o que falta", "Qué funcionó, qué no, qué falta")}></textarea></label>
-      <label><b>${_("Want a reply?", "Quer resposta?", "¿Quieres respuesta?")}</b>
-        <input type="email" autocomplete="email" maxlength="120" value=${email} onInput=${(event) => setEmail(event.currentTarget.value)} placeholder=${_("Your email (optional)", "Seu e-mail (opcional)", "Tu correo (opcional)")} /></label>
-      ${state === "error" && html`<p class="hint error" role="alert">${_("It didn't send. Check your connection and try again.", "Não deu pra enviar. Veja sua conexão e tente de novo.", "No se pudo enviar. Revisa tu conexión e intenta otra vez.")}</p>`}
-      <button class="btn primary" disabled=${state === "sending" || !(rating || message.trim())}>${state === "sending" ? _("Sending…", "Enviando…", "Enviando…") : _("Send", "Enviar", "Enviar")}</button>
-      <p class="hint">${game
-        ? _("We also get the game, how many played, whether it ended early and your language. Never your names or answers from the game. FormSubmit delivers the message and can see your IP address.", "Também recebemos o jogo, quantas pessoas jogaram, se ele acabou antes da hora e o idioma. Nunca os nomes nem as respostas do jogo. Quem entrega a mensagem é o FormSubmit, que pode ver o seu endereço IP.", "También recibimos el juego, cuántas personas jugaron, si terminó antes de tiempo y el idioma. Nunca los nombres ni las respuestas del juego. FormSubmit entrega el mensaje y puede ver tu dirección IP.")
-        : _("We also get your language. FormSubmit delivers the message and can see your IP address.", "Também recebemos o seu idioma. Quem entrega a mensagem é o FormSubmit, que pode ver o seu endereço IP.", "También recibimos tu idioma. FormSubmit entrega el mensaje y puede ver tu dirección IP.")}</p>
-    </form>
+        <textarea rows="4" maxlength="1000" value=${message} onInput=${(event) => setMessage(event.currentTarget.value)} placeholder=${_("What worked, what didn't, what's missing", "O que funcionou, o que não, o que falta", "Qué funcionó, qué no, qué falta")}></textarea></label>
+      ${email && html`<a class="btn primary" href=${mailTo(email, mail)} onClick=${() => { play("tap"); setWent("email"); }}>${_("Send by email", "Mandar por e-mail", "Enviar por correo")}</a>`}
+      ${instagram && html`<a class=${email ? "btn plain" : "btn primary"} href=${profile(instagram)} target="_blank" rel="noopener" onClick=${() => { play("tap"); copy(); }}>${_("Send on Instagram", "Mandar pelo Instagram", "Enviar por Instagram")}</a>`}
+      <p class="hint">${_("This opens on your phone, from your own account. You'll see everything before you send it.", "Abre no seu celular, com a sua conta. Você vê tudo antes de enviar.", "Se abre en tu celular, con tu cuenta. Verás todo antes de enviarlo.")}</p>
+    </div>
   <//>`;
 }
 

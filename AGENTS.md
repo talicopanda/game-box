@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 57 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 55 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -40,14 +40,14 @@ cd tools/browser
 npm run play -- --games impostor    # plays it on a fake iPhone; look at the images in tools/browser/shots/
 npm run play -- --aloud             # the games that can be played out loud, without typing
 npm run touch                       # dragging, undo, refresh, offline
-npm run feedback                    # the feedback card and donation link, with a pretend form service
+npm run feedback                    # the feedback card, the email and Instagram links, and the donation link
 npm run cards                       # secret cards look alike until opened, in both engines
 npm run rooms                       # real multi-phone room; needs Google Chrome and internet
 npm run rooms -- --relay            # same, through server/ (run npm install there first)
 npm run rejoin -- --relay           # locked phones, refreshes, a second tab, reopening. Without --relay it needs Chrome and internet
 npm run phones                      # the games that need or love a phone each, on four phones
 npm run decks                       # the card and dice games, on four phones
-npm run party                       # the write, draw and vote games, on four phones
+npm run party                       # the write and vote games, on four phones
 npm run link                        # from a game's page to a room and into that game
 npm run quiz                        # "Help us choose"
 ```
@@ -72,7 +72,7 @@ app/main.js             address (#/...) -> screen; restores games and rooms afte
 app/engine.js           runs any game: start, viewFor, step, authorise. The contract is at the top.
 app/kit.js              small pure helpers for games: L, go, draw, missing, addScore...
 app/session.js          what this phone is doing: solo, host or guest. Saves, seats, room messages.
-app/feedback.js         when to ask for feedback, and sending it (screens in app/ui/feedback.js)
+app/feedback.js         when to ask for feedback, and what the message says (screens in app/ui/feedback.js)
 app/match.js            "Help us choose": the questions, and how games are scored against the answers (screens in app/ui/match.js)
 app/lib.js              storage, language, sound, wake lock, avatars
 app/styles.css          all styling

@@ -1,12 +1,12 @@
-// The write, draw and vote games, on four phones at once: Last Laugh, Red-Handed, Fine Art, Out of
-// Context, Patent Pending and Fifty-Fifty. Every phone taps whatever it is offered for a few rounds.
+// The write and vote games, on four phones at once: Last Laugh, Red-Handed, Out of Context and
+// Fifty-Fifty. Every phone taps whatever it is offered for a few rounds.
 // Uses server/ (run npm install there first).
 //
 //   npm run party
 //   npm run party -- --lang pt --device "iPhone SE"
 import assert from "node:assert/strict";
 import { startServer } from "../../server/server.js";
-import { args, go, launch, openRoom, scribble, shot, SHOTS } from "./lib.js";
+import { args, go, launch, openRoom, shot, SHOTS } from "./lib.js";
 
 const { lang, device, engine } = args({ lang: "en", device: "iPhone 13", engine: "webkit" });
 const site = await startServer({ port: 0, host: "127.0.0.1" });
@@ -15,12 +15,11 @@ const { host, guests } = await openRoom(browser, `http://127.0.0.1:${site.port}/
 const phones = [host, ...guests];
 let typed = 0;
 
-// One tap, line or drawing. Says whether there was anything to do.
+// One tap or line. Says whether there was anything to do.
 async function move(page) {
   if (await page.$(".flip:not(.open)")) await page.tap(".flip");
   const input = await page.$(".stage .input input");
   if (input && !(await input.inputValue())) await input.fill(`Answer number ${++typed}`);
-  if (await page.$(".paper.live")) await scribble(page);
   const options = await page.$$(".stage .option:not([disabled])");
   if (options.length) await options[Math.floor(Math.random() * options.length)].tap();
   const button = await page.$(".stage .foot .btn.primary:not([disabled])");
@@ -30,7 +29,7 @@ async function move(page) {
   return true;
 }
 
-for (const id of ["laugh", "hands", "gallery", "twist", "pitch", "half"]) {
+for (const id of ["laugh", "hands", "twist", "half"]) {
   await go(host, `#/g/${id}`);
   await host.waitForTimeout(600);
   await host.tap(".start .btn.primary");

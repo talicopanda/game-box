@@ -1,6 +1,6 @@
-// When to ask people what they think, and where the answer goes. Nothing shows up until
-// config.json says where to send it.
-import { emit, prefs, store } from "./lib.js";
+// When to ask people what they think, and where the answer goes: the owner's email or Instagram,
+// opened on the person's own phone. Nothing shows up until config.json has one of them.
+import { emit, store } from "./lib.js";
 
 const DAY = 24 * 3600 * 1000;
 const FIRST = 2; // finished games on this phone before the first question
@@ -11,7 +11,12 @@ export const links = { feedback: null, support: null };
 export const feedback = { about: null }; // the open feedback sheet: { game?, players?, rating?, quick? }
 
 const safe = (url) => typeof url === "string" && url.startsWith("https://");
-export const readLinks = ({ feedback: form, support } = {}) => ({ feedback: safe(form?.url) ? form : null, support: safe(support) ? support : null });
+const match = (text, shape) => (typeof text === "string" && shape.test(text) ? text : null);
+export function readLinks({ feedback: to, support } = {}) {
+  const email = match(to?.email, /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/);
+  const instagram = match(to?.instagram, /^[\w.]{1,30}$/);
+  return { feedback: email || instagram ? { email, instagram } : null, support: safe(support) ? support : null };
+}
 
 export async function loadLinks() {
   try {
@@ -37,32 +42,12 @@ export function gameEnded(quick, now = Date.now()) {
 export const openFeedback = (about = {}) => { feedback.about = about; emit(); };
 export const closeFeedback = () => { feedback.about = null; emit(); };
 
-// Everything in the form's config except its address goes along with the message, so any
-// service that takes JSON works. Names and typed answers from games are never included.
-// The sheet in ui/feedback.js tells people what is sent and who delivers it: keep them in step.
-export function letter({ game, players, quick, rating, message, email }) {
-  const { url: _url, ...form } = links.feedback;
-  const subject = `Game Box: ${game?.name.en ?? "general"}${rating ? ` (${rating})` : ""}`;
-  return {
-    ...form,
-    subject,
-    _subject: subject, // what FormSubmit calls it
-    message: message.trim() || "(no message)",
-    ...(email.trim() ? { email: email.trim() } : {}),
-    ...(rating ? { rating } : {}),
-    ...(game ? { game: game.id, players, ended_early: Boolean(quick) } : {}),
-    language: prefs.lang,
-  };
+// What people send, all of it in plain sight before they do. `about` is a list of short facts
+// about the game. Names and typed answers from games never belong in it.
+export function letter({ title, about = [], message = "" }) {
+  const facts = about.filter(Boolean).join(" · ");
+  return { subject: title ? `Game Box: ${title}` : "Game Box", body: [message.trim(), facts].filter(Boolean).join("\n\n") };
 }
-
-export async function sendFeedback(answer) {
-  const res = await fetch(links.feedback.url, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify(letter(answer)),
-    signal: AbortSignal.timeout?.(15000),
-  });
-  // FormSubmit says 200 even when it refuses a message.
-  const reply = await res.json().catch(() => ({}));
-  if (!res.ok || String(reply.success) === "false") throw new Error(`feedback ${res.status}`);
-}
+// Mail apps want %20 for a space and %0D%0A for a new line.
+export const mailTo = (email, { subject, body }) => `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+export const profile = (instagram) => `https://www.instagram.com/${instagram}/`;

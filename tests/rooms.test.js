@@ -508,6 +508,8 @@ test("rooms: a room keeps its code for the evening, and comes back as it was", a
   await settle();
   assert.deepEqual([host.session.role, host.session.room.code, host.session.room.key, host.session.room.id], ["host", code, key, id]);
   assert.deepEqual(host.session.room.people.map((p) => p.name), ["Hana", "Gil"]);
+  save("room", { ...saved("room"), game: { id: "gone", state: {}, players: [], pids: [] } });
+  assert.equal(host.savedRoom().game, null, "a game that no longer exists doesn't break the room");
   host.closeRoom();
   assert.equal(host.rejoin(["room"]), false, "a closed room stays closed");
   await host.hostRoom();
