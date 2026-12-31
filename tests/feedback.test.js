@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { letter, links, readLinks, sendFeedback, shouldAsk } from "../app/feedback.js";
-import { gameById } from "../app/games/index.js";
+import { letter, mailTo, readLinks, shouldAsk } from "../app/feedback.js";
 
 const DAY = 86_400_000;
 
@@ -16,24 +15,20 @@ test("feedback: asks after the second game, then at most once a week", () => {
   }
 });
 
-test("feedback: links stay off unless they are real https addresses", () => {
-  for (const config of [undefined, {}, { feedback: null, support: null }, { feedback: {}, support: "" }, { feedback: { url: "http://x" }, support: "javascript:alert(1)" }]) assert.deepEqual(readLinks(config), { feedback: null, support: null });
+test("feedback: links stay off unless they are real addresses", () => {
+  const off = [undefined, {}, { feedback: null, support: null }, { feedback: {}, support: "" }, { feedback: { email: "a@b.co?bcc=x@y.co", instagram: "../evil" }, support: "javascript:alert(1)" }, { feedback: { email: "nobody", instagram: 5 } }];
+  for (const config of off) assert.deepEqual(readLinks(config), { feedback: null, support: null });
+  assert.deepEqual(readLinks({ feedback: { email: "a@b.co" } }).feedback, { email: "a@b.co", instagram: null });
+  assert.deepEqual(readLinks({ feedback: { instagram: "some.name_1" } }).feedback, { email: null, instagram: "some.name_1" });
   assert.equal(readLinks({ support: "https://ko-fi.com/x" }).support, "https://ko-fi.com/x");
 });
 
-test("feedback: the message carries the form's key but no names", () => {
-  links.feedback = { url: "https://form.test", access_key: "k" };
-  const sent = letter({ game: gameById("fibs"), players: 4, rating: "great", message: " hi ", email: "" });
-  assert.deepEqual(sent, { access_key: "k", subject: "Game Box: Fibs (great)", _subject: "Game Box: Fibs (great)", message: "hi", rating: "great", game: "fibs", players: 4, ended_early: false, language: "en" });
-  links.feedback = null;
-});
-
-test("feedback: a polite refusal still counts as a failure", async (t) => {
-  links.feedback = { url: "https://form.test" };
-  let reply = { success: "false" };
-  t.mock.method(globalThis, "fetch", async () => Response.json(reply));
-  await assert.rejects(sendFeedback({ message: "hi", email: "" }));
-  reply = { success: "true" };
-  await sendFeedback({ message: "hi", email: "" });
-  links.feedback = null;
+test("feedback: whatever people type arrives whole in the email", () => {
+  const mail = letter({ title: "Só Falta Uma", about: ["🤩 Amamos", undefined, "4 pessoas"], message: " 100% & mais?\nlinha 2 # " });
+  assert.deepEqual(mail, { subject: "Game Box: Só Falta Uma", body: "100% & mais?\nlinha 2 #\n\n🤩 Amamos · 4 pessoas" });
+  const url = new URL(mailTo("a@b.co", mail));
+  assert.equal(url.pathname, "a@b.co");
+  assert.ok(!url.search.includes("+") && !url.hash);
+  assert.deepEqual(Object.fromEntries(url.searchParams), { subject: mail.subject, body: mail.body.replaceAll("\n", "\r\n") });
+  assert.deepEqual(letter({}), { subject: "Game Box", body: "" });
 });

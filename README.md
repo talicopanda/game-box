@@ -93,15 +93,15 @@ npm run stamp    # after any change to the app or its content, before committing
 
 ## Feedback and donations
 
-Both are off until `config.json` has an address for them. No stamp needed; that file is never cached.
+Each is off until `config.json` has an address for it. No stamp needed; that file is never cached.
 
-1. **Feedback:** messages arrive by email through [FormSubmit](https://formsubmit.co), with no account. After you confirm your address, it emails you a code to use instead of it. This repository is public, so put the code here, never the address. Other form services that take JSON work too, but add their address to `connect-src` in `index.html`, change the name in the hint in `app/ui/feedback.js`, and run `npm run stamp`.
+1. **Feedback:** opens an email to you, or your Instagram profile with the message copied and ready to paste. Set `email`, `instagram`, or both. No service in between, but this repository is public, so the address is too.
 2. **Donations:** any `https` page works, such as [Ko-fi](https://ko-fi.com).
 
 ```json
 {
   "relay": null,
-  "feedback": { "url": "https://formsubmit.co/ajax/your-code", "_captcha": "false", "_template": "table" },
+  "feedback": { "email": "you@example.com", "instagram": "your.name" },
   "support": "https://ko-fi.com/your-name"
 }
 ```

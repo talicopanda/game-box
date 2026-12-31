@@ -55,6 +55,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | In Double Life every topic belongs to two spies | One topic narrows it to two people and two topics settle it, so there is always something to bluff about. |
 | In The Interrogation the innocent hide something too | Otherwise an innocent suspect would simply tell everything, and silence would prove guilt. |
 | In Who's the Mole? the loyal also get two choices | Everyone on a mission taps the same number of times, so nobody gives themselves away. |
+| Feedback goes by email or Instagram, not through a form service | FormSubmit, the free service without an account, went offline the day before we needed it. This way nobody new sees people's messages, and there is nothing to break or pay for. |
 | Feedback is asked for quietly | At most one small card a week, after a game, never during one. Money is only mentioned after somebody says they had fun. Keep it that way. |
 | Games inspired by published ones get their own name, theme and cards | Rules are free to use; names, art and text aren't, and this site is public. Don't mention the originals on the site. |
 | Last Card enforces its rules, Card Table doesn't | Last Card is one game with one set of rules. Card Table is a deck. |

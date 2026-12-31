@@ -92,12 +92,12 @@ The relay only forwards. Its own messages (`host`, `join`, `ok`, `taken`, `missi
 
 ## Feedback and support
 
-`app/feedback.js` decides when to ask and sends the answer; `app/ui/feedback.js` draws it. Both links live in `config.json` and stay hidden while they are `null`:
+`app/feedback.js` decides when to ask and writes the message; `app/ui/feedback.js` draws it. Both links live in `config.json` and stay hidden while they are `null`:
 
-- `"feedback": { "url": "https://…", … }`: a form service that accepts JSON. Everything except `url` is sent along with the message.
+- `"feedback": { "email": "…", "instagram": "…" }`: either or both. Email opens a `mailto:` link with everything filled in. Instagram can't be opened with a message, so the text is copied and the profile opened. The app itself sends nothing, and can't know whether they did.
 - `"support": "https://…"`: a donation page.
 
-The end screen asks after a phone's second finished game, then at most once a week. Ending a game within three minutes asks why instead, even the first time. The donation link is only in the footer, and in the thank-you after a good rating. Messages carry the game, number of players, whether it ended early and the language, never names or answers from a game. Self-hosted sites (`server/`) don't show either link, because the server writes its own `config.json`.
+The end screen asks after a phone's second finished game, then at most once a week. Ending a game within three minutes asks why instead, even the first time. The donation link is only in the footer, and in the thank-you after a good rating. Messages carry the game, number of players, and whether it ended early, never names or answers from a game. Self-hosted sites (`server/`) don't show either link, because the server writes its own `config.json`.
 
 ## Offline
 
@@ -105,7 +105,7 @@ The end screen asks after a phone's second finished game, then at most once a we
 
 ## What the page may load
 
-`index.html` has a Content-Security-Policy: scripts, styles, images and fonts only from this site, and connections only to this site, PeerJS and FormSubmit. So no inline `<script>`, `<style>` or `style="…"` in HTML files (styles set by Preact are fine), and nothing from a CDN. A new address in `config.json` must be added to `connect-src`; a test checks. The browser checks fail when the policy blocks something.
+`index.html` has a Content-Security-Policy: scripts, styles, images and fonts only from this site, and connections only to this site and PeerJS. So no inline `<script>`, `<style>` or `style="…"` in HTML files (styles set by Preact are fine), and nothing from a CDN. A `relay` in `config.json` must be added to `connect-src`; a test checks. The browser checks fail when the policy blocks something.
 
 ## Screens and styling
 

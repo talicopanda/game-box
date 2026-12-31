@@ -1,5 +1,5 @@
-// The feedback card, sheet and donation link, with a pretend form service. Nothing is really
-// sent: every request to formsubmit.co is answered here.
+// The feedback card, the email and Instagram links, and the donation link. Nothing is really
+// opened: taps on those links are caught and checked here.
 //
 //   npm run feedback
 //   npm run feedback -- --lang es --device "iPhone SE"
@@ -10,25 +10,25 @@ const { lang, device, engine } = args({ lang: "en", device: "iPhone 13", engine:
 const site = await serve();
 const browser = await launch(engine);
 const done = (what) => console.log(`✔ ${what}`);
-const sent = [];
-let broken = false;
 
 const page = await phone(browser, site.url, { n: 3, lang, device });
+// What the phone was asked to open and to copy.
+await page.addInitScript(() => {
+  window.opened = [];
+  window.copied = [];
+  addEventListener("click", (event) => { const link = event.target.closest("a[href^='mailto:'], a[target]"); if (link) { event.preventDefault(); window.opened.push(link.href); } });
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { if (window.locked) throw new Error("no"); window.copied.push(text); } } });
+});
+const last = (list) => page.evaluate((name) => window[name].at(-1), list);
+let config = { relay: null, feedback: null, support: null };
+await page.route("**/config.json", (route) => route.fulfill({ json: config }));
+await page.reload();
 await page.waitForSelector(".colophon");
 await page.waitForTimeout(500);
-const configured = await page.evaluate(async () => { const config = await (await fetch("config.json")).json(); return Boolean(config.feedback || config.support); });
-if (!configured) {
-  assert.equal(await page.locator(".footer-links").count(), 0);
-  done("without an address in config.json, nothing shows");
-}
+assert.equal(await page.locator(".footer-links").count(), 0);
+done("without an address in config.json, nothing shows");
 
-await page.route("**/config.json", (route) => route.fulfill({ json: { relay: null, feedback: { url: "https://formsubmit.co/ajax/test", access_key: "k" }, support: "https://ko-fi.com/test" } }));
-await page.route("https://formsubmit.co/**", (route) => {
-  if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } });
-  if (broken) return route.abort();
-  sent.push(route.request().postDataJSON());
-  return route.fulfill({ json: { success: true }, headers: { "access-control-allow-origin": "*" } });
-});
+config = { relay: null, feedback: { email: "owner@example.com", instagram: "some.owner" }, support: "https://ko-fi.com/test" };
 await page.reload();
 await page.waitForSelector(".footer-links a");
 await page.locator(".footer-links").scrollIntoViewIfNeeded();
@@ -48,19 +48,18 @@ await page.tap(".ask .chip >> nth=1");
 await page.waitForSelector(".feedback");
 await page.waitForTimeout(400);
 await shot(page, `feedback-${lang}-sheet-quick`);
-broken = true;
-await page.fill(".feedback textarea", "Too many cards");
+await page.fill(".feedback textarea", "Too many cards & 100% slow?");
 await page.tap(".feedback .btn.primary");
-await page.waitForSelector(".feedback .error");
-assert.equal(await page.inputValue(".feedback textarea"), "Too many cards", "a failed send keeps the text");
-broken = false;
-await page.tap(".feedback .btn.primary");
-await page.waitForFunction(() => !document.querySelector(".feedback"));
+await page.waitForSelector(".address");
+await page.waitForTimeout(300);
+await shot(page, `feedback-${lang}-emailed`);
+const mail = new URL(await last("opened"));
+assert.equal(mail.protocol + mail.pathname, "mailto:owner@example.com");
+assert.match(mail.searchParams.get("body"), /^Too many cards & 100% slow\?\r\n\r\n.+ · 3 .+ · .+$/);
+assert.ok(!/Ana|Beto|Carla/.test(mail.href), "names never leave the phone");
 assert.equal(await page.locator(".sheet .support").count(), 0, "no money talk after a complaint");
-assert.deepEqual([sent[0].rating, sent[0].message, sent[0].game, sent[0].ended_early, sent[0].access_key], ["slow", "Too many cards", "campfire", true, "k"]);
-assert.ok(!/Ana|Beto|Carla/.test(JSON.stringify(sent)), "names never leave the phone");
 await page.locator(".sheet .btn.quiet").tap();
-done("quitting early asks why, survives a failed send, and doesn't ask for money");
+done("quitting early asks why, opens an email with everything in it, and doesn't ask for money");
 
 await page.locator(".view > .foot .btn.quiet").tap();
 await play("campfire");
@@ -79,23 +78,23 @@ await page.tap(".ask .moods button >> nth=2");
 await page.waitForSelector(".feedback");
 await page.waitForTimeout(400);
 await shot(page, `feedback-${lang}-sheet`);
-await page.tap(".feedback .btn.primary");
+await page.tap(".feedback .btn.plain");
 await page.waitForSelector(".sheet .support");
 await page.waitForTimeout(300);
 await shot(page, `feedback-${lang}-thanks`);
-assert.equal(sent[1].rating, "great");
-done("a happy answer gets a thank-you and the donation link");
+assert.equal(await last("opened"), "https://www.instagram.com/some.owner/");
+assert.match(await last("copied"), /^🤩 .+ · 3 /);
+done("Instagram opens with the message copied, and a happy answer gets the donation link");
 
 await page.locator(".sheet .btn.quiet").tap();
 await page.locator(".view > .foot .btn.quiet").tap();
 await page.tap(".footer-links button");
-assert.ok(await page.isDisabled(".feedback .btn.primary"), "nothing to send yet");
+await page.evaluate(() => { window.locked = true; });
 await page.fill(".feedback textarea", "Hello");
-await page.fill('.feedback input[type="email"]', "a@b.co");
-await page.tap(".feedback .btn.primary");
-await page.waitForFunction(() => !document.querySelector(".feedback"));
-assert.deepEqual([sent[2].message, sent[2].email, sent[2].game], ["Hello", "a@b.co", undefined]);
-done("the link on the shelf works at any time");
+await page.tap(".feedback .btn.plain");
+await page.waitForSelector(".sheet .btn.quiet");
+assert.ok(!/copied|copiada|copiado/.test(await page.textContent(".sheet")), "it doesn't claim to have copied anything");
+done("the link on the shelf works at any time, even where copying doesn't");
 
 assert.deepEqual(page.errors, []);
 await browser.close();
