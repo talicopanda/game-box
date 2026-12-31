@@ -1,7 +1,7 @@
 import { fit, GAMES, gameById } from "../games/index.js";
 import { headcount as peopleIn, questions, suggest } from "../match.js";
 import { buzz, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
-import { dropSavedRoom, forgetSave, hostRoom, lineUp, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
+import { dropSavedRoom, enterRoom, forgetJoined, forgetSave, hostRoom, lastJoined, lineUp, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
 import { Art, Logo, themeStyle } from "./art.js";
 import { Face } from "./blocks.js";
 import { FooterLinks } from "./feedback.js";
@@ -83,6 +83,8 @@ export function Home({ vibe, openCrew }) {
       ].filter(([, games]) => games.length);
   const saves = hosting ? [] : savedGames();
   const room = !hosting && savedRoom();
+  const joined = !hosting && lastJoined();
+  const playing = hosting && session.game && !session.game.state.over && session.game;
 
   shelf = vibe === "all" ? "" : vibe;
   const spin = useRef(0);
@@ -146,6 +148,9 @@ export function Home({ vibe, openCrew }) {
           <button class="btn plain" onClick=${() => go("join")}>${_("Join a room", "Entrar numa sala", "Entrar a una sala")}</button>
         </div>`}
 
+    ${playing && html`<div class="resume" style=${themeStyle(playing.id)}><button onClick=${() => go("play")}><${Art} id=${playing.id} /><span><b>${_("Back to", "Voltar pra", "Volver a")} ${tx(gameById(playing.id).name)}</b><small>${_("It's still going on everyone's phone", "Ainda tá rolando no celular de todo mundo", "Sigue en el celular de todos")}</small></span></button></div>`}
+    ${joined && html`<div class="resume"><button onClick=${() => { enterRoom(joined.code); go("room"); }}><b>${_(`Back to room ${joined.code}`, `Voltar pra sala ${joined.code}`, `Volver a la sala ${joined.code}`)}</b>${joined.host && html`<small>${_(`${joined.host} opened it`, `Sala de ${joined.host}`, `La abrió ${joined.host}`)}</small>`}</button>
+      <button class="icon-btn" onClick=${forgetJoined} aria-label=${_("Forget it", "Descartar", "Descartar")}><${Icon} name="close" /></button></div>`}
     ${room && html`<div class="resume"><button onClick=${() => { hostRoom(room); go(room.game ? "play" : "room"); }}><b>${_(`Reopen room ${room.code}`, `Reabrir a sala ${room.code}`, `Reabrir la sala ${room.code}`)}</b><small>${room.people.map((p) => p.name).join(", ")}</small></button>
       <button class="icon-btn" onClick=${dropSavedRoom} aria-label=${_("Forget it", "Descartar", "Descartar")}><${Icon} name="close" /></button></div>`}
     ${saves.map((save) => html`<div class="resume" key=${save.id} style=${themeStyle(save.id)}><button onClick=${() => resumeGame(save.id) && go("play")}><${Art} id=${save.id} /><span><b>${_("Continue", "Continuar", "Continuar")} ${tx(gameById(save.id).name)}</b><small>${save.players.map((p) => p.name).join(", ")}</small></span></button>

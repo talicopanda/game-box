@@ -86,16 +86,16 @@ export async function scribble(page) {
 }
 
 // Opens a room on one phone and brings the others in. Returns the host and the guests.
-export async function openRoom(browser, url, { host = "Hana", guests = ["Gil", "Gus"], lang = () => "en", device } = {}) {
+export async function openRoom(browser, url, { host = "Hana", guests = ["Gil", "Gus"], lang = () => "en", device, on = () => browser } = {}) {
   const enter = async (page, name) => { await page.fill(".me-form input", name); await page.tap(".me-form .btn"); };
-  const first = await phone(browser, url, { device, lang: lang(host) });
+  const first = await phone(on(host), url, { device, lang: lang(host) });
   await go(first, "#/room");
   await enter(first, host);
   await first.waitForSelector(".room-badge", { timeout: 20000 });
   const code = await first.textContent(".room-badge strong");
   const others = [];
   for (const name of guests) {
-    const guest = await phone(browser, url, { hash: `#/join/${code}`, lang: lang(name), device });
+    const guest = await phone(on(name), url, { hash: `#/join/${code}`, lang: lang(name), device });
     await enter(guest, name);
     await guest.waitForSelector(".you-are-in", { timeout: 30000 });
     others.push(guest);

@@ -44,6 +44,7 @@ npm run feedback                    # the feedback card and donation link, with 
 npm run cards                       # secret cards look alike until opened, in both engines
 npm run rooms                       # real multi-phone room; needs Google Chrome and internet
 npm run rooms -- --relay            # same, through server/ (run npm install there first)
+npm run rejoin -- --relay           # locked phones, refreshes, a second tab, reopening. Without --relay it needs Chrome and internet
 npm run phones                      # the games that need or love a phone each, on four phones
 npm run decks                       # the card and dice games, on four phones
 npm run link                        # from a game's page to a room and into that game
@@ -58,7 +59,7 @@ On a Mac laptop, a run that freezes or times out at random usually means the mac
 
 1. `npm test` passes.
 2. If a screen changed: `npm run play -- --games <id>` reports no problems, **and you looked at the screenshots**. Repeat with `--lang es --device "iPhone SE"` (and `--lang pt`); they are longer than English and that phone is the smallest.
-3. If `app/session.js` or `app/net/` changed: `npm run rooms` and `npm run rooms -- --relay`. If that, a game with `phones`, a drawing or a card changed: `npm run phones` and `npm run decks`.
+3. If `app/session.js` or `app/net/` changed: `npm run rooms` and `npm run rejoin`, each with and without `-- --relay`. If that, a game with `phones`, a drawing or a card changed: `npm run phones` and `npm run decks`.
 4. If you added or renamed a game, block, file or storage key: update the guide that lists it.
 5. `npm run stamp`, then `npm test` again, then commit.
 
@@ -66,7 +67,7 @@ On a Mac laptop, a run that freezes or times out at random usually means the mac
 
 ```
 index.html              loads app/main.js
-app/main.js             address (#/...) -> screen; restores games after a refresh; starts sw.js
+app/main.js             address (#/...) -> screen; restores games and rooms after a refresh; starts sw.js
 app/engine.js           runs any game: start, viewFor, step, authorise. The contract is at the top.
 app/kit.js              small pure helpers for games: L, go, draw, missing, addScore...
 app/session.js          what this phone is doing: solo, host or guest. Saves, seats, room messages.
@@ -77,6 +78,7 @@ app/styles.css          all styling
 app/games/<id>.js       one game each; index.js lists them; suspects.js is a shared "who is it?" vote
 app/net/room.js         room codes, heartbeats, reconnecting, cleaning what arrives
 app/net/peer.js         phone to phone (WebRTC through PeerJS)
+app/net/wake.js         notices when a phone was locked or away
 app/net/relay.js        through the optional server
 app/ui/blocks.js        draws the blocks that games return
 app/ui/draw.js          drawing pad and finished drawings

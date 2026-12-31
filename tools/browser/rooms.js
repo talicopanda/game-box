@@ -8,7 +8,7 @@
 // Mac with the firewall on, Playwright's own browsers make macOS ask the user about it and
 // fail to connect. With --relay nothing listens, so --engine webkit or chromium is fine.
 import assert from "node:assert/strict";
-import { args, go, launch, openRoom, serve, shot } from "./lib.js";
+import { args, go, launch, openRoom, serve } from "./lib.js";
 
 const { relay, engine } = args({ relay: false, engine: "chrome" });
 if (!relay && engine !== "chrome") throw new Error("Phone-to-phone checks need --engine chrome. Add --relay to use another engine.");
@@ -60,14 +60,12 @@ assert.equal(await gus.textContent(".sheet .flip-front strong"), card[1]);
 await gus.keyboard.press("Escape");
 done("a guest refreshed and kept their card");
 
-// As if the host had been gone for six minutes: the guest is asked before trying again.
+// As if the phone had been in a pocket for six minutes.
 await gus.evaluate(() => { const now = Date.now; Date.now = () => now() + 360000; });
-await gus.waitForSelector(".banner.lost", { timeout: 15000 });
-await shot(gus, "rooms-lost");
-await gus.tap(".banner.lost .btn");
+await gus.waitForTimeout(3000); // it notices within a second, and reconnects faster than anyone can see
 await gus.waitForFunction(() => !document.querySelector(".banner"), null, { timeout: 30000 });
 await gus.waitForSelector(".pill");
-done("after a long silence a guest taps to reconnect, and still has their seat");
+done("after a long sleep a guest is back by themselves, in the same seat");
 
 // Out by themselves, then out because the host said so. Either way the way back leads to the same seat.
 const seatId = () => gus.evaluate(() => JSON.parse(localStorage.getItem("gamebox.joined")).pid);

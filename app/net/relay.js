@@ -1,5 +1,7 @@
 // Rooms through a small self-hosted relay (see /server). It only forwards messages;
 // the host's phone still runs the game. Useful on networks that block phone-to-phone.
+import { onWake } from "./wake.js";
+
 const fail = (reason) => Object.assign(new Error(reason), { reason });
 
 let config;
@@ -44,24 +46,33 @@ export async function hostRelay(url, code, { key, onOpen, onMessage, onClose, on
       if (message.t === "close" && seen.delete(message.cid)) onClose(message.cid);
     };
     socket.onclose = () => {
-      if (closed) return;
+      if (closed || socket !== next) return;
       onStatus("reconnecting");
       seen.forEach((cid) => onClose(cid));
       seen.clear();
       reconnect();
     };
   }
+  let trying = false;
   async function reconnect() {
-    if (closed) return;
-    try { attach(await openSocket(url, hello)); } catch { retry = setTimeout(reconnect, 2000); }
+    if (closed || trying) return;
+    trying = true;
+    clearTimeout(retry);
+    try {
+      const next = await openSocket(url, hello);
+      if (closed) next.close(); else attach(next);
+    } catch { retry = setTimeout(reconnect, 2000); } finally { trying = false; }
   }
   attach(await openSocket(url, hello));
+  // After a long sleep a socket can look open and be dead. The server hands the room to the new one.
+  const stop = onWake((slept) => { if (slept > 15_000 || socket.readyState !== WebSocket.OPEN) reconnect(); });
   const post = (message) => socket.readyState === WebSocket.OPEN && socket.send(JSON.stringify(message));
   return {
     via: "relay",
     send: (cid, d) => post({ t: "msg", cid, d }),
     drop: (cid) => post({ t: "drop", cid }),
-    close() { closed = true; clearTimeout(retry); post({ t: "end" }); socket.close(); },
+    // `keep` leaves the room open on the server, for the tab that takes it over.
+    close({ keep } = {}) { closed = true; stop(); clearTimeout(retry); if (!keep) post({ t: "end" }); socket.close(); },
   };
 }
 

@@ -1,6 +1,6 @@
 // Offline support. The whole app is cached as one version and swapped in one go, so
 // files from two releases never mix. `npm run stamp` updates VERSION and FILES.
-const VERSION = "37989c76d381";
+const VERSION = "34a0931d7192";
 const FILES = [
   "./",
   "index.html",
@@ -68,6 +68,7 @@ const FILES = [
   "app/net/peer.js",
   "app/net/relay.js",
   "app/net/room.js",
+  "app/net/wake.js",
   "app/session.js",
   "app/styles.css",
   "app/ui/art.js",

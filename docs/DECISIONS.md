@@ -20,7 +20,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | Difficulty ratings are a judgement | They came from the author, not from play. Change a `level` freely when real groups disagree; ids stay the same. |
 | Fibs refuses lies close to the truth | Otherwise the ballot shows the answer twice. |
 | The Fibs ballot is in one language, the host's | Typed lies can't be translated, so a truth that changes with the language button gives itself away. The reveal is in everyone's language again. |
-| Guests stop reconnecting after five minutes | A code can be reused by anyone once its room is gone. Short sleeps still reconnect by themselves. |
+| Rooms come back by themselves, and keep their code for the evening | People lock their phones and switch apps all the time, and opening a new room each time ruined evenings. Codes can be reused by strangers, so a returning phone checks the room's id before saying who it is. |
 | No way to lock a room or ban someone, and codes stay four letters | The owner's choice: it's a game among friends, and short codes are easy to shout. |
 | Empty seats: the host plays them in Liar's Dice, Cat in the Bag, Two Faces, Card Table and Defuse It | Those turns are real decisions, and a bot would be bluffing. The host has to press a button first, so nothing is shown by accident. |
 | Empty seats play by themselves in Last Card, Pass the Plate, Pig, Not a Word and Trading Floor | Nobody can play two hands at once, or the turn can just be skipped. In Last Card it is skipped without drawing: a seat that only draws ends up with the whole pile. |
@@ -63,7 +63,7 @@ Add an entry when you decide something a later agent might undo by accident.
 
 - **iPhone to iPhone, phone to phone, is unproven.** Chrome to Chrome works, and so did a one-off test between Playwright's WebKit and Chrome. WebKit to WebKit failed on the development Mac, possibly because its firewall blocks browsers it doesn't know. **Try it on two real iPhones before relying on it.** The relay avoids the question.
 - Rooms can fail on guest Wi-Fi that isolates devices, or across mobile networks. The fix is the relay (see the README), not more retries.
-- If the host's phone locks or leaves the page, the room pauses until it comes back.
+- If the host's phone locks or leaves the page, the room pauses until it comes back. Browsers stop pages in the background, so only the relay running the game itself could change that.
 - The host's phone holds every secret in memory. A determined host could cheat.
 - **Nobody has played the murder cases with real people yet.** Their clues were checked by rereading, not at a table.
 - In Card Table, "Take all" puts won cards under the discards, so reshuffling brings them back. Nobody can look through the cards they won.
