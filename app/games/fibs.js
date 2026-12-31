@@ -45,7 +45,9 @@ function found(s, wise) {
   go(s, "result");
 }
 
-function openBallot(s, rng) {
+// Typed lies exist in one language only, so the truth and the box's lies are put on the
+// ballot in one language too: that of the phone running the game.
+function openBallot(s, rng, lang) {
   const lies = new Map();
   for (const seat of everyone(s)) {
     const key = plain(s.lies[seat]);
@@ -54,8 +56,8 @@ function openBallot(s, rng) {
   }
   // Small tables get a few of our own lies, or there'd be nothing to choose from.
   const house = s.item.decoys.filter((pair) => ![pair.en, pair.pt, pair.es].some((text) => lies.has(plain(text))));
-  const extra = house.slice(0, Math.max(0, 4 - lies.size)).map((pair) => ({ label: tidyPair(pair), by: [] }));
-  s.ballot = shuffle([{ label: tidyPair(s.item.truth), by: [], real: true }, ...lies.values(), ...extra], rng);
+  const extra = house.slice(0, Math.max(0, 4 - lies.size)).map((pair) => ({ label: tidy(pair[lang]), by: [] }));
+  s.ballot = shuffle([{ label: tidy(s.item.truth[lang]), by: [], real: true }, ...lies.values(), ...extra], rng);
   go(s, "vote");
 }
 
@@ -158,7 +160,7 @@ export default {
     }
   },
 
-  act(s, action, { seat, rng }) {
+  act(s, action, { seat, rng, lang }) {
     switch (action.type) {
       case "lie":
         if (tooClose(action.value, s.item.truth)) {
@@ -166,7 +168,7 @@ export default {
           return;
         }
         s.lies[seat] = action.value;
-        if (!missing(s.lies, everyone(s)).length) openBallot(s, rng);
+        if (!missing(s.lies, everyone(s)).length) openBallot(s, rng, lang);
         return;
       case "vote": {
         s.votes[seat] = action.value;

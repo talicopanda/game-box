@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fit, GAMES, gameById } from "../app/games/index.js";
-import { optionValues } from "../app/engine.js";
-import { LANGS, offers, seeded, table } from "./helpers.js";
+import { authorise, optionValues } from "../app/engine.js";
+import { LANGS, mine, offers, seeded, table } from "./helpers.js";
 
 const BLOCKS = new Set(["eyebrow", "title", "text", "note", "card", "secret", "buttons", "pick", "input", "dial", "order", "order-line", "people", "bars", "timer", "scores", "podium", "pair", "sides", "split", "teams", "hearts", "scale", "numbers", "answers", "chips", "crown", "embers", "starter", "fx", "matches", "path", "draw", "sketch", "wires", "glyphs", "switches", "big-button", "maze", "table", "hand", "rules", "tiles", "turn", "dice", "bid", "ring", "stock", "grid", "form", "field"]);
 
@@ -25,12 +25,6 @@ function checkView(view, where) {
     assert.ok(BLOCKS.has(block.t), `${where} uses unknown block ${block.t}`);
     assertCopy(block, `${where}/${block.t}`);
   }
-}
-
-// The parts of a shared screen that this seat is allowed to use.
-function mine(view, seat) {
-  const may = (thing) => thing.open || thing.by === seat;
-  return { blocks: view.blocks.map((block) => (block.t === "buttons" ? { ...block, items: block.items.filter(may) } : block)).filter((block) => (block.t === "buttons" ? block.items.length : block.do && may(block))) };
 }
 
 // Bots that only know what their own screen offers. If they can always keep going, so can people.
@@ -459,7 +453,7 @@ test("fibs: the ballot never says who wrote what, or which one is true", async (
   t.act(2, "lie", "seventeen violins");
   t.act(3, "lie", "warm gravel");
   assert.equal(t.state.phase, "vote");
-  const labels = t.state.ballot.map((entry) => entry.label.en ?? entry.label);
+  const labels = t.state.ballot.map((entry) => entry.label);
   assert.equal(labels.filter((label) => /spoons/i.test(label)).length, 1, "matching lies are merged");
   assert.doesNotMatch(screens(t, [0, 1, 2, 3, null]), /"real"|"by":\[/);
   const spoons = labels.findIndex((label) => /spoons/i.test(label));
@@ -470,6 +464,39 @@ test("fibs: the ballot never says who wrote what, or which one is true", async (
   t.act(2, "vote", spoons);
   t.act(3, "vote", spoons);
   assert.deepEqual(t.state.scores, [4, 4, 0, 0]);
+});
+
+test("fibs: every answer on the ballot is the same kind of text, in the host's language", async () => {
+  for (const lang of LANGS) {
+    for (const n of [2, 5]) {
+      const t = await table(gameById("fibs"), n, { seed: n });
+      for (let seat = 0; seat < n; seat++) t.act(seat, "lie", `warm gravel ${seat}`, { lang });
+      for (let seat = 0; seat < n; seat++) {
+        const { options } = t.view(seat).blocks.find((block) => block.t === "pick");
+        for (const option of options) assert.deepEqual([Object.keys(option), typeof option.value, typeof option.label], [["value", "label"], "number", "string"]);
+      }
+      const { truth } = t.state.item;
+      const real = t.state.ballot.findIndex((entry) => entry.real);
+      assert.equal(t.state.ballot[real].label.toLowerCase(), truth[lang].replace(/[.!]+$/, "").toLowerCase());
+      for (let seat = 0; seat < n; seat++) assert.ok(t.act(seat, "vote", real));
+      assert.deepEqual(t.state.scores, Array(n).fill(2));
+      assert.equal(t.view(null).blocks.find((block) => block.big).text.pt.toLowerCase(), truth.pt.replace(/[.!]+$/, "").toLowerCase(), "the reveal is still in everyone's language");
+    }
+  }
+});
+
+test("typed answers and orders of the wrong kind are refused, not a crash", () => {
+  const view = (block) => ({ private: true, blocks: [{ do: "go", max: 10, ...block }] });
+  const send = (block, value) => authorise(view(block), { type: "go", value }, { seat: 0 })?.value ?? null;
+  const odd = [{ toString: null }, { toString: 1 }, {}, [[]], null, true];
+  for (const value of odd) {
+    assert.equal(send({ t: "input" }, value), null);
+    assert.deepEqual(send({ t: "form", fields: ["a", "b"] }, [value, " hi "]), ["", "hi"]);
+    assert.equal(send({ t: "order", items: [{ id: 1 }, { id: 2 }] }, [value, 2]), null);
+  }
+  assert.equal(send({ t: "input" }, " hi "), "hi");
+  assert.equal(send({ t: "input", mode: "number" }, 42), "42");
+  assert.deepEqual(send({ t: "order", items: [{ id: 1 }, { id: 2 }] }, [2, 1]), [2, 1]);
 });
 
 test("ballpark: closest wins, backers share, and both number styles are understood", async () => {

@@ -8,7 +8,7 @@
 // Mac with the firewall on, Playwright's own browsers make macOS ask the user about it and
 // fail to connect. With --relay nothing listens, so --engine webkit or chromium is fine.
 import assert from "node:assert/strict";
-import { args, go, launch, openRoom, serve } from "./lib.js";
+import { args, go, launch, openRoom, serve, shot } from "./lib.js";
 
 const { relay, engine } = args({ relay: false, engine: "chrome" });
 if (!relay && engine !== "chrome") throw new Error("Phone-to-phone checks need --engine chrome. Add --relay to use another engine.");
@@ -60,6 +60,43 @@ assert.equal(await gus.textContent(".sheet .flip-front strong"), card[1]);
 await gus.keyboard.press("Escape");
 done("a guest refreshed and kept their card");
 
+// As if the host had been gone for six minutes: the guest is asked before trying again.
+await gus.evaluate(() => { const now = Date.now; Date.now = () => now() + 360000; });
+await gus.waitForSelector(".banner.lost", { timeout: 15000 });
+await shot(gus, "rooms-lost");
+await gus.tap(".banner.lost .btn");
+await gus.waitForFunction(() => !document.querySelector(".banner"), null, { timeout: 30000 });
+await gus.waitForSelector(".pill");
+done("after a long silence a guest taps to reconnect, and still has their seat");
+
+// Out by themselves, then out because the host said so. Either way the way back leads to the same seat.
+const seatId = () => gus.evaluate(() => JSON.parse(localStorage.getItem("gamebox.joined")).pid);
+const id = await seatId();
+const comeBack = async (what) => {
+  await gus.waitForSelector(".home");
+  assert.equal(await gus.evaluate(() => location.hash), "#/");
+  assert.equal(await seatId(), id);
+  await go(gus, `#/join/${code}`);
+  await gus.tap(".me-form .btn");
+  await gus.waitForSelector(".line", { timeout: 30000 });
+  await gus.tap(".pill");
+  await gus.tap(".sheet .flip");
+  assert.equal(await gus.textContent(".sheet .flip-front strong"), card[1]);
+  await gus.keyboard.press("Escape");
+  await gus.waitForFunction(() => !document.querySelector(".sheet"));
+  assert.equal(await seatId(), id);
+  done(`a guest ${what}, came back, and has the same seat and card`);
+};
+await gus.tap('[aria-label="Menu"]');
+await gus.locator(".sheet .btn.quiet").last().tap();
+await comeBack("left");
+await go(host, "#/room");
+await host.tap('[aria-label="Remove Gus"]');
+await gus.waitForSelector("text=/tirou você/");
+await gus.locator(".center .btn.quiet").tap();
+await comeBack("was removed");
+await go(host, "#/play");
+
 await host.reload();
 await host.tap("text=Secret ballot", { timeout: 70000 });
 for (const guest of guests) { await guest.waitForSelector(".option", { timeout: 60000 }); await vote(guest); }
@@ -92,7 +129,7 @@ await host.tap(".crew-bar");
 await host.tap("text=Close the room");
 await host.tap("text=/Tap again/");
 await gil.waitForSelector("text=That's a wrap");
-assert.deepEqual([...host.errors, ...gil.errors], []);
+assert.deepEqual([...host.errors, ...gil.errors, ...gus.errors], []);
 done("the room closed cleanly");
 await browser.close();
 await site.close();

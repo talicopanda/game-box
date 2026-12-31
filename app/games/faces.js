@@ -145,6 +145,10 @@ export default {
   },
 
   pending: () => [],
+  waits(s) {
+    if (s.phase === "react" || s.phase === "block") return judges(s).filter((seat) => !s.passed[seat]);
+    return s.phase === "lose" ? [s.loser] : s.phase === "result" ? [] : [s.turn];
+  },
 
   view(s, seat) {
     const me = seat != null && s.hands[seat].length ? seat : null;

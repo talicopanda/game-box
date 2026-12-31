@@ -39,6 +39,20 @@ const REASONS = {
 };
 const reason = (key) => (REASONS[key] ?? REASONS.offline)();
 
+// Rooms involve other companies and other phones, so say so before anyone opens or joins one.
+const Privacy = ({ opening }) => html`<p class="hint">${opening
+  ? _("Rooms use PeerJS, Google and Cloudflare to connect your phones. They can see your IP address, and so can the people who join. Everyone's answers go to your phone.", "As salas usam PeerJS, Google e Cloudflare pra conectar os celulares. Esses serviços e quem entrar na sala podem ver o seu endereço IP. As respostas de todo mundo vão pro seu celular.", "Las salas usan PeerJS, Google y Cloudflare para conectar los celulares. Esos servicios y quienes entren a la sala pueden ver tu dirección IP. Las respuestas de todos llegan a tu celular.")
+  : _("Rooms use PeerJS, Google and Cloudflare to connect your phones. They can see your IP address, and so can the host. Your answers go to the host's phone.", "As salas usam PeerJS, Google e Cloudflare pra conectar os celulares. Esses serviços e quem criou a sala podem ver o seu endereço IP. Suas respostas vão pro celular de quem criou a sala.", "Las salas usan PeerJS, Google y Cloudflare para conectar los celulares. Esos servicios y quien abrió la sala pueden ver tu dirección IP. Tus respuestas llegan al celular de quien abrió la sala.")}</p>`;
+
+// How a guest's connection is doing. Nothing while all is well.
+export function Signal() {
+  const status = session.room?.status;
+  if (status === "reconnecting") return html`<p class="banner" role="status">${_("Reconnecting…", "Reconectando…", "Reconectando…")}</p>`;
+  if (status !== "lost") return null;
+  return html`<div class="banner lost" role="alert"><p>${_("We lost touch with the room.", "Perdemos contato com a sala.", "Se perdió la conexión con la sala.")}</p>
+    <button class="btn small ink" onClick=${() => { play("tap"); retryJoin(); }}>${_("Reconnect", "Reconectar", "Reconectar")}</button></div>`;
+}
+
 const Shell = ({ back, children }) => html`<main class="room">
   <header class="topbar">${back ? html`<button class="icon-btn" onClick=${back} aria-label=${_("Back", "Voltar", "Volver")}><${Icon} name="back" /></button>` : html`<span></span>`}<${Toggles} /></header>${children}</main>`;
 
@@ -69,7 +83,7 @@ function HostRoom() {
 function GuestRoom() {
   const { room, frame } = session;
   useEffect(() => { if (frame?.game) swap("play"); }, [Boolean(frame?.game)]);
-  if (room.status === "failed") {
+  if (room.status === "failed" || (room.status === "lost" && !frame)) {
     return html`<${Shell}><section class="center"><h1 class="title big">${["closed", "removed"].includes(room.reason) ? _("That's a wrap", "Por hoje é só", "Eso es todo por hoy") : _("Couldn't join", "Não deu pra entrar", "No se pudo entrar")}</h1><p class="text">${reason(room.reason)}</p>
       ${!["closed", "removed"].includes(room.reason) && html`<button class="btn primary" onClick=${retryJoin}>${_("Try again", "Tentar de novo", "Intentar otra vez")}</button>`}
       <button class="btn quiet" onClick=${() => swap("", leaveRoom)}>${_("Back to the games", "Voltar pros jogos", "Volver a los juegos")}</button></section><//>`;
@@ -77,7 +91,7 @@ function GuestRoom() {
   if (!frame) return html`<${Shell} back=${() => swap("", leaveRoom)}><section class="center" role="status"><div class="dots"><i></i><i></i><i></i></div><h1 class="title">${_(`Joining ${room.code}…`, `Entrando na sala ${room.code}…`, `Entrando a la sala ${room.code}…`)}</h1></section><//>`;
   return html`<${Shell}>
     <section class="you-are-in"><p class="eyebrow">${_("Room", "Sala", "Sala")} ${room.code}</p><h1 class="title big">${_("You're in!", "Você entrou!", "¡Ya estás dentro!")}</h1>
-      <p class="text">${room.status === "open" ? _(`${people()[0].name} is picking a game. It'll show up here on its own.`, `${people()[0].name} tá escolhendo um jogo. Ele aparece aqui sozinho.`, `${people()[0].name} está eligiendo un juego. Aparecerá aquí solo.`) : _("Reconnecting…", "Reconectando…", "Reconectando…")}</p></section>
+      ${room.status === "open" ? html`<p class="text">${_(`${people()[0].name} is picking a game. It'll show up here on its own.`, `${people()[0].name} tá escolhendo um jogo. Ele aparece aqui sozinho.`, `${people()[0].name} está eligiendo un juego. Aparecerá aquí solo.`)}</p>` : html`<${Signal} />`}</section>
     <${RoomPeople} />
     <${RoomBadge} />
     <button class="btn quiet" onClick=${() => swap("", leaveRoom)}>${_("Leave the room", "Sair da sala", "Salir de la sala")}</button><//>`;
@@ -89,7 +103,7 @@ export function Room() {
   return html`<${Shell} back=${() => swap("")}><section class="center">
     <h1 class="title big">${_("Everyone on their own phone", "Cada um no seu celular", "Cada quien en su celular")}</h1>
     <p class="text">${_("You open the room, they scan a code. No app, no accounts.", "Você cria a sala, a galera escaneia um código. Sem baixar nada, sem cadastro.", "Tú abres la sala y los demás escanean un código. Sin descargar nada, sin cuentas.")}</p>
-    <${MeForm} label=${_("Open the room", "Criar a sala", "Abrir la sala")} onDone=${() => { unlockAudio(); hostRoom(); }} /></section><//>`;
+    <${MeForm} label=${_("Open the room", "Criar a sala", "Abrir la sala")} onDone=${() => { unlockAudio(); hostRoom(); }} /><${Privacy} opening=${true} /></section><//>`;
 }
 
 export function Join({ code: given }) {
@@ -103,5 +117,6 @@ export function Join({ code: given }) {
     ${!preset && html`<input class="code" value=${code} onInput=${(event) => { const next = cleanCode(event.currentTarget.value); event.currentTarget.value = next; setCode(next); }} placeholder=${last ?? "····"} aria-label=${_("Room code", "Código da sala", "Código de la sala")} autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" />
       ${last && !code && html`<button class="btn plain small" onClick=${() => setCode(last)}>${_(`Back to ${last}`, `Voltar pra ${last}`, `Volver a ${last}`)}</button>`}`}
     <div class=${cx(!ready && "dim")}><${MeForm} label=${_("Join", "Entrar", "Entrar")} busy=${!ready} onDone=${enter} /></div>
+    <${Privacy} />
   </section><//>`;
 }

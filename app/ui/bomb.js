@@ -46,7 +46,7 @@ const SIDES = [["up", 1], ["right", 2], ["down", 4], ["left", 8]];
 // `open` holds, for each cell, which sides you can walk through. Only the manual has it.
 export const Maze = ({ block, ctx, can }) => html`<div class=${cx("maze", !block.do && "print")}>
   ${block.label && html`<b>${tx(block.label)}</b>`}
-  <div class="maze-grid" style=${`--n:${block.size}`}>${Array.from({ length: block.size ** 2 }, (_v, i) => html`<span key=${i} class=${cx(...SIDES.map(([side, bit]) => block.open && !(block.open[i] & bit) && `wall-${side}`))}>
+  <div class="maze-grid" style=${`--n:${Number(block.size)}`}>${Array.from({ length: block.size ** 2 }, (_v, i) => html`<span key=${i} class=${cx(...SIDES.map(([side, bit]) => block.open && !(block.open[i] & bit) && `wall-${side}`))}>
     ${i === block.star ? html`<i class="star">★</i>` : i === block.at ? html`<i class="you"></i>` : i === block.goal ? html`<i class="goal"></i>` : null}${i === block.star && i === block.at && html`<i class="you"></i>`}</span>`)}</div>
   ${block.do && html`<div class="pad-arrows">${ARROWS.map(([side, d]) => html`<button key=${side} class=${side} disabled=${!can} aria-label=${{ up: _("Up", "Pra cima", "Arriba"), down: _("Down", "Pra baixo", "Abajo"), left: _("Left", "Esquerda", "Izquierda"), right: _("Right", "Direita", "Derecha") }[side]} onClick=${() => press(ctx, block, side)}><svg class="icon" viewBox="0 0 24 24"><path d=${d} /></svg></button>`)}</div>`}
 </div>`;

@@ -81,8 +81,8 @@ export default {
   },
 
   // Changes `s` directly; the engine passes a private copy. Only actions the current
-  // view offers get here, already checked and cleaned. `rng` and `now` are also available:
-  // act(s, action, { seat, rng, now }).
+  // view offers get here, already checked and cleaned. `rng`, `now` and `lang` are also there:
+  // act(s, action, { seat, rng, now, lang }).
   act(s, action, { seat }) {
     if (action.type === "next") return newRound(s);
     s.picks[seat] = action.value;
@@ -102,7 +102,7 @@ export default {
 | `setup({ players, options, content, deck, rng, now })` | yes | Returns the first state. `deck` is the content's items, filtered by category and shuffled, unseen cards first. Keep it as `s.deck` with `s.pos = 0` and take cards with `draw(s)`. |
 | `pending(s)` | yes | Seats that must act in private. **Order matters:** a shared phone is passed in this order. |
 | `view(s, seat)` | yes | `{ blocks, ... }` for one screen. |
-| `act(s, action, { seat, rng, now })` | yes | Applies an action to `s`. |
+| `act(s, action, { seat, rng, now, lang })` | yes | Applies an action to `s`. `lang` is the language of the phone running the game. Only use it for text that must not be translated, like the ballot in `app/games/fibs.js`. |
 | `aside(s, seat)` | no | Blocks for people waiting on somebody else. Also shown on the shared screen, so nothing secret. |
 | `secret(s, seat)` | no | Blocks a player may look at again through "My card", or `null`. Never called with seat `null`. |
 | `finale(s)` | no | Blocks for the end screen. The default is a podium from `s.scores`. |
@@ -113,6 +113,8 @@ Extra properties of a game:
 | --- | --- |
 | `aloud(s, { rng, now })` | Lets people play without typing. See the recipe "Out loud instead of typing". |
 | `phones: true` | Impossible on one phone (Defuse It). The game page offers to open a room instead, and people without a phone are left out. Seat `null` must show a harmless message. |
+| `waits(s)` | For games with `phones`: seats the game can't go on without right now. If nobody holds one of them, because the person left or their phone died, the host gets a button to play it. They see its cards only if they press it. |
+| `idle(s, seat, rng)` | Instead of `waits`: the action the app takes by itself for such a seat, or `null` when there is nothing to do. Use it when everyone acts at once, or a turn can simply be skipped. It goes straight to `act`, so it can be an action no screen offers, like `pass` in `app/games/last.js`. |
 | `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so. |
 
 Extra fields a view may return:
@@ -180,7 +182,7 @@ case "lock":
 
 **A timer on a shared screen.** Its `do` follows the same rule as a button: only the host's phone fires it unless you add `by` or `open: true`. Several phones may fire it, and one may be early, so check `now` against `s.endsAt` in `act`. See `timeup` in `app/games/defuse.js`. Or leave out `do` and give somebody a "time's up" button.
 
-**Everyone acts whenever they like, each on their own screen.** Leave `pending` empty, return a different screen per seat, and give each block `by: seat`. See `app/games/cards.js`. Anything hidden from someone must not be in their view at all: a face-down card is sent as `id: null`.
+**Everyone acts whenever they like, each on their own screen.** Leave `pending` empty, return a different screen per seat, and give each block `by: seat`. See `app/games/cards.js`. Somebody can always leave, so add `waits` or `idle` too; a test removes people in the middle of every game. Anything hidden from someone must not be in their view at all: a face-down card is sent as `id: null`.
 
 **Out loud instead of typing.** Typing is slow at a noisy table, so any game with an `input` should also work by talking, unless writing is the whole point (Broken Telephone). Put `aloudOption(note)` from the kit first in `options`, keep `aloud: options.aloud` in the state, and add `aloud(s)`, which restarts the current question when the host switches from the menu in the middle of a game. It must never touch the score. Copy how a round is shown into `s.said`, because `s.aloud` can change before the round ends. Avoid private screens in this mode unless somebody has a real secret, and score with a `pick` that has `atLeast`. See `app/games/same.js`.
 

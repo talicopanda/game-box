@@ -3,10 +3,16 @@
 //   setup({ players, options, content, deck, rng, now }) -> state
 //   pending(state)      -> seats that must act in private now ([] = public screen)
 //   view(state, seat)   -> { blocks } for that seat; seat null = the shared screen
-//   act(state, action, { seat, rng, now })  mutates a private copy of the state
+//   act(state, action, { seat, rng, now, lang })  mutates a private copy of the state
 //   aside?(state, seat) -> blocks for people waiting on someone else
 //   secret?(state, seat)-> blocks a player may peek at again later, or null
 //   finale?(state)      -> blocks for the end screen (defaults to a podium)
+//
+// Games with a phone each also say how to go on when somebody leaves (see session.js):
+//
+//   waits?(state)       -> seats it can't go on without right now; the host may play an empty one
+//   idle?(state, seat, rng) -> the action the app takes for an empty seat, or null for none.
+//                          It goes straight to `act`, so it can be one that no screen offers.
 //
 // The engine never sends a state to a player, only views, and only accepts an action
 // that the player's current view actually offers.
@@ -55,6 +61,11 @@ export function pendingSeats(game, state) {
   return state.over ? [] : game.pending(state);
 }
 
+export const waitingSeats = (game, state) => (state.over ? [] : game.waits?.(state) ?? []);
+
+// Can anyone at the table use everything this screen offers?
+export const isOpen = (view) => view.blocks.flatMap((block) => (block.t === "buttons" ? block.items : block.do ? [block] : [])).every((thing) => thing.open);
+
 export function viewFor(game, state, seat) {
   if (state.over) return { key: `${state.step}:over`, over: true, tone: "color", blocks: finalBlocks(game, state) };
   const pending = pendingSeats(game, state);
@@ -86,6 +97,7 @@ function finalBlocks(game, state) {
   ];
 }
 
+const typed = (line, max) => (typeof line === "string" || typeof line === "number" ? String(line).trim().slice(0, max) : "");
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Limits for a drawing, and for a single line of a shared one. The pad stops at the same
@@ -133,18 +145,18 @@ export function authorise(view, action, { seat, host }) {
         return { type: action.type, value };
       }
     } else if (block.t === "input") {
-      const lines = (Array.isArray(value) ? value : [value]).map((line) => String(line ?? "").trim().slice(0, block.max));
+      const lines = (Array.isArray(value) ? value : [value]).map((line) => typed(line, block.max));
       if (lines.length !== (block.lines ?? 1) || lines.some((line) => !line)) continue;
       if (block.mode === "number" && !lines.every((line) => /^-?\d+([.,]\d+)?$/.test(line))) continue;
       return { type: action.type, value: block.lines ? lines : lines[0] };
     } else if (block.t === "form") {
       // Unlike an input, some lines may still be empty.
-      if (Array.isArray(value) && value.length === block.fields.length) return { type: action.type, value: value.map((line) => String(line ?? "").trim().slice(0, block.max)) };
+      if (Array.isArray(value) && value.length === block.fields.length) return { type: action.type, value: value.map((line) => typed(line, block.max)) };
     } else if (block.t === "dial") {
       if (Number.isFinite(value)) return { type: action.type, value: Math.min(100, Math.max(0, Math.round(value))) };
     } else if (block.t === "order") {
       const ids = block.items.map((item) => item.id);
-      if (Array.isArray(value) && value.length === ids.length && same([...value].sort(), [...ids].sort())) return { type: action.type, value };
+      if (Array.isArray(value) && value.length === ids.length && value.every((id) => ids.includes(id)) && same([...value].sort(), [...ids].sort())) return { type: action.type, value };
     } else if (block.t === "timer") {
       return { type: action.type };
     } else if (block.t === "draw" || block.t === "hand") {
@@ -158,8 +170,9 @@ export function authorise(view, action, { seat, host }) {
   return null;
 }
 
-// Returns the next state, or the same object when the action is stale or not allowed.
-export function step(game, state, action, { seat = null, host = false, key, rng = Math.random, now = Date.now() } = {}) {
+// `lang` is the language of the phone running the game, for the rare text that everyone must
+// read in the same one. Returns the next state, or the same object when the action is stale or not allowed.
+export function step(game, state, action, { seat = null, host = false, key, rng = Math.random, now = Date.now(), lang = "en" } = {}) {
   if (action?.type === "finish" && host && !state.over) {
     return { ...state, over: true, step: state.step + 1 };
   }
@@ -176,6 +189,15 @@ export function step(game, state, action, { seat = null, host = false, key, rng 
   const clean = authorise(view, action ?? {}, { seat, host });
   if (!clean) return state;
   const next = structuredClone(state);
-  game.act(next, clean, { seat, rng, now });
+  game.act(next, clean, { seat, rng, now, lang });
+  return next;
+}
+
+// The app's own move for a seat nobody is holding, or the same object when it has none to make.
+export function idleStep(game, state, seat, { rng = Math.random, now = Date.now() } = {}) {
+  const action = state.over ? null : game.idle?.(state, seat, rng);
+  if (!action) return state;
+  const next = structuredClone(state);
+  game.act(next, action, { seat, rng, now });
   return next;
 }
