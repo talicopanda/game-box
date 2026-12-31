@@ -1,5 +1,5 @@
 // The games that come alive with a phone each: Defuse It, Card Table, Broken Telephone,
-// Murder Night, Cold Case, Two Alibis and Who's the Mole?. Plays them in a room of three or four phones and photographs both sides.
+// Murder Night, Cold Case, Two Alibis, The Interrogation and Who's the Mole?. Plays them in a room of three or four phones and photographs both sides.
 // Uses server/, so nothing listens on the network (run npm install in server/ first).
 // With --peer it connects phone to phone instead, which needs Google Chrome and internet.
 //
@@ -162,6 +162,35 @@ assert.equal(await gil.locator(".path").count(), 0);
 await picture(gil, "alibi-outside");
 await picture(gus, "alibi-questions");
 done("Two Alibis: the suspect outside can't see the questions");
+await finish();
+
+await start("interrogation");
+await host.tap(".view > .foot .btn.primary");
+for (const page of phones.slice(0, 4)) { await page.waitForSelector(".view > .path"); }
+await picture(host, "interrogation-suspect");
+await picture(gil, "interrogation-file");
+for (const page of phones) await page.tap(".foot .btn.primary");
+await gil.waitForSelector(".pill");
+for (let i = 0; i < 3; i++) { await gil.tap(".foot .btn.primary"); await gil.waitForTimeout(350); }
+await gil.waitForSelector(".view > .path li");
+assert.equal(await host.locator(".view > .path").count(), 0, "the suspect only hears that something came in");
+await picture(gil, "interrogation-evidence");
+await picture(host, "interrogation-heard");
+for (let i = 0; i < 4; i++) { await gil.tap(".foot .btn.primary"); await gil.waitForTimeout(350); }
+await gil.waitForFunction(() => document.querySelectorAll(".view > .path li").length === 2);
+await gil.tap(".pill");
+await picture(gil, "interrogation-peek");
+await gil.keyboard.press("Escape");
+await gil.waitForTimeout(400);
+await gil.tap(".foot .btn.quiet");
+await gil.waitForSelector(".options.sides");
+await gil.tap(".option >> nth=1");
+await gil.tap(".pick .btn.primary");
+await host.waitForSelector(".tone-color");
+if (await host.locator(".foot .btn").count() > 1) { await picture(host, "interrogation-leak"); await host.tap(".foot .btn >> nth=0"); }
+await gil.waitForSelector(".scores");
+await picture(gil, "interrogation-end");
+done("The Interrogation: new evidence after three and seven questions, for the detectives only");
 await finish();
 
 await start("mole");

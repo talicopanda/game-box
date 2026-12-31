@@ -232,6 +232,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--p); }
 .quiz-options button:active { transform: scale(0.96); }
 .quiz-options button[aria-pressed="true"] { border-color: var(--p); }
 .quiz-options i { font-style: normal; font-size: 1.8rem; line-height: 1; }
+.matched .chip.blank { border-style: dashed; color: var(--muted); }
+.quiz .pairs { margin-top: -4px; } .quiz .enough { margin-top: -8px; }
 .quiz-options.count { grid-template-columns: repeat(3, 1fr); }
 .quiz-options.count button { min-height: 76px; align-items: center; justify-content: center; }
 .quiz-options b { font-size: 1.8rem; font-weight: 800; }

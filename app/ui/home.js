@@ -1,12 +1,12 @@
 import { fit, GAMES, gameById } from "../games/index.js";
-import { questions, suggest } from "../match.js";
+import { headcount as peopleIn, questions, suggest } from "../match.js";
 import { buzz, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
 import { dropSavedRoom, forgetSave, hostRoom, lineUp, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
 import { Art, Logo, themeStyle } from "./art.js";
 import { Face } from "./blocks.js";
 import { FooterLinks } from "./feedback.js";
 import { cx, go, html, Icon, useEffect, useRef, useState } from "./h.js";
-import { nameOf, Quiz } from "./match.js";
+import { nameOf, Quiz, TOPICS } from "./match.js";
 import { calm, hops } from "./move.js";
 
 const VIBES = [
@@ -54,8 +54,8 @@ export function Home({ vibe, openCrew }) {
   // What the app already knows, so it doesn't have to ask.
   const known = { ...(list.length > 1 ? { count: list.length } : {}), ...(hosting ? { phones: "each" } : {}) };
   const matched = vibe === "all" && match ? { ...match.answers, ...known } : null;
-  if (matched?.who === "couple" && matched.count !== 2) matched.who = "friends";
-  const count = matched ? matched.count : couples ? 2 : asked ?? (list.length || null);
+  if (matched?.who === "couple" && (matched.count ?? 2) !== 2) matched.who = "friends";
+  const count = matched ? peopleIn(matched) : couples ? 2 : asked ?? (list.length || null);
   const ask = (n) => { play("tap"); asked = asked === n ? null : n; redraw((x) => x + 1); };
   const shown = GAMES.filter((game) => vibe === "all" || game.vibes.includes(vibe));
   const fits = (game) => !count || fit(game, count) > 0;
@@ -64,6 +64,7 @@ export function Home({ vibe, openCrew }) {
   const change = (next) => { match = next; redraw((x) => x + 1); };
   const answered = (answers) => {
     setQuiz(null);
+    if (!Object.keys(answers).length) return change(null); // nothing to go on
     change({ answers, luck: GAMES.map(() => Math.random()), shown: FEW, fresh: true });
     if (vibe !== "all") go("");
     setTimeout(() => {
@@ -154,7 +155,7 @@ export function Home({ vibe, openCrew }) {
 
     ${matched
       ? html`<header class="matched"><h2>${_("Try these first", "Comecem por estes", "Empiecen por estos")}</h2>
-          <div class="chips">${["count", "who", "mood", "phones", "time"].map((id) => html`<button key=${id} class="chip" onClick=${() => { play("tap"); if (known[id] == null) setQuiz([id]); else if (hosting) go("room"); else openCrew(); }}>${nameOf(id, matched[id])}</button>`)}</div></header>`
+          <div class="chips">${["count", "who", "mood", "phones", "time"].map((id) => html`<button key=${id} class=${cx("chip", matched[id] == null && "blank")} onClick=${() => { play("tap"); if (known[id] == null) setQuiz([id]); else if (hosting) go("room"); else openCrew(); }}>${matched[id] == null ? `+ ${TOPICS[id]()}` : nameOf(id, matched[id])}</button>`)}</div></header>`
       : couples
       ? html`<header class="couples-head"><h2>${_("Just the two of you", "Só vocês", "Solo ustedes")}</h2><p>${_("For a dinner, a train ride or a slow Sunday. Funny first, honest when you want it.", "Pro jantar, pra estrada ou pra um domingo sem pressa. Começa engraçado e fica sincero quando vocês quiserem.", "Para una cena, un viaje o un domingo sin prisa. Empieza con risas y se pone honesto cuando quieran.")}</p></header>`
       : html`<div class="sizes" role="group" aria-label=${_("How many of you?", "Quantas pessoas?", "¿Cuántas personas?")}><span>${_("How many?", "Quantas pessoas?", "¿Cuántas personas?")}</span>${SIZES.map((n) => html`<button key=${n} aria-pressed=${count === n || (n === 6 && count > 6)} onClick=${() => ask(n)}>${n === 6 ? "6+" : n}</button>`)}</div>`}

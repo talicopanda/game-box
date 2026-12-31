@@ -110,6 +110,13 @@ for (const file of files) {
         assert.equal(item[field].length, 3, item.id);
         item[field].forEach((fact, i) => assertTranslated(fact, `${item.id} ${field}[${i}]`));
       }
+      for (const item of data.items) {
+        assertTranslated(item.real, `${item.id} real`);
+        for (const [field, facts] of [["scene", item.scene], ["guilty traces", item.traces.guilty], ["innocent traces", item.traces.innocent]]) {
+          assert.equal(facts.length, 2, `${item.id} ${field}`);
+          facts.forEach((fact, i) => assertTranslated(fact, `${item.id} ${field}[${i}]`));
+        }
+      }
     }
     if (data.game === "agenda") {
       data.plans.forEach((plan, i) => { assertTranslated(plan.title, `plans[${i}]`); assert.equal(plan.questions.length, 4); plan.questions.forEach((question) => assertTranslated(question, `plans[${i}]`)); });

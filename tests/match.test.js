@@ -43,3 +43,17 @@ test("match: luck only reorders equals, and known answers aren't asked again", (
   assert.deepEqual(questions({ count: 4, phones: "each" }), ["who", "mood", "time"]);
   assert.ok(!choices("who", { count: 4 }).includes("couple"));
 });
+
+test("match: any mix of answers is enough, even one, or none", () => {
+  const full = { count: [2, 5, 9], who: ANSWERS.who, mood: ANSWERS.mood, phones: ANSWERS.phones, time: ANSWERS.time };
+  let mixes = [{}];
+  for (const [id, values] of Object.entries(full)) mixes = mixes.flatMap((mix) => [mix, ...values.filter((value) => choices(id, mix).includes(value) || id === "count").map((value) => ({ ...mix, [id]: value }))]);
+  for (const mix of mixes) {
+    const games = suggest(GAMES, mix);
+    assert.ok(games.length >= 4, `${JSON.stringify(mix)}: ${games.length}`);
+    if (mix.phones === "one") assert.ok(games.every((game) => game.phones !== true));
+    if (mix.who === "couple") assert.ok(games.every((game) => game.min <= 2), "a couple is two people");
+  }
+  assert.equal(suggest(GAMES, {}).length, GAMES.length);
+  assert.ok(suggest(GAMES, { mood: "bluff" }).slice(0, 6).every((game) => game.vibes.includes("bluff")));
+});

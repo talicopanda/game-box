@@ -34,6 +34,14 @@ const most = (n) => (n === 8 ? "7+" : String(n));
 export const nameOf = (id, value) => (id === "count" ? _(`${most(value)} people`, `${most(value)} pessoas`, `${most(value)} personas`) : `${SAY[value]()[0]} ${SAY[value]()[1]}`);
 
 // `known` is what doesn't need asking. One tap answers and moves on.
+// Every question can be skipped, and the games can be shown at any point.
+export const TOPICS = {
+  count: () => _("How many", "Quantos", "Cuántos"),
+  who: () => _("Who", "Quem", "Quiénes"),
+  mood: () => _("Mood", "Clima", "Ganas"),
+  phones: () => _("Phones", "Celulares", "Celulares"),
+  time: () => _("Time", "Tempo", "Tiempo"),
+};
 export function Quiz({ steps, known, onDone, onClose }) {
   const [at, setAt] = useState(0);
   const [answers, setAnswers] = useState(known);
@@ -41,7 +49,8 @@ export function Quiz({ steps, known, onDone, onClose }) {
   const pick = (value) => {
     play("tap");
     buzz();
-    const next = { ...answers, [id]: value };
+    const { [id]: _old, ...next } = answers;
+    if (value != null) next[id] = value;
     setAnswers(next);
     if (at + 1 < steps.length) setAt(at + 1); else onDone(next);
   };
@@ -51,7 +60,9 @@ export function Quiz({ steps, known, onDone, onClose }) {
       <h3>${ASK[id]()}</h3>
       <div class=${cx("quiz-options", id === "count" && "count")}>${choices(id, answers).map((value) => html`<button key=${value} aria-pressed=${answers[id] === value} onClick=${() => pick(value)}>
         ${id === "count" ? html`<b>${most(value)}</b>` : html`<i aria-hidden="true">${SAY[value]()[0]}</i><span>${SAY[value]()[2]}</span>`}</button>`)}</div>
-      ${at > 0 && html`<button class="btn quiet" onClick=${() => setAt(at - 1)}>${_("Back", "Voltar", "Volver")}</button>`}
+      <div class="pairs">${at > 0 && html`<button class="btn quiet" onClick=${() => setAt(at - 1)}>${_("Back", "Voltar", "Volver")}</button>`}
+        <button class="btn quiet skip" onClick=${() => pick(null)}>${_("Doesn't matter", "Tanto faz", "Da igual")}</button></div>
+      ${at + 1 < steps.length && Object.keys(answers).length > 0 && html`<button class="btn plain enough" onClick=${() => { play("tap"); onDone(answers); }}>${_("That's enough, show games", "Já deu, mostrar os jogos", "Ya está, mostrar los juegos")}</button>`}
     </section>
   <//>`;
 }

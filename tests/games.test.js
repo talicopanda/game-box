@@ -897,7 +897,8 @@ test("interrogation: neither side sees the other's file, and every verdict score
     const { item, guilty } = t.state;
     t.act(null, "prep");
     const check = () => {
-      item.file.forEach((fact) => assert.ok(!has(t, [0, null], fact)));
+      [...item.file, ...item.traces.guilty, ...item.traces.innocent].forEach((fact) => assert.ok(!has(t, [0, null], fact), "the suspect saw the detectives' file"));
+      if (!guilty) item.scene.forEach((fact) => assert.ok(!has(t, [0, null], fact), "an innocent suspect can't know this"));
       [item.guilty, item.innocent, ...item.truth].forEach((fact) => assert.ok(!has(t, [1, null], fact)));
     };
     check();
@@ -905,12 +906,18 @@ test("interrogation: neither side sees the other's file, and every verdict score
     t.act(0, "seen");
     t.act(1, "seen");
     check();
-    for (let i = 0; i < 10; i++) assert.ok(t.act(null, "asked"));
-    assert.ok(!t.act(null, "asked"), "ten and no more");
+    const [mine, wrong] = guilty ? [item.traces.guilty, item.traces.innocent] : [item.traces.innocent, item.traces.guilty];
+    for (let i = 0; i <= 10; i++) {
+      check();
+      mine.forEach((fact, at) => assert.equal(has(t, [1], fact), i >= [3, 7][at], `evidence ${at} after ${i} questions`));
+      wrong.forEach((fact) => assert.ok(!has(t, [1], fact), "evidence from the other version"));
+      assert.equal(t.act(null, "asked"), i < 10, "ten and no more");
+    }
     t.act(null, "judge");
     t.act(1, "verdict", verdict);
-    if (t.state.phase === "leak") { assert.deepEqual(t.state.scores, [1, 1]); t.act(null, "leak", false); assert.deepEqual(t.state.scores, [2, 1]); }
+    if (t.state.phase === "leak") { assert.deepEqual(t.state.scores, [1, 1]); const caught = seed % 2 === 0; t.act(null, "leak", caught); assert.deepEqual(t.state.scores, caught ? [1, 2] : [2, 1]); }
     else assert.deepEqual(t.state.scores, cases[`${guilty} ${verdict}`]);
+    assert.equal(has(t, [null], item.real), !guilty, "an innocent case still gets solved");
     met.add(`${guilty} ${verdict}`);
   }
   assert.equal(met.size, 4);

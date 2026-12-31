@@ -12,11 +12,16 @@ export const ANSWERS = {
 
 // The questions still worth asking, given what the app already knows.
 export const questions = (known = {}) => Object.keys(ANSWERS).filter((id) => known[id] == null);
-export const choices = (id, answers) => ANSWERS[id].filter((value) => value !== "couple" || answers.count === 2);
+export const choices = (id, answers) => ANSWERS[id].filter((value) => value !== "couple" || (answers.count ?? 2) === 2);
+// A couple is two people, even if nobody said how many are playing.
+export const headcount = ({ count, who }) => count ?? (who === "couple" ? 2 : null);
 
 // How well a game suits the answers, or null if it can't be played or shouldn't be.
-export function score(game, { count, who, mood, phones, time }) {
-  const suits = fit(game, count);
+// Any answer may be missing. It just doesn't count, one way or the other.
+export function score(game, answers) {
+  const { who, mood, phones, time } = answers;
+  const count = headcount(answers);
+  const suits = count == null ? 1 : fit(game, count);
   if (!suits) return null;
   if (phones === "one" && game.phones === true) return null;
   if (who === "family" && !game.crowd.includes("family")) return null;

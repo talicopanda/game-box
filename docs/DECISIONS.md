@@ -24,6 +24,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | Defuse It writes a new manual for every bomb | With a fixed manual, people learn it and the talking stops. Tests solve 150 bombs using only the manual. |
 | In Murder Night only the murderer may lie | Otherwise no clue can be trusted, and the case can't be solved by thinking. |
 | Same Brain lets the table merge answers | "Soda" and "coke" may or may not be the same. People should argue about it, not the code. |
+| The Interrogation has evidence that depends on the verdict | At first every fact fitted both versions, so detectives could only read faces. Real players said the files weren't enough to solve the case. |
 | In Charades, the word is a card that turns face down | The actor needs both hands, so the phone lies on the table where everybody can see it. |
 | "Help us choose" changes the shelf instead of opening a new page | The picker, going back and the box covers all keep working. Only head count, phones and family rule a game out; everything else moves it up or down, so there is always something to play. Tune the points in `app/match.js`. |
 | Game pages offer to link phones | People didn't find rooms by themselves. The offer is one tap, never a popup, and hidden offline. The room remembers the game (`session.next`), so nobody has to look for it again. |

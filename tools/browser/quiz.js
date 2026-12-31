@@ -29,7 +29,7 @@ await answer(page, 0); // two people
 await picture(page, "2-who");
 await answer(page, 0); // a couple
 await picture(page, "3-mood");
-await page.tap(".quiz .btn.quiet");
+await page.tap(".quiz .btn.quiet >> nth=0"); // back
 await answer(page, 0);
 await answer(page, 3); // a good conversation
 await picture(page, "4-phones");
@@ -88,7 +88,35 @@ assert.ok((await boxes(known)).every((id) => GAMES.find((game) => game.id === id
 await picture(known, "9-family");
 done("known answers aren't asked, and it works from any shelf");
 
-assert.deepEqual([...page.errors, ...known.errors], []);
+// Nobody has to answer everything.
+const lazy = await phone(browser, site.url, { lang, device });
+await lazy.tap(".help");
+await lazy.waitForSelector(".quiz");
+assert.equal(await lazy.locator(".enough").count(), 0, "nothing to go on yet");
+await lazy.tap(".skip");
+await lazy.tap(".skip");
+await answer(lazy, 1); // lying to each other
+await picture(lazy, "10-enough");
+await lazy.tap(".enough");
+await lazy.waitForSelector(".matched");
+await lazy.waitForTimeout(900);
+assert.ok((await boxes(lazy)).every((id) => GAMES.find((game) => game.id === id).vibes.includes("bluff")));
+assert.equal(await lazy.locator(".chip.blank").count(), 4);
+await picture(lazy, "11-one-answer");
+await lazy.tap(".matched .chip >> nth=0");
+await answer(lazy, 0); // now there are two
+await lazy.waitForFunction(() => document.querySelectorAll(".chip.blank").length === 3);
+await lazy.waitForTimeout(900);
+await lazy.tap(".matched .chip >> nth=2");
+await lazy.tap(".skip"); // and the mood doesn't matter after all
+await lazy.waitForFunction(() => document.querySelectorAll(".chip.blank").length === 4);
+await lazy.waitForTimeout(900);
+await lazy.tap(".matched .chip >> nth=0");
+await lazy.tap(".skip");
+await lazy.waitForFunction((n) => document.querySelectorAll(".box").length === n, GAMES.length);
+done("one answer is enough, any can be added or taken back, and none means every game");
+
+assert.deepEqual([...page.errors, ...known.errors, ...lazy.errors], []);
 await browser.close();
 site.close();
 console.log(`no problems · screenshots in ${SHOTS}`);
