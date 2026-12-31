@@ -65,6 +65,7 @@ export default {
   minutes: 5,
   passes: true,
   vibes: ["bluff"],
+  crowd: ["family", "new"],
   content: "impostor.json",
   how: [
     L("Everyone secretly sees the same word, except the impostor.", "Todo mundo vê a mesma palavra em segredo, menos o impostor.", "Todos ven la misma palabra en secreto, menos el impostor."),

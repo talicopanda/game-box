@@ -96,6 +96,7 @@ export default {
   minutes: 15,
   phones: true,
   vibes: ["couples", "loud"],
+  crowd: ["family", "new"],
   how: [
     L("Play a card with the same color or the same symbol as the top one. Can't? Draw one.", "Jogue uma carta da mesma cor ou com o mesmo símbolo da de cima. Não tem? Compre uma.", "Juega una carta del mismo color o con el mismo símbolo que la de arriba. ¿No tienes? Roba una."),
     L("Skip, reverse, make them draw 2, or change the color and make them draw 4.", "Pule a vez, inverta o sentido, faça comprar 2, ou mude a cor e faça comprar 4.", "Salta un turno, invierte el sentido, haz robar 2, o cambia el color y haz robar 4."),

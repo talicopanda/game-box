@@ -25,6 +25,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["bluff", "talk", "loud"],
+  crowd: ["family"],
   content: "agenda.json",
   how: [
     L("You have one thing to plan together. Everyone also gets a secret, ridiculous goal.", "Vocês têm uma coisa pra planejar juntos. E cada um tem um objetivo secreto e ridículo.", "Tienen algo que planear entre todos. Y cada quien tiene un objetivo secreto y ridículo."),

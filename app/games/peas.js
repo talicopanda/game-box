@@ -29,6 +29,7 @@ export default {
   minutes: 5,
   passes: true,
   vibes: ["couples"],
+  crowd: ["new"],
   content: "peas.json",
   how: [
     L("Six either-or questions. Tap your honest answer.", "Seis perguntas de isso ou aquilo. Toque na sua resposta sincera.", "Seis preguntas de esto o aquello. Toca tu respuesta sincera."),

@@ -55,6 +55,7 @@ export default {
   minutes: 15,
   passes: true,
   vibes: ["team", "brain"],
+  crowd: ["family", "new"],
   content: "field.json",
   how: [
     L("One person guesses. Everyone else sees the word and secretly writes a one-word clue.", "Uma pessoa adivinha. O resto vê a palavra e escreve em segredo uma dica de uma palavra só.", "Una persona adivina. Los demás ven la palabra y escriben en secreto una pista de una sola palabra."),

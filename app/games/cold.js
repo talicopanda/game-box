@@ -23,6 +23,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["couples", "brain", "team"],
+  crowd: ["family", "new"],
   content: "cold.json",
   how: [
     L("Read the case together. Then everyone privately gets some of the evidence.", "Leiam o caso juntos. Depois, cada um recebe uma parte das provas em segredo.", "Lean el caso juntos. Después, cada quien recibe en secreto una parte de las pruebas."),

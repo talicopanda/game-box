@@ -37,6 +37,7 @@ export default {
   best: [4, 6], // people it is at its best with
   minutes: 5,
   vibes: ["bluff"], // which shelves it is on: couples, brain, bluff, talk, team, loud
+  crowd: ["family", "new"], // also good with children around / people who just met
   how: [
     L("Everyone secretly picks a number.", "Cada um escolhe um número em segredo.", "Cada quien elige un número en secreto."),
     L("The lowest number nobody else picked wins.", "Ganha o menor número que ninguém repetiu.", "Gana el número más bajo que nadie repitió."),
@@ -106,6 +107,8 @@ export default {
 | `aside(s, seat)` | no | Blocks for people waiting on somebody else. Also shown on the shared screen, so nothing secret. |
 | `secret(s, seat)` | no | Blocks a player may look at again through "My card", or `null`. Never called with seat `null`. |
 | `finale(s)` | no | Blocks for the end screen. The default is a podium from `s.scores`. |
+
+`crowd` helps "Help us choose" suggest games. Use `"family"` if children of about eight can follow it and nothing in it is awkward with parents around, and `"new"` if strangers can enjoy it: quick to explain, no inside knowledge. Leave it empty (`[]`) when neither fits.
 
 Extra properties of a game:
 

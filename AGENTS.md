@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 50 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 51 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -47,6 +47,7 @@ npm run rooms -- --relay            # same, through server/ (run npm install the
 npm run phones                      # the games that need or love a phone each, on four phones
 npm run decks                       # the card and dice games, on four phones
 npm run link                        # from a game's page to a room and into that game
+npm run quiz                        # "Help us choose"
 ```
 
 Playwright's own browsers can make macOS ask "accept incoming network connections?" if they are used for phone-to-phone rooms. `npm run rooms` uses installed Chrome to avoid that. Don't change it.
@@ -70,6 +71,7 @@ app/engine.js           runs any game: start, viewFor, step, authorise. The cont
 app/kit.js              small pure helpers for games: L, go, draw, missing, addScore...
 app/session.js          what this phone is doing: solo, host or guest. Saves, seats, room messages.
 app/feedback.js         when to ask for feedback, and sending it (screens in app/ui/feedback.js)
+app/match.js            "Help us choose": the questions, and how games are scored against the answers (screens in app/ui/match.js)
 app/lib.js              storage, language, sound, wake lock, avatars
 app/styles.css          all styling
 app/games/<id>.js       one game each; index.js lists them; suspects.js is a shared "who is it?" vote
@@ -107,7 +109,8 @@ Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 - `interrogation.json`: everything in `file` and `truth` must fit both the `guilty` and the `innocent` version.
 - `agenda.json`: every secret goal must fit every plan. `double.json`: topics must be clearly different from each other.
 - `fibs.json` and `ballpark.json` must be **true**. Check each new fact against a reliable source, and avoid numbers that change. In `fibs.json`, `truth` and `decoys` must fit the gap in all three languages.
-- `dead.json` and `auction.json` items need a `level`: 1 easy, 2 medium, 3 hard. Every category needs at least three of each.
+- `dead.json`, `auction.json` and `mime.json` items need a `level`: 1 easy, 2 medium, 3 hard. Every category needs at least three of each.
+  - Charades: 1 = one gesture is enough; 2 = needs two or three; 3 = needs a little scene.
   - Dead Ends: 1 = one good question away; 2 = needs a wrong assumption to fall; 3 = two things to work out, or a detail that's easy to dismiss.
   - Going Once: 1 = anyone can name ten in 30 seconds; 2 = about six; 3 = three or four is impressive.
 - `dead.json` stories must be original: don't copy riddles from published card games. Eerie rather than gory. The `true` category is for real events only: check names, dates and numbers.

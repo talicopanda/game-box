@@ -30,6 +30,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["couples", "talk"],
+  crowd: ["new"],
   content: "court.json",
   how: [
     L("Hear the case: stolen fries, secret episodes, unforgivable texts.", "Ouçam o caso: batatas roubadas, episódios vistos às escondidas, mensagens imperdoáveis.", "Escuchen el caso: papas robadas, episodios vistos a escondidas, mensajes imperdonables."),

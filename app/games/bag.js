@@ -44,6 +44,7 @@ export default {
   minutes: 15,
   phones: true,
   vibes: ["bluff", "loud"],
+  crowd: ["family", "new"],
   how: [
     L("Pick a card from your hand, pass it to someone and name an animal. The truth is optional.", "Escolha uma carta da mão, passe pra alguém e diga um bicho. A verdade é opcional.", "Elige una carta de tu mano, pásasela a alguien y di un animal. La verdad es opcional."),
     L("They say “true” or “lie”. Or they peek, and pass it on to someone who hasn't had it.", "A pessoa diz “verdade” ou “mentira”. Ou espia e passa pra quem ainda não recebeu.", "Esa persona dice “verdad” o “mentira”. O la mira y la pasa a quien todavía no la tuvo."),

@@ -1,10 +1,12 @@
 import { fit, GAMES, gameById } from "../games/index.js";
+import { questions, suggest } from "../match.js";
 import { buzz, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
 import { dropSavedRoom, forgetSave, hostRoom, lineUp, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
 import { Art, Logo, themeStyle } from "./art.js";
 import { Face } from "./blocks.js";
 import { FooterLinks } from "./feedback.js";
 import { cx, go, html, Icon, useEffect, useRef, useState } from "./h.js";
+import { nameOf, Quiz } from "./match.js";
 import { calm, hops } from "./move.js";
 
 const VIBES = [
@@ -17,6 +19,8 @@ export const headcount = (game) => (game.min === game.max ? `${game.min}` : game
 
 const SIZES = [2, 3, 4, 5, 6];
 let asked = null; // head count tapped on the shelf, kept while browsing
+const FEW = 6; // suggestions at a time
+let match = null; // answers to "Help us choose": { answers, luck, shown, fresh }, kept while browsing
 let shelf = ""; // the shelf last looked at, to come back to
 export const lastShelf = () => shelf;
 
@@ -43,15 +47,33 @@ function Box({ game, count, lit, won }) {
 export function Home({ vibe, openCrew }) {
   const [rolling, setRolling] = useState(null);
   const [, redraw] = useState(0);
+  const [quiz, setQuiz] = useState(null); // the questions being asked
   const list = people();
   const hosting = session.role === "host";
   const couples = vibe === "couples";
-  const count = couples ? 2 : asked ?? (list.length || null);
+  // What the app already knows, so it doesn't have to ask.
+  const known = { ...(list.length > 1 ? { count: list.length } : {}), ...(hosting ? { phones: "each" } : {}) };
+  const matched = vibe === "all" && match ? { ...match.answers, ...known } : null;
+  if (matched?.who === "couple" && matched.count !== 2) matched.who = "friends";
+  const count = matched ? matched.count : couples ? 2 : asked ?? (list.length || null);
   const ask = (n) => { play("tap"); asked = asked === n ? null : n; redraw((x) => x + 1); };
   const shown = GAMES.filter((game) => vibe === "all" || game.vibes.includes(vibe));
   const fits = (game) => !count || fit(game, count) > 0;
   const level = (n) => shown.filter((game) => fit(game, count) === n);
-  const shelves = !count || couples
+  const ranked = matched ? suggest(GAMES, matched, match.luck) : [];
+  const change = (next) => { match = next; redraw((x) => x + 1); };
+  const answered = (answers) => {
+    setQuiz(null);
+    change({ answers, luck: GAMES.map(() => Math.random()), shown: FEW, fresh: true });
+    if (vibe !== "all") go("");
+    setTimeout(() => {
+      if (match) match.fresh = false;
+      document.querySelector(".matched")?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+    }, vibe === "all" ? 60 : 500);
+  };
+  const shelves = matched
+    ? [[null, ranked.slice(0, match.shown)]]
+    : !count || couples
     ? [[null, couples ? [...shown].sort((a, b) => a.max - b.max) : shown]]
     : [
         [_(`Best with ${count}`, `Perfeitos pra ${count}`, `Ideales para ${count}`), level(2)],
@@ -67,7 +89,7 @@ export function Home({ vibe, openCrew }) {
 
   // The highlight runs along the shelf, slowing down, and the page follows it.
   const roll = () => {
-    const best = count && !couples ? level(2) : [];
+    const best = count && !couples && !matched ? level(2) : [];
     const pool = shelves.flatMap(([, games]) => games).filter((game) => (best.length ? best.includes(game) : fits(game)));
     if (!pool.length || rolling) return;
     const middles = pool.map((game) => { const box = document.querySelector(`.box[href="#/g/${game.id}"]`).getBoundingClientRect(); return scrollY + (box.top + box.bottom) / 2; });
@@ -128,18 +150,29 @@ export function Home({ vibe, openCrew }) {
     ${saves.map((save) => html`<div class="resume" key=${save.id} style=${themeStyle(save.id)}><button onClick=${() => resumeGame(save.id) && go("play")}><${Art} id=${save.id} /><span><b>${_("Continue", "Continuar", "Continuar")} ${tx(gameById(save.id).name)}</b><small>${save.players.map((p) => p.name).join(", ")}</small></span></button>
       <button class="icon-btn" onClick=${() => forgetSave(save.id)} aria-label=${_("Forget it", "Descartar", "Descartar")}><${Icon} name="close" /></button></div>`)}
 
-    <nav class="vibes" aria-label=${_("Filter games", "Filtrar jogos", "Filtrar juegos")}>${VIBES.map(([id, name]) => html`<a key=${id} href=${id === "all" ? "#/" : `#/${id}`} aria-current=${vibe === id ? "true" : undefined}>${tx(name)}</a>`)}</nav>
+    <nav class="vibes" aria-label=${_("Filter games", "Filtrar jogos", "Filtrar juegos")}>${VIBES.map(([id, name]) => html`<a key=${id} href=${id === "all" ? "#/" : `#/${id}`} aria-current=${vibe === id && !matched ? "true" : undefined} onClick=${() => match && change(null)}>${tx(name)}</a>`)}</nav>
 
-    ${couples
+    ${matched
+      ? html`<header class="matched"><h2>${_("Try these first", "Comecem por estes", "Empiecen por estos")}</h2>
+          <div class="chips">${["count", "who", "mood", "phones", "time"].map((id) => html`<button key=${id} class="chip" onClick=${() => { play("tap"); if (known[id] == null) setQuiz([id]); else if (hosting) go("room"); else openCrew(); }}>${nameOf(id, matched[id])}</button>`)}</div></header>`
+      : couples
       ? html`<header class="couples-head"><h2>${_("Just the two of you", "Só vocês", "Solo ustedes")}</h2><p>${_("For a dinner, a train ride or a slow Sunday. Funny first, honest when you want it.", "Pro jantar, pra estrada ou pra um domingo sem pressa. Começa engraçado e fica sincero quando vocês quiserem.", "Para una cena, un viaje o un domingo sin prisa. Empieza con risas y se pone honesto cuando quieran.")}</p></header>`
       : html`<div class="sizes" role="group" aria-label=${_("How many of you?", "Quantas pessoas?", "¿Cuántas personas?")}><span>${_("How many?", "Quantas pessoas?", "¿Cuántas personas?")}</span>${SIZES.map((n) => html`<button key=${n} aria-pressed=${count === n || (n === 6 && count > 6)} onClick=${() => ask(n)}>${n === 6 ? "6+" : n}</button>`)}</div>`}
 
-    ${vibe === "all" && (count === 2 || !count) && html`<a class="couples-card" href="#/couples"><${Art} id="peas" /><span><b>${_("Just the two of you?", "Só vocês?", "¿Solo ustedes?")}</b><small>${_("There's a shelf for couples.", "Tem uma prateleira só pra casais.", "Hay un estante solo para parejas.")}</small></span><${Icon} name="next" /></a>`}
+    ${vibe === "all" && !matched && (count === 2 || !count) && html`<a class="couples-card" href="#/couples"><${Art} id="peas" /><span><b>${_("Just the two of you?", "Só vocês?", "¿Solo ustedes?")}</b><small>${_("There's a shelf for couples.", "Tem uma prateleira só pra casais.", "Hay un estante solo para parejas.")}</small></span><${Icon} name="next" /></a>`}
 
     ${shelves.map(([title, games]) => html`<section key=${title ?? "all"}>${title && html`<h2 class="shelf-title">${title}</h2>`}
-      <ul class="shelf">${games.map((game) => html`<${Box} key=${game.id} game=${game} count=${count} lit=${rolling?.id === game.id} won=${rolling?.won && rolling.id === game.id} />`)}</ul></section>`)}
+      <ul class=${cx("shelf", matched && match.fresh && "fresh")}>${games.map((game) => html`<${Box} key=${game.id} game=${game} count=${count} lit=${rolling?.id === game.id} won=${rolling?.won && rolling.id === game.id} />`)}</ul></section>`)}
 
-    <button class="btn primary roll" aria-busy=${Boolean(rolling)} onClick=${roll}><span aria-hidden="true">🎲</span> ${_("Pick one for us", "Escolhe pra gente", "Elige por nosotros")}</button>
+    ${matched && html`<div class="more-row">
+      ${ranked.length > match.shown && html`<button class="btn plain" onClick=${() => { play("tap"); change({ ...match, shown: match.shown + FEW }); }}>${_("Show a few more", "Mostrar mais alguns", "Mostrar algunos más")}</button>`}
+      <button class="btn quiet" onClick=${() => { change(null); scrollTo(0, 0); }}>${_(`See all ${GAMES.length} games`, `Ver os ${GAMES.length} jogos`, `Ver los ${GAMES.length} juegos`)}</button></div>`}
+
+    <div class="pickers" aria-busy=${Boolean(rolling)}>
+      <button class="btn primary roll" onClick=${roll}><span aria-hidden="true">🎲</span> ${_("Pick one", "Sortear um", "Sortear uno")}</button>
+      <button class="btn primary help" onClick=${() => { play("tap"); setQuiz(questions(known)); }}><span aria-hidden="true">💡</span> ${_("Help us choose", "Ajuda a escolher", "Ayuda a elegir")}</button>
+    </div>
+    ${quiz && html`<${Quiz} steps=${quiz} known=${{ ...match?.answers, ...known }} onDone=${answered} onClose=${() => setQuiz(null)} />`}
     <footer class="colophon"><${FooterLinks} /><p>${_("Works offline once it's loaded. What you type in a game stays on your phones.", "Depois de abrir uma vez, funciona sem internet. O que vocês escrevem nos jogos fica só nos celulares.", "Después de abrirlo una vez, funciona sin internet. Lo que escriben en los juegos se queda en sus celulares.")}</p></footer>
   </main>`;
 }

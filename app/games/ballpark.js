@@ -49,6 +49,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["brain", "talk"],
+  crowd: ["family", "new"],
   content: "ballpark.json",
   how: [
     L("Everyone secretly guesses the answer to a number question.", "Todo mundo chuta em segredo a resposta de uma pergunta com número.", "Cada quien responde en secreto una pregunta con números, a ojo."),

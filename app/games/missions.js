@@ -23,6 +23,7 @@ export default {
   minutes: 90,
   passes: true,
   vibes: ["bluff", "loud"],
+  crowd: ["family", "new"],
   content: "missions.json",
   how: [
     L("Everyone gets a secret mission, like “get someone to sing” or “get someone to stand on one leg”.", "Cada um recebe uma missão secreta, tipo “faça alguém cantar” ou “faça alguém ficar num pé só”.", "Cada quien recibe una misión secreta, como “haz que alguien cante” o “haz que alguien se pare en un pie”."),

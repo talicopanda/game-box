@@ -40,6 +40,7 @@ export default {
   minutes: 5,
   passes: true,
   vibes: ["couples"],
+  crowd: [],
   content: "date.json",
   how: [
     L("For each part of the evening you get four ideas. Secretly pick the two you like most.", "Cada parte da noite tem quatro ideias. Escolha em segredo as duas que mais te animam.", "Cada parte de la noche tiene cuatro ideas. Elige en secreto las dos que más te gusten."),

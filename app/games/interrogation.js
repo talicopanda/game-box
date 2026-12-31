@@ -39,6 +39,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["couples", "bluff", "talk"],
+  crowd: ["family"],
   content: "interrogation.json",
   how: [
     L("The suspect secretly learns what they really did. The detectives get three suspicious facts.", "O suspeito descobre em segredo o que fez. Os detetives recebem três fatos suspeitos.", "El sospechoso descubre en secreto qué hizo. Los detectives reciben tres datos sospechosos."),

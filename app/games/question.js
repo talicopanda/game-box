@@ -33,6 +33,7 @@ export default {
   minutes: 5,
   passes: true,
   vibes: ["bluff", "talk"],
+  crowd: ["new"],
   content: "question.json",
   how: [
     L("Everyone privately answers a question. One person gets a different one and isn't told.", "Todo mundo responde uma pergunta em segredo. Uma pessoa recebe outra e nem fica sabendo.", "Todos responden una pregunta en secreto. A una persona le toca otra y ni se entera."),

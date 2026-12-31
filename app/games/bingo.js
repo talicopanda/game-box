@@ -50,6 +50,7 @@ export default {
   minutes: 15,
   phones: true,
   vibes: ["loud"],
+  crowd: ["family", "new"],
   content: "bingo.json",
   how: [
     L("Everyone gets their own card. Tap a number when it's called. The app won't tell you if you miss one.", "Cada um tem a sua cartela. Saiu o número, toque nele. O app não avisa se você deixar passar.", "Cada quien tiene su cartón. Si sale tu número, tócalo. La app no avisa si se te pasa uno."),

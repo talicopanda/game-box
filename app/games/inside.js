@@ -32,6 +32,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["brain", "bluff", "talk"],
+  crowd: ["family", "new"],
   content: "impostor.json",
   how: [
     L("One person knows a secret word and answers yes-or-no questions about it.", "Uma pessoa sabe a palavra secreta e responde perguntas de sim ou não.", "Una persona sabe la palabra secreta y responde preguntas de sí o no."),

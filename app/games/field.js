@@ -67,6 +67,7 @@ export default {
   best: [4, 8],
   minutes: 20,
   vibes: ["team", "brain", "couples"],
+  crowd: ["family", "new"],
   content: "field.json",
   how: [
     L("Only the clue-givers know which words belong to each team, and which one hides the mine.", "Só quem dá as dicas sabe quais palavras são de cada time e qual delas esconde a mina.", "Solo quienes dan las pistas saben qué palabras son de cada equipo y cuál esconde la mina."),

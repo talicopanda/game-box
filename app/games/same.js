@@ -71,6 +71,7 @@ export default {
   minutes: 15,
   passes: true,
   vibes: ["talk", "brain"],
+  crowd: ["family", "new"],
   content: "same.json",
   how: [
     L("Everyone secretly answers the same question. There's no right answer.", "Todo mundo responde em segredo à mesma pergunta. Não tem resposta certa.", "Todos responden en secreto la misma pregunta. No hay respuesta correcta."),

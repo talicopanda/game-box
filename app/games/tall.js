@@ -26,6 +26,7 @@ export default {
   best: [2, 5],
   minutes: 10,
   vibes: ["couples", "bluff", "talk"],
+  crowd: ["family", "new"],
   content: "tall.json",
   how: [
     L("The storyteller gets a topic and a secret order: tell the truth, or make it all up.", "Quem conta recebe um tema e uma ordem secreta: contar a verdade ou inventar tudo.", "Quien cuenta recibe un tema y una orden secreta: decir la verdad o inventarlo todo."),

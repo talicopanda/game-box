@@ -31,6 +31,7 @@ import likely from "./likely.js";
 import loop from "./loop.js";
 import market from "./market.js";
 import meld from "./meld.js";
+import mime from "./mime.js";
 import mind from "./mind.js";
 import missions from "./missions.js";
 import mole from "./mole.js";
@@ -50,7 +51,7 @@ import werewolf from "./werewolf.js";
 import wheel from "./wheel.js";
 
 // Shelf order.
-export const GAMES = [impostor, last, stop, field, dead, faces, cold, regift, peas, echo, quiet, mole, artist, alibi, werewolf, defuse, bag, pig, auction, blind, telephone, double, plate, thread, market, agenda, tall, dice, same, bingo, likely, interrogation, fibs, murder, meld, loop, dial, ballpark, wheel, question, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
+export const GAMES = [impostor, last, mime, stop, field, dead, faces, cold, regift, peas, echo, quiet, mole, artist, alibi, werewolf, defuse, bag, pig, auction, blind, telephone, double, plate, thread, market, agenda, tall, dice, same, bingo, likely, interrogation, fibs, murder, meld, loop, dial, ballpark, wheel, question, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
 export const gameById = (id) => GAMES.find((game) => game.id === id);
 
 // How well a game suits a head count: 2 = at its best, 1 = playable, 0 = not possible.

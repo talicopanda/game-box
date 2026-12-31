@@ -71,6 +71,7 @@ export default {
   minutes: 15,
   passes: true,
   vibes: ["brain", "bluff"],
+  crowd: ["family", "new"],
   content: "fibs.json",
   how: [
     L("You get a strange but true fact with a piece missing.", "Aparece um fato estranho, mas verdadeiro, com um pedaço faltando.", "Sale un dato raro pero real, con una parte en blanco."),

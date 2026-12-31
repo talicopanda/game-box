@@ -1,5 +1,5 @@
 // The card, dice and shouting games on four phones: Not a Word, Last Card, Pass the Plate, Cat in the
-// Bag, Liar's Dice, Two Faces, Trading Floor, Pig, Blind Auction, Stop!, Bingo, Minefield and No Echo. Plays each one, and checks that every phone shows its owner's cards and nobody else's.
+// Bag, Liar's Dice, Two Faces, Trading Floor, Pig, Blind Auction, Stop!, Bingo, Minefield, No Echo and Charades. Plays each one, and checks that every phone shows its owner's cards and nobody else's.
 // Uses server/, so nothing listens on the network (run npm install in server/ first).
 //
 //   npm run decks
@@ -415,6 +415,31 @@ const play = {
     await picture(reader, "echo-result");
     done("No Echo: equal clues cancelled, and the guesser only saw the rest");
     await finish("echo");
+  },
+
+  // Charades
+  async mime() {
+    s = await start("mime");
+    await host.tap(".btn.primary");
+    s = await until((now) => now.phase === "up", "the first turn");
+    const seat = s.teams[0][0];
+    await phones[seat].waitForSelector(".options.list");
+    await picture(phones[seat], "mime-level");
+    await picture(phones[(seat + 1) % 4], "mime-next");
+    await phones[seat].tap(".option >> nth=2");
+    s = await until((now) => now.phase === "live", "the clock starts");
+    await phones[seat].waitForSelector(".flip");
+    await picture(phones[seat], "mime-closed");
+    await phones[seat].tap(".flip");
+    assert.equal(await phones[seat].textContent(".flip-front strong"), s.item.word[lang]);
+    await picture(phones[seat], "mime-word");
+    for (const [i, page] of phones.entries()) if (i !== seat) assert.ok(!(await page.textContent(".play")).includes(s.item.word[lang]), `phone ${i} can't see the word`);
+    await picture(phones[(seat + 1) % 4], "mime-guess");
+    await phones[seat].tap(".btn.good");
+    s = await until((now) => now.points[0] === 3, "3 points");
+    await phones[seat].waitForSelector(".flip:not(.open)");
+    done("Charades: the word on one phone only, and a hard one is worth 3");
+    await finish("mime");
   },
 };
 for (const [id, run] of Object.entries(play)) if (!games || games.split(",").includes(id)) await run();

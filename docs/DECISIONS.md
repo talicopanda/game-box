@@ -24,6 +24,8 @@ Add an entry when you decide something a later agent might undo by accident.
 | Defuse It writes a new manual for every bomb | With a fixed manual, people learn it and the talking stops. Tests solve 150 bombs using only the manual. |
 | In Murder Night only the murderer may lie | Otherwise no clue can be trusted, and the case can't be solved by thinking. |
 | Same Brain lets the table merge answers | "Soda" and "coke" may or may not be the same. People should argue about it, not the code. |
+| In Charades, the word is a card that turns face down | The actor needs both hands, so the phone lies on the table where everybody can see it. |
+| "Help us choose" changes the shelf instead of opening a new page | The picker, going back and the box covers all keep working. Only head count, phones and family rule a game out; everything else moves it up or down, so there is always something to play. Tune the points in `app/match.js`. |
 | Game pages offer to link phones | People didn't find rooms by themselves. The offer is one tap, never a popup, and hidden offline. The room remembers the game (`session.next`), so nobody has to look for it again. |
 | The page only accepts up and down swipes | People felt it wobble sideways although nothing is wider than the screen. `touch-action` and `overflow-x` on `html` rule it out; pinching still zooms. Rows that scroll sideways, like the filters, are not affected. |
 | `swap(path, work)` runs `work` with the change of screen | Ending a game first would blank the old screen before the transition could photograph it. |

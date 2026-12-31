@@ -72,6 +72,7 @@ export default {
   minutes: 15,
   phones: true,
   vibes: ["couples", "brain"],
+  crowd: ["family"],
   how: [
     L("Everyone picks one snack at the same time and passes the rest to the next person.", "Todo mundo escolhe um petisco ao mesmo tempo e passa o resto pra próxima pessoa.", "Todos eligen un antojito a la vez y pasan el resto a la siguiente persona."),
     L("Each snack scores its own way: tacos in pairs, pizza in threes, lemonade for whoever has most.", "Cada petisco pontua de um jeito: taco em dupla, pizza em trio, limonada pra quem tiver mais.", "Cada antojito suma a su manera: tacos en pares, pizza en tríos, limonada para quien tenga más."),

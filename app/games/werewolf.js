@@ -151,6 +151,7 @@ export default {
   minutes: 20,
   passes: true,
   vibes: ["bluff"],
+  crowd: ["family", "new"],
   how: [
     L("Everyone gets a secret role. Nobody has to sit out to narrate.", "Cada um recebe um papel secreto. Ninguém precisa ficar de fora pra narrar.", "Cada quien recibe un rol secreto. Nadie tiene que quedarse fuera para narrar."),
     L("At night every player makes a secret choice, so nobody can tell who has a power.", "De noite, todo mundo faz uma escolha secreta. Assim, ninguém sabe quem tem poderes.", "De noche, todos hacen una elección secreta. Así, nadie sabe quién tiene poderes."),

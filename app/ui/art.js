@@ -55,6 +55,7 @@ export const THEMES = {
   bingo: { bg: "#6fc3ff", ink: INK },
   field: { bg: "#5f7a2e", ink: CREAM, pop: "#c5e27a" },
   echo: { bg: "#a8401c", ink: CREAM, pop: "#ffab85" },
+  mime: { bg: "#e6dcf8", ink: INK },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
@@ -271,6 +272,11 @@ const ART = {
     <path d="M18 34H92V86H52L36 106V86H18Z" fill="#6cc8ff" stroke="#6cc8ff" stroke-width="10" stroke-linejoin="round" /><path d="M182 34H108V86H148L164 106V86H182Z" fill="#6cc8ff" stroke="#6cc8ff" stroke-width="10" stroke-linejoin="round" />
     <path d="M36 42L76 80M76 42L36 80M124 42L164 80M164 42L124 80" stroke=${INK} stroke-width="11" stroke-linecap="round" />
     <path d="M52 124H148V174H112L100 192L88 174H52Z" fill="#ffd84a" stroke="#ffd84a" stroke-width="10" stroke-linejoin="round" /><path d="M78 148L94 164L124 134" fill="none" stroke=${INK} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />`,
+  mime: html`
+    <path d="M40 186C40 146 66 132 100 132S160 146 160 186Z" fill=${CREAM} /><path d="M46 158H154M42 174H158" stroke=${INK} stroke-width="9" /><circle cx="100" cy="86" r="50" fill=${CREAM} stroke=${INK} stroke-width="5" />
+    <path d="M52 66Q60 20 108 24Q156 28 148 66Q100 48 52 66Z" fill="#e2374f" /><path d="M100 26V14" stroke="#e2374f" stroke-width="8" stroke-linecap="round" />
+    <path d="M80 72V96M120 72V96" stroke=${INK} stroke-width="5" stroke-linecap="round" /><circle cx="80" cy="84" r="7" fill=${INK} /><circle cx="120" cy="84" r="7" fill=${INK} /><path d="M86 110Q100 122 114 110" fill="none" stroke="#e2374f" stroke-width="7" stroke-linecap="round" />
+    <g fill=${CREAM} stroke=${INK} stroke-width="5" stroke-linejoin="round"><path d="M12 132V96a6 6 0 0 1 11 0V84a6 6 0 0 1 11 0V96a6 6 0 0 1 11 0V132Q28 146 12 132Z" /><path d="M188 132V96a6 6 0 0 0-11 0V84a6 6 0 0 0-11 0V96a6 6 0 0 0-11 0V132Q172 146 188 132Z" /></g>`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />

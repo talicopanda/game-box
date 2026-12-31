@@ -45,6 +45,7 @@ export default {
   minutes: 20,
   passes: true,
   vibes: ["bluff", "team", "loud"],
+  crowd: [],
   content: "mole.json",
   how: [
     L("Everyone gets a secret side: loyal or mole. Each mission, a leader picks who goes.", "Cada um recebe um lado secreto: leal ou sabotador. A cada missão, alguém escolhe quem vai.", "Cada quien recibe un bando secreto: leal o topo. En cada misión, alguien elige quién va."),

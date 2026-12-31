@@ -73,6 +73,7 @@ export default {
   phones: "best",
   onePhone: L("On one phone, you only get the table and the pile. With one each, everybody holds a hand.", "Num celular só, vocês têm só a mesa e o monte. Com um por pessoa, cada um tem cartas na mão.", "En un solo celular, solo tienen la mesa y la pila. Con uno por persona, cada quien tiene su mano."),
   vibes: ["couples", "brain"],
+  crowd: ["family"],
   how: [
     L("A real deck of cards. Your hand is on your phone, and the table is on everyone's.", "Um baralho de verdade. Sua mão fica no seu celular, e a mesa aparece no de todo mundo.", "Una baraja de verdad. Tu mano está en tu celular, y la mesa aparece en el de todos."),
     L("Tap the pile to draw. Pick cards from your hand, then play them, discard them or give them away.", "Toque no monte pra comprar. Escolha cartas da sua mão e jogue, descarte ou dê pra alguém.", "Toca la pila para robar una carta. Elige cartas de tu mano y juégalas, descártalas o dáselas a alguien."),

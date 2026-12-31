@@ -50,6 +50,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["team", "talk"],
+  crowd: ["family", "new"],
   content: "thread.json",
   how: [
     L("Everyone gets a secret number from 1 to 100. The table gets a theme: “animals, from harmless to terrifying”.", "Cada um recebe um número secreto de 1 a 100. A mesa recebe um tema: “animais, de inofensivo a apavorante”.", "Cada quien recibe un número secreto del 1 al 100. La mesa, un tema: “animales, de inofensivo a aterrador”."),

@@ -24,6 +24,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["bluff", "loud"],
+  crowd: ["family", "new"],
   content: "wheel.json",
   how: [
     L("A question comes up with a few answers. Promise, plead and make deals out loud until time runs out.", "Aparece uma pergunta com algumas respostas. Prometam e negociem em voz alta até o tempo acabar.", "Sale una pregunta con varias respuestas. Prometan y negocien en voz alta hasta que se acabe el tiempo."),

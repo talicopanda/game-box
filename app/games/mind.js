@@ -37,6 +37,7 @@ export default {
   minutes: 10,
   passes: true,
   vibes: ["talk", "loud"],
+  crowd: ["new"],
   content: "mind.json",
   how: [
     L("A ridiculous but debatable statement appears. Two people each get a side at random.", "Sai uma afirmação ridícula, mas que dá debate. Duas pessoas recebem um lado por sorteio.", "Sale una afirmación ridícula, pero debatible. A dos personas les toca un lado al azar."),
