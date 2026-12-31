@@ -1,10 +1,11 @@
 import { L, draw, go } from "../kit.js";
 
-const LEVELS = { warm: 1, stories: 2, deep: 3, silly: 1, us: 3 };
+const LEVELS = { warm: 1, stories: 2, deep: 3, silly: 1, wild: 2, debate: 2, us: 3 };
 
 function next(s) {
   s.round += 1;
   s.item = draw(s);
+  s.deeper = false;
   go(s, "card");
 }
 
@@ -22,9 +23,9 @@ export default {
   how: [
     L("Put the phone in the middle and read the card out loud.", "Coloquem o celular no meio e leiam a carta em voz alta.", "Dejen el celular en el centro y lean la carta en voz alta."),
     L("The person named starts. Everyone else can answer too, or ask a follow-up.", "Quem aparecer na tela começa. O resto também pode responder ou perguntar mais.", "Empieza quien salga en la pantalla. Los demás también pueden responder o preguntar más."),
-    L("Skip anything, no reason needed.", "Dá pra pular qualquer carta, sem explicação.", "Se puede saltar cualquier carta, sin dar explicaciones."),
+    L("Some cards have a second layer. Tap “Go deeper” if you feel like it, or skip anything you want.", "Algumas cartas têm uma segunda camada. Toque em “Ir mais fundo” se der vontade, ou pule o que quiser.", "Algunas cartas tienen una segunda capa. Toca “Ir más a fondo” si tienen ganas, o salten lo que quieran."),
   ],
-  options: [{ id: "categories", type: "categories", label: L("Mood", "Clima", "Ambiente"), default: (n) => (n > 2 ? ["warm", "stories", "deep", "silly"] : null) }],
+  options: [{ id: "categories", type: "categories", label: L("Mood", "Clima", "Ambiente"), default: (n) => (n > 2 ? ["warm", "stories", "deep", "silly", "wild", "debate"] : null) }],
 
   setup({ players, deck, content, rng }) {
     const s = { players, deck, pos: 0, round: 0, first: Math.floor(rng() * players.length), cats: Object.fromEntries(content.categories.map((c) => [c.id, c.name])) };
@@ -40,13 +41,16 @@ export default {
       blocks: [
         { t: "embers", level: LEVELS[s.item.category] ?? 1, text: s.cats[s.item.category] },
         { t: "card", text: s.item.prompt, big: true, fill: true },
+        ...(s.deeper ? [{ t: "note", text: s.item.deeper }] : []),
         { t: "starter", seat: who, text: L("{who} starts", "{who} começa", "Empieza {who}", { who: s.players[who].name }) },
-        { t: "buttons", items: [{ label: L("Next card", "Próxima carta", "Siguiente carta"), do: { type: "next" }, kind: "primary" }] },
+        { t: "buttons", items: [{ label: L("Next card", "Próxima carta", "Siguiente carta"), do: { type: "next" }, kind: "primary" }, ...(s.item.deeper && !s.deeper ? [{ label: L("Go deeper", "Ir mais fundo", "Ir más a fondo"), do: { type: "deeper" }, kind: "quiet", open: true }] : [])] },
       ],
     };
   },
 
-  act(s) {
-    next(s);
+  act(s, action) {
+    if (action.type === "next") return next(s);
+    s.deeper = true;
+    go(s, "card");
   },
 };

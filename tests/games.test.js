@@ -1809,3 +1809,16 @@ test("half: every offer has one gap and ends in a question", async () => {
     assert.match(prompt[lang], /\?$/, `${id} ${lang}`);
   }
 });
+
+test("campfire: the second layer waits until somebody asks, and the next card starts fresh", async () => {
+  const t = await table(gameById("campfire"), 4, { options: { categories: ["wild"] } });
+  const shown = (text) => JSON.stringify(t.view(2)).includes(JSON.stringify(text.en).slice(1, -1));
+  const { deeper, prompt } = t.state.item;
+  assert.ok(shown(prompt) && !shown(deeper));
+  assert.ok(!t.act(2, "next"), "only the host moves on");
+  assert.ok(t.act(2, "deeper"), "anybody can go deeper");
+  assert.ok(shown(prompt) && shown(deeper));
+  assert.ok(!t.act(2, "deeper"));
+  t.act(null, "next");
+  assert.ok(!shown(t.state.item.deeper));
+});

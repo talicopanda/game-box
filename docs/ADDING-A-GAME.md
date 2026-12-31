@@ -5,7 +5,7 @@ A game is one file of pure functions. It describes screens as lists of *blocks* 
 ## Steps
 
 1. Create `app/games/<id>.js`. Start from the example below.
-2. Add it to `app/games/index.js`: import it and place it in `GAMES`, which is the shelf order. `FAVORITES` is the owner's own list; leave it alone.
+2. Add it to `app/games/index.js`: import it and add it to `GAMES`. The position doesn't matter, because the shelf shuffles. `FAVORITES` is the owner's own list; leave it alone.
 3. If it has cards, add `content/<id>.json` and set `content: "<id>.json"`. If the items' translated field isn't called `prompt`, add it to `FIELDS` in `tests/content.test.js`.
 4. In `app/ui/art.js`, add colours to `THEMES` and a 200×200 drawing to `ART`. Without both, the shelf crashes. Pick a colour no neighbour uses. Set `pop` if the colour is too dark for buttons on a dark screen.
 5. Add a row to the table in `README.md`.

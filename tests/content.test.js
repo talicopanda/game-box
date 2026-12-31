@@ -38,6 +38,7 @@ for (const file of files) {
       const text = JSON.stringify(fields.map((field) => item[field].en));
       assert.ok(!texts.has(text), `${item.id} repeats ${text}`);
       texts.add(text);
+      if (item.deeper) assertTranslated(item.deeper, `${item.id} deeper`);
       (item.debate_prompts ?? []).forEach((prompt, i) => assertTranslated(prompt, `${item.id} debate_prompts[${i}]`));
       if (data.categories) {
         assert.ok(categories.has(item.category), `${item.id} has unknown category ${item.category}`);

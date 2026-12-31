@@ -142,6 +142,36 @@ await page.waitForSelector(".toggle input");
 assert.ok(await page.locator(".toggle input").first().isChecked());
 done("switching to out loud in the middle of a game works, and is remembered");
 
+// The shelf: a new order on every visit, the same one while browsing.
+const shelf = () => page.locator(".shelf >> nth=0").locator(".box-name").allTextContents();
+const all = () => page.locator(".box").evaluateAll((boxes) => boxes.map((box) => box.hash));
+await page.evaluate(() => localStorage.setItem("gamebox.crew", "[]"));
+await page.goto(`${site.url}?nosw&shelf#/`);
+await page.waitForSelector(".shelf");
+const [favorites, first] = [await shelf(), await all()];
+await go(page, "#/g/bingo");
+await page.waitForSelector(".cover");
+await go(page, "#/");
+await page.waitForSelector(".shelf");
+assert.deepEqual(await all(), first, "the same after looking at a game");
+await page.evaluate(() => {
+  const now = Date.now;
+  const see = (state) => { Object.defineProperty(document, "visibilityState", { value: state, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); };
+  see("hidden"); see("visible"); // a quick look at a message
+  window.quick = [...document.querySelectorAll(".box")].map((box) => box.hash);
+  see("hidden"); Date.now = () => now() + 2 * 3600 * 1000; see("visible");
+});
+await page.waitForTimeout(100);
+assert.deepEqual(await page.evaluate(() => window.quick), first, "the same after a quick look at a message");
+const later = await all();
+assert.notDeepEqual(later, first, "another one after two hours away");
+await page.reload();
+await page.waitForSelector(".shelf");
+assert.notDeepEqual(await all(), later, "another one on the next visit");
+assert.deepEqual((await all()).sort(), first.sort(), "no game is missing or doubled");
+assert.deepEqual((await shelf()).sort(), favorites.sort(), "the favorites stay on top");
+done("the shelf has a new order on every visit, and holds still while browsing");
+
 await page.goto(`${site.url}couples/`);
 await page.waitForSelector(".couples-head");
 assert.deepEqual(page.errors, []);
