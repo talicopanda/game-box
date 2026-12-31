@@ -54,6 +54,7 @@ export default {
   },
 
   pending: () => [],
+  waits: (s) => (s.phase === "bid" ? [s.turn] : []),
 
   finale: (s) => [
     { t: "fx", kind: "confetti" },

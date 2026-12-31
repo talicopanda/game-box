@@ -1,4 +1,4 @@
-// The games that come alive with a phone each: Defuse It, Card Table, Broken Telephone,
+// The games that come alive with a phone each, and what happens when somebody leaves: Defuse It, Card Table, Broken Telephone,
 // Murder Night, Cold Case, Two Alibis, The Interrogation and Who's the Mole?. Plays them in a room of three or four phones and photographs both sides.
 // Uses server/, so nothing listens on the network (run npm install in server/ first).
 // With --peer it connects phone to phone instead, which needs Google Chrome and internet.
@@ -14,7 +14,7 @@ const site = peer
   ? await serve()
   : await import("../../server/server.js").then(({ startServer }) => startServer({ port: 0, host: "127.0.0.1" })).then(({ port, close }) => ({ url: `http://127.0.0.1:${port}/`, close }));
 const browser = await launch(peer ? "chrome" : engine);
-const { host, guests } = await openRoom(browser, site.url, { guests: ["Gil", "Gus", "Bia"], lang: () => lang, device });
+const { host, guests, code } = await openRoom(browser, site.url, { guests: ["Gil", "Gus", "Bia"], lang: () => lang, device });
 const phones = [host, ...guests];
 const done = (what) => console.log(`✔ ${what}`);
 const picture = async (page, name) => { await page.waitForTimeout(500); await shot(page, `phones-${lang}-${name}`); await tidy(page, name); };
@@ -162,6 +162,25 @@ assert.equal(await gil.locator(".path").count(), 0);
 await picture(gil, "alibi-outside");
 await picture(gus, "alibi-questions");
 done("Two Alibis: the suspect outside can't see the questions");
+// Three more pairs, until it's the host who waits outside.
+const press = (page, where = ".view > .foot .btn") => page.tap(`${where} >> nth=0`);
+await gus.tap(".view > .foot .btn");
+for (let round = 1; round < 4; round++) {
+  for (let i = 0; i < 5; i++) { await host.waitForSelector(".btn.good"); await press(host); }
+  await host.waitForSelector(".tone-color");
+  await press(host);
+  await host.waitForSelector(".crown");
+  await press(host);
+  await host.waitForSelector(".timer");
+  await press(host);
+  if (round < 3) { const inside = round === 1 ? gil : gus; await inside.waitForSelector(".path"); await press(inside); }
+}
+await gus.waitForSelector(".path");
+assert.equal(await host.locator(".path, .view .btn").count(), 0);
+await picture(host, "alibi-host-outside");
+await gus.tap(".view > .foot .btn");
+await host.waitForSelector(".btn.good");
+done("Two Alibis: with the host outside, a guest calls them back in");
 await finish();
 
 await start("interrogation");
@@ -211,11 +230,91 @@ await finish();
 
 await start("cards");
 await bia.context().close();
+phones.pop();
 await host.tap('[aria-label="Menu"]');
 await host.tap("text=/Bia (dropped out|caiu|se desconectó)/", { timeout: 25000 });
 await host.waitForTimeout(600);
 assert.ok((await host.locator(".fan .playing").count()) > 0);
-done("a phone died, and the host kept their own cards");
+const own = await host.locator(".fan .playing").evaluateAll((all) => all.map((el) => el.getAttribute("aria-label")));
+await picture(host, "empty-cards");
+await host.tap(".banner.lost .btn");
+const theirs = await host.locator(".fan .playing").evaluateAll((all) => all.map((el) => el.getAttribute("aria-label")));
+assert.ok(theirs.length && !theirs.some((card) => own.includes(card)));
+await host.tap(".banner.lost .btn");
+assert.deepEqual(await host.locator(".fan .playing").evaluateAll((all) => all.map((el) => el.getAttribute("aria-label"))), own);
+done("a phone died: the host kept their own cards, and can play the other hand");
+await finish();
+
+// Gus goes home. Liar's Dice asks the host to play his turn; Last Card just skips him.
+const leave = async (name) => {
+  await go(host, "#/room");
+  await host.tap(`.room-list [aria-label$=" ${name}"], .room-list [aria-label="Remove ${name}"]`);
+  await go(host, "#/play");
+  await host.waitForSelector(".play");
+};
+await start("dice");
+await leave("Gus");
+for (let i = 0; i < 12 && !(await host.$(".banner.lost")); i++) {
+  const page = (await host.$(".bid .btn.primary:not([disabled])")) ? host : gil;
+  await page.waitForSelector(".bid .btn.primary:not([disabled])");
+  await page.tap(".bid .btn.primary");
+}
+await picture(host, "empty-dice");
+assert.equal(await host.locator(".bid").count(), 0);
+// Changing screens takes a picture of the old one. Keep a note of whose dice are in it.
+const dice = (page) => page.evaluate(() => [...document.querySelectorAll(".view .dice:not(.big) .die")].map((die) => die.getAttribute("aria-label")).join(""));
+await host.evaluate(() => {
+  window.__seen = [];
+  const note = () => __seen.push([...document.querySelectorAll(".view .dice:not(.big) .die")].map((die) => die.getAttribute("aria-label")).join(""));
+  const real = document.startViewTransition?.bind(document);
+  if (real) document.startViewTransition = (draw) => { note(); return real(async () => { note(); await draw(); note(); }); };
+});
+const secret = await host.evaluate(() => { const { game } = JSON.parse(localStorage.getItem("gamebox.room")); return game.state.dice.map((all) => all.join("")); });
+const [ours, , gone] = secret;
+const lobbyAndBack = async () => { await go(host, "#/room"); await host.waitForSelector(".room-badge"); await go(host, "#/play"); await host.waitForSelector(".banner.lost"); await host.waitForTimeout(600); };
+const step = async () => { await host.tap(".banner.lost .btn"); await host.waitForSelector(".bid"); };
+await step();
+assert.equal(await dice(host), gone);
+await host.tap(".banner.lost .btn");
+assert.equal(await dice(host), ours);
+await lobbyAndBack();
+assert.equal(await dice(host), ours);
+if (await host.evaluate(() => Boolean(document.startViewTransition))) assert.ok((await host.evaluate(() => __seen)).includes(ours), "no picture was taken, so this proves nothing");
+if (ours !== gone) assert.ok(!(await host.evaluate(() => __seen)).includes(gone), "someone else's dice were in the picture of the old screen");
+await step();
+await lobbyAndBack();
+assert.equal(await dice(host), ours, "coming back from the lobby starts at your own screen");
+// The offer stays in sight on a long page, and stepping in starts at the top.
+await host.evaluate(() => { document.querySelector(".view").style.paddingBottom = "1200px"; scrollTo(0, 700); });
+await host.waitForTimeout(200);
+const at = await host.locator(".banner.lost").boundingBox();
+assert.ok(at.y >= 0 && at.y < 60, "the banner scrolled away");
+await step();
+assert.equal(await host.evaluate(() => scrollY), 0);
+await picture(host, "empty-dice-playing");
+await host.tap(".bid .btn.primary");
+await host.waitForFunction(() => !document.querySelector(".banner"));
+done("Liar's Dice: somebody left, and the host played their turn");
+await finish();
+const back = await gus.waitForSelector(".btn.quiet");
+await back.tap();
+await go(gus, `#/join/${code}`);
+await gus.tap(".me-form .btn");
+await gus.waitForSelector(".play .view", { timeout: 30000 }); // his seat was kept
+await start("last");
+await leave("Gus");
+const turnOf = (page) => page.locator(".turn.mine").count();
+const skipped = async () => /isn't playing|não tá jogando|no está jugando/.test((await host.locator(".note").allTextContents()).join());
+for (let i = 0; i < 20 && !(await skipped()); i++) {
+  const page = (await turnOf(host)) ? host : gil;
+  await page.locator(".view .foot .btn:not(.good):not(.bad)").first().tap();
+  await page.waitForTimeout(400);
+}
+assert.ok(await skipped());
+await picture(host, "empty-last");
+assert.equal(await host.locator(".banner").count(), 0);
+assert.equal((await turnOf(host)) + (await turnOf(gil)), 1, "it is always somebody's turn who is here");
+done("Last Card: somebody left, and their turn is skipped");
 
 assert.deepEqual(phones.flatMap((page) => page.errors), []);
 await browser.close();

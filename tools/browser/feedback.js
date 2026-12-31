@@ -1,4 +1,5 @@
-// The feedback card, sheet and donation link, with a pretend form service.
+// The feedback card, sheet and donation link, with a pretend form service. Nothing is really
+// sent: every request to formsubmit.co is answered here.
 //
 //   npm run feedback
 //   npm run feedback -- --lang es --device "iPhone SE"
@@ -21,8 +22,8 @@ if (!configured) {
   done("without an address in config.json, nothing shows");
 }
 
-await page.route("**/config.json", (route) => route.fulfill({ json: { relay: null, feedback: { url: "https://form.test/submit", access_key: "k" }, support: "https://ko-fi.com/test" } }));
-await page.route("https://form.test/**", (route) => {
+await page.route("**/config.json", (route) => route.fulfill({ json: { relay: null, feedback: { url: "https://formsubmit.co/ajax/test", access_key: "k" }, support: "https://ko-fi.com/test" } }));
+await page.route("https://formsubmit.co/**", (route) => {
   if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } });
   if (broken) return route.abort();
   sent.push(route.request().postDataJSON());

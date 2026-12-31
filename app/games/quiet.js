@@ -67,6 +67,13 @@ export default {
   },
 
   pending: () => [],
+  // An empty seat's cards go down by themselves at the right moment, so they never cost a life.
+  idle(s, seat) {
+    if (s.phase === "ready") return s.ready[seat] ? null : { type: "ready" };
+    if (s.phase !== "live" || !s.hands[seat].length) return null;
+    if (lowest(s, seat) === Math.min(...s.hands.flat())) return { type: "play", value: lowest(s, seat) };
+    return s.peeks && !s.wants[seat] && Object.values(s.wants).some(Boolean) ? { type: "peek" } : null;
+  },
 
   finale: (s) => [
     { t: "fx", kind: s.won ? "confetti" : s.lives ? "win" : "boom" },

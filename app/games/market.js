@@ -1,4 +1,4 @@
-import { L, addScore, go, range, scoreBlock, shuffle } from "../kit.js";
+import { L, addScore, go, range, sample, scoreBlock, shuffle } from "../kit.js";
 
 const everyone = (s) => range(s.players.length);
 export const SET = 9; // of each thing, and cards per person
@@ -56,6 +56,12 @@ export default {
   },
 
   pending: () => [],
+  // An empty seat always offers one of whatever it has least of, so its cards stay in the game.
+  idle(s, seat, rng) {
+    if (s.phase !== "trade" || s.offers[seat]?.n === 1) return null;
+    const least = Math.min(...s.hands[seat].filter(Boolean));
+    return { type: "offer", value: `${sample(range(GOODS.length).filter((kind) => s.hands[seat][kind] === least), rng)}:1` };
+  },
 
   view(s, seat) {
     if (s.phase === "result") {

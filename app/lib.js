@@ -42,10 +42,10 @@ export function setPref(key, value) {
   emit();
 }
 
-// Resolves { en, pt, es } (or a plain string) for this device.
+// Resolves { en, pt, es } (or a plain string) for this device. Always returns a string.
 export function tx(text) {
-  if (text == null) return "";
-  return typeof text === "object" ? text[prefs.lang] ?? text.en ?? "" : String(text);
+  const found = text && typeof text === "object" ? text[prefs.lang] ?? text.en : text;
+  return typeof found === "string" || typeof found === "number" ? String(found) : "";
 }
 export const _ = (en, pt, es) => ({ en, pt, es })[prefs.lang] ?? en;
 
@@ -57,7 +57,8 @@ export function randomId(length = 16) {
 export const AVATARS = ["🦊", "🐸", "🐙", "🦁", "🐼", "🦉", "🐯", "🦄", "🐨", "🐵", "🦩", "🐝", "🐢", "🦖", "🐧", "🦔", "🐳", "🐰", "🦜", "🐺", "🐮", "🦥", "🐷", "🦞"];
 export const COLORS = ["#ff7461", "#4fc3ff", "#ffd84a", "#4fd68a", "#c08bff", "#ff8fd0", "#ffa43a", "#2fd0c4", "#b6e64a", "#7f9dff", "#f4ead6", "#e07cff", "#d9b98a", "#9fe0b8", "#8fc0d9", "#ffb09a"];
 
-export const cleanName = (name) => String(name ?? "").replace(/\s+/g, " ").trim().slice(0, 16);
+// Invisible characters go, except the joiner that holds emoji like 👩‍🚀 together.
+export const cleanName = (name) => (typeof name === "string" ? name.replace(/\u200D(?!\p{Extended_Pictographic})|(?!\u200D)\p{Cf}/gu, "").replace(/\s+/g, " ").trim().slice(0, 16) : "");
 
 // Picks an avatar and colour nobody else at the table is using.
 export function freshLook(people) {
@@ -67,10 +68,12 @@ export function freshLook(people) {
   return { emoji: emojis[Math.floor(Math.random() * emojis.length)] ?? AVATARS[0], color: colors[0] ?? people.length % COLORS.length };
 }
 
+// Names that look the same count as the same, whatever hides between the letters.
+const looks = (name) => name.normalize("NFKC").replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "").toLowerCase();
 export function uniqueName(name, people) {
-  const taken = new Set(people.map((p) => p.name.toLowerCase()));
-  if (!taken.has(name.toLowerCase())) return name;
-  for (let i = 2; ; i++) if (!taken.has(`${name} ${i}`.toLowerCase())) return `${name} ${i}`;
+  const taken = new Set(people.map((p) => looks(p.name)));
+  if (!taken.has(looks(name))) return name;
+  for (let i = 2; ; i++) if (!taken.has(looks(`${name} ${i}`))) return `${name} ${i}`;
 }
 
 let audio;

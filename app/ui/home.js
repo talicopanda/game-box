@@ -174,6 +174,6 @@ export function Home({ vibe, openCrew }) {
       <button class="btn primary help" onClick=${() => { play("tap"); setQuiz(questions(known)); }}><span aria-hidden="true">💡</span> ${_("Help us choose", "Ajuda a escolher", "Ayuda a elegir")}</button>
     </div>
     ${quiz && html`<${Quiz} steps=${quiz} known=${{ ...match?.answers, ...known }} onDone=${answered} onClose=${() => setQuiz(null)} />`}
-    <footer class="colophon"><${FooterLinks} /><p>${_("Works offline once it's loaded. What you type in a game stays on your phones.", "Depois de abrir uma vez, funciona sem internet. O que vocês escrevem nos jogos fica só nos celulares.", "Después de abrirlo una vez, funciona sin internet. Lo que escriben en los juegos se queda en sus celulares.")}</p></footer>
+    <footer class="colophon"><${FooterLinks} /><p>${_("Works offline once it's loaded. On one phone, what you type stays there. In a room, it goes to the host's phone.", "Depois de abrir uma vez, funciona sem internet. Num celular só, o que vocês escrevem fica nele. Numa sala, vai pro celular de quem criou a sala.", "Después de abrirlo una vez, funciona sin internet. En un solo celular, lo que escriben se queda ahí. En una sala, llega al celular de quien abrió la sala.")}</p></footer>
   </main>`;
 }

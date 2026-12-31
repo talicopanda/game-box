@@ -1,4 +1,4 @@
-import { L, go, range, shuffle } from "../kit.js";
+import { L, go, range, sample, shuffle } from "../kit.js";
 
 const everyone = (s) => range(s.players.length);
 const HAND = 4;
@@ -53,6 +53,13 @@ export default {
   },
 
   pending: () => [],
+  // An empty seat passes any card, and never loses a round to people who are really playing:
+  // its nose is touched as soon as somebody else's is.
+  idle(s, seat, rng) {
+    if (s.phase !== "pass" || s.noses.includes(seat)) return null;
+    if (s.noses.length) return { type: "nose", value: s.round };
+    return s.picks[seat] ? null : { type: "pass", value: sample(s.hands[seat], rng) };
+  },
 
   finale(s) {
     const pig = s.letters.findIndex((n) => n >= LETTERS);

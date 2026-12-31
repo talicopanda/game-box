@@ -68,7 +68,8 @@ export default {
           ],
         };
       case "first":
-        // The one outside must not read the questions on their own phone.
+        // The one outside must not read the questions on their own phone. That can be the host, so
+        // anyone inside may call them back.
         if (seat === s.pair[1]) return { blocks: [{ t: "title", big: true, text: L("Out you go", "Pode sair", "Te toca salir") }, { t: "text", text: L("No listening at the door. They'll call you.", "Sem ouvir atrás da porta. Já te chamam.", "Sin escuchar detrás de la puerta. Ya te llaman.") }] };
         return {
           blocks: [
@@ -76,7 +77,7 @@ export default {
             { t: "title", text: L("Ask {a} all five", "Façam as cinco pra {a}", "Háganle las cinco a {a}", { a }) },
             { t: "path", items: questions },
             { t: "note", text: L("Remember the answers. Split them up between you.", "Guardem as respostas de cabeça. Dividam entre vocês.", "Recuerden las respuestas. Repártanselas entre ustedes.") },
-            { t: "buttons", items: [{ label: L("Bring {b} in", "Chamar {b}", "Que pase {b}", { b }), do: { type: "second" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Bring {b} in", "Chamar {b}", "Que pase {b}", { b }), do: { type: "second" }, open: true, kind: "primary" }] },
           ],
         };
       case "second":

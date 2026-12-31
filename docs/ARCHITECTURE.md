@@ -25,10 +25,10 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 ## Seats, people and phones
 
 - A **seat** is a player's number in this game, 0 upwards. Games only know seats.
-- A **pid** is a phone's long random id. It lets someone rejoin their seat, so it is private: never send it to another phone.
+- A **pid** is a phone's long random id in one room. It lets someone rejoin their seat, so it is private: only the host ever gets it. Every room gets a new one, so hosts can't recognise a phone from another evening.
 - `mySeats()` in `session.js` lists the seats a phone speaks for. A shared phone has all of them. A host has their own, plus anyone without a phone or whose phone dropped out. A guest has one.
 - With several seats, `screen()` returns `handoff` (pass the phone), `middle` (put it down) or `view`.
-- Games with `phones` are different: a host keeps their own screen even when looking after somebody whose phone dropped out, because those screens are never passed around. The missing player's cards wait for them.
+- Games with `phones` are different: a host keeps their own screen even when looking after somebody whose phone dropped out, because those screens are never passed around. If the game needs the empty seat (`waits`), a banner offers it to the host, who sees its cards only after stepping in. Other games (`idle`) play or skip it by themselves; `keepGoing` in `session.js` does that. Either way, whoever comes back gets their seat.
 - Someone who joins mid-game has no seat and watches the shared screen until the next game.
 
 ## Addresses
@@ -43,13 +43,15 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 | --- | --- |
 | `prefs` | Language and sound |
 | `crew` | Names on a shared phone |
-| `me` | This phone's pid, name and face in rooms |
+| `me` | This phone's name and face in rooms |
 | `saves` | Paused one-phone games by game id, for 24 hours |
 | `seen` | Card ids already dealt, so evenings don't repeat |
 | `options` | Last options per game |
 | `room` | A host's room, its game and the game it was opened for, for 6 hours, so a refresh can reopen it |
-| `joined` | The room a guest was in, for 6 hours |
+| `joined` | The room a guest was in and their pid there, for 6 hours. `left` means they walked out, so don't take them back unasked |
 | `feedback` | How many games this phone finished, and when it was last asked for an opinion |
+
+`session.js` deletes expired `room`, `joined` and `saves` entries at startup, because they hold people's names.
 
 Saved games contain raw game state. If you change the shape of a game's state, a game saved before your release may break for up to 24 hours. Prefer adding fields that can be missing.
 
@@ -57,7 +59,7 @@ Saved games contain raw game state. If you change the shape of a game's state, a
 
 Codes are four consonants. `openRoom` and `joinRoom` in `net/room.js` hide which transport is used:
 
-- **`net/peer.js`:** WebRTC. The public PeerJS broker introduces the phones, then traffic is direct. There is no TURN server, so strict networks can fail.
+- **`net/peer.js`:** WebRTC. The public PeerJS broker introduces the phones, then traffic is direct. Google and Cloudflare STUN servers help phones find the route. There is no TURN server, so strict networks can fail.
 - **`net/relay.js`:** a WebSocket to `server/`. Used when `config.json` has `"relay"`: a `wss://` address, or `"self"` for the server that served the page. Hosts and guests try it first and fall back to peer.
 
 | Direction | Messages |
@@ -67,11 +69,13 @@ Codes are four consonants. `openRoom` and `joinRoom` in `net/room.js` hide which
 
 - Drawings are the largest messages. The relay refuses anything over 128 KB, so drawings have limits (`INK` in `app/engine.js`), and a test checks the longest game still fits.
 - `sync` is the whole screen every time, never a difference, so a lost message fixes itself. Build it only in `frameFor`.
-- Guests ping every 4 seconds. After 13 seconds of silence either side treats the other as gone; guests reconnect by themselves.
-- Everything from a guest is untrusted. `onMessage` in `session.js` checks identity and looks, and `authorise` checks actions.
+- Guests ping every 4 seconds. After 13 seconds of silence either side treats the other as gone; guests reconnect by themselves. After five minutes without the host they stop (status `lost`) and show a Reconnect button, because by then the code could belong to another room.
+- Everything from another phone is untrusted, in both directions. `net/room.js` turns each message into plain JSON data on arrival (PeerJS can carry values that JSON can't), limits how fast a guest can send, and drops messages that throw. Then, on the host, `onMessage` in `session.js` checks identity and looks, and `authorise` checks actions. On a guest, `drawable` checks the frame.
+- One connection is one player. A connection that sends no valid `hello` within 10 seconds is dropped.
+- In `ui/`, only put a value from a block into a `style` after checking that it is a colour or a number.
 - Timers use the host's clock. Guests correct for the difference with `clockOffset()`.
 
-The relay only forwards. Its own messages (`host`, `join`, `ok`, `taken`, `missing`, `full`, `busy`, `open`, `msg`, `close`, `drop`, `end`) are all in `server/server.js`. It keeps a room for two minutes after its host disappears, and only the same secret key can reclaim it.
+The relay only forwards. Its own messages (`host`, `join`, `ok`, `taken`, `missing`, `full`, `busy`, `open`, `msg`, `close`, `drop`, `end`) are all in `server/server.js`. It keeps a room for two minutes after its host disappears, and only the same secret key can reclaim it. Its limits (per address, per message rate, unread data, wrong codes) are in `LIMITS`.
 
 ## Feedback and support
 
@@ -80,11 +84,15 @@ The relay only forwards. Its own messages (`host`, `join`, `ok`, `taken`, `missi
 - `"feedback": { "url": "https://…", … }`: a form service that accepts JSON. Everything except `url` is sent along with the message.
 - `"support": "https://…"`: a donation page.
 
-The end screen asks after a phone's second finished game, then at most once a week. Ending a game within three minutes asks why instead, even the first time. The donation link is only in the footer, and in the thank-you after a good rating. Messages carry the game, number of players and language, never names or answers from a game. Self-hosted sites (`server/`) don't show either link, because the server writes its own `config.json`.
+The end screen asks after a phone's second finished game, then at most once a week. Ending a game within three minutes asks why instead, even the first time. The donation link is only in the footer, and in the thank-you after a good rating. Messages carry the game, number of players, whether it ended early and the language, never names or answers from a game. Self-hosted sites (`server/`) don't show either link, because the server writes its own `config.json`.
 
 ## Offline
 
 `sw.js` caches every file listed in `FILES` as one version and serves from there. `VERSION` is a hash of those files. A new version installs in the background and waits; people get a "tap to refresh" bar outside games, or get it by closing every tab and coming back. `config.json` always goes to the network. Service workers need `https` or `localhost`.
+
+## What the page may load
+
+`index.html` has a Content-Security-Policy: scripts, styles, images and fonts only from this site, and connections only to this site, PeerJS and FormSubmit. So no inline `<script>`, `<style>` or `style="…"` in HTML files (styles set by Preact are fine), and nothing from a CDN. A new address in `config.json` must be added to `connect-src`; a test checks. The browser checks fail when the policy blocks something.
 
 ## Screens and styling
 

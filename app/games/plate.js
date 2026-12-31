@@ -1,4 +1,4 @@
-import { L, addScore, go, names, range, scoreBlock, shuffle } from "../kit.js";
+import { L, addScore, go, names, range, sample, scoreBlock, shuffle } from "../kit.js";
 
 const everyone = (s) => range(s.players.length);
 const ROUNDS = 3;
@@ -88,6 +88,7 @@ export default {
   },
 
   pending: () => [],
+  idle: (s, seat, rng) => (s.phase === "pick" && !s.picks[seat] ? { type: "pick", value: sample(s.hands[seat], rng) } : null),
 
   finale: (s) => {
     const best = Math.max(...s.scores);

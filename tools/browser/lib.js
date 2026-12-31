@@ -43,6 +43,7 @@ const FACES = ["🦊", "🐸", "🐙", "🦁", "🐼", "🦉", "🐯", "🦄"];
 export async function phone(browser, url, { n = 0, lang = "en", device = "iPhone 13", hash = "" } = {}) {
   const context = await browser.newContext({ ...devices[device] });
   await context.addInitScript(([crew, lang]) => {
+    addEventListener("securitypolicyviolation", (event) => console.error(`Game Box: blocked ${event.violatedDirective} ${event.blockedURI}`));
     if (sessionStorage.ready) return;
     sessionStorage.ready = 1;
     localStorage.setItem("gamebox.crew", JSON.stringify(crew));
@@ -57,6 +58,15 @@ export async function phone(browser, url, { n = 0, lang = "en", device = "iPhone
     // Playwright's own click probe trips over moving elements in WebKit. Not our bug.
     if (!/elementsFromPoint/.test(error.stack)) page.errors.push(error.message);
   });
+  // Things the page's policy blocked, and room messages it couldn't handle. In WebKit,
+  // Playwright adds a <style> of its own for every screenshot, which the policy blocks too.
+  const own = "Game Box: blocked style-src-elem inline";
+  let snapped = false;
+  if (browser.browserType().name() === "webkit") {
+    const screenshot = page.screenshot.bind(page);
+    page.screenshot = (...how) => { snapped = true; return screenshot(...how); };
+  }
+  page.on("console", (message) => { if (message.type() === "error" && message.text().startsWith("Game Box:") && !(snapped && message.text() === own)) page.errors.push(message.text()); });
   await page.goto(`${url}?nosw${hash}`);
   await page.waitForSelector("main");
   return page;

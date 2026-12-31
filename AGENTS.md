@@ -75,7 +75,7 @@ app/match.js            "Help us choose": the questions, and how games are score
 app/lib.js              storage, language, sound, wake lock, avatars
 app/styles.css          all styling
 app/games/<id>.js       one game each; index.js lists them; suspects.js is a shared "who is it?" vote
-app/net/room.js         room codes, heartbeats, reconnecting
+app/net/room.js         room codes, heartbeats, reconnecting, cleaning what arrives
 app/net/peer.js         phone to phone (WebRTC through PeerJS)
 app/net/relay.js        through the optional server
 app/ui/blocks.js        draws the blocks that games return
@@ -91,7 +91,7 @@ content/<name>.json     the cards
 server/                 optional relay for a home machine
 tools/stamp.js          the offline stamp
 tools/browser/          browser checks
-tests/                  node --test
+tests/                  node --test (rooms.test.js pretends to be the other phone)
 vendor/                 third-party code, copied in. Don't edit.
 ```
 
@@ -128,5 +128,7 @@ Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 | Double taps skip a screen | You changed `s.phase` directly. Use `go(s, "phase")`. |
 | A player is skipped or locked in too early | A dial or other live control filled in what `pending` checks. See the secret dial recipe in the game guide. |
 | Someone is stuck waiting | `pending` still returns their seat. Bots in `tests/games.test.js` catch this. |
+| A game stops when somebody leaves | It has `phones` but no `waits` or `idle`. See the game guide. `tests/rooms.test.js` catches this. |
+| "Refused to…" in the console, or a room or form that never connects | The Content-Security-Policy in `index.html` doesn't list that address. |
 | A block doesn't appear | Its `t` isn't in `VIEWS` in `app/ui/blocks.js`. |
 | A whole screen looks blank | A `.foot` background escaped its box. `.foot` must stay `position: sticky` or `relative`. |

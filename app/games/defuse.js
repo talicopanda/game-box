@@ -270,6 +270,7 @@ export default {
   },
 
   pending: () => [],
+  waits: (s) => (s.phase === "live" ? range(s.players.length).filter((seat) => seat === s.defuser || pagesFor(s, seat).length) : []),
 
   finale: (s) => [
     { t: "fx", kind: s.saved ? "confetti" : "none" },

@@ -68,8 +68,8 @@ export function FeedbackSheet() {
       ${state === "error" && html`<p class="hint error" role="alert">${_("It didn't send. Check your connection and try again.", "Não deu pra enviar. Veja sua conexão e tente de novo.", "No se pudo enviar. Revisa tu conexión e intenta otra vez.")}</p>`}
       <button class="btn primary" disabled=${state === "sending" || !(rating || message.trim())}>${state === "sending" ? _("Sending…", "Enviando…", "Enviando…") : _("Send", "Enviar", "Enviar")}</button>
       <p class="hint">${game
-        ? _("We also get the game, how many played and your language. Never your names or answers.", "Também recebemos o jogo, quantas pessoas jogaram e o idioma. Nunca os nomes nem as respostas.", "También recibimos el juego, cuántas personas jugaron y el idioma. Nunca los nombres ni las respuestas.")
-        : _("We also get your language. Nothing else.", "Também recebemos o seu idioma. Mais nada.", "También recibimos tu idioma. Nada más.")}</p>
+        ? _("We also get the game, how many played, whether it ended early and your language. Never your names or answers from the game. FormSubmit delivers the message and can see your IP address.", "Também recebemos o jogo, quantas pessoas jogaram, se ele acabou antes da hora e o idioma. Nunca os nomes nem as respostas do jogo. Quem entrega a mensagem é o FormSubmit, que pode ver o seu endereço IP.", "También recibimos el juego, cuántas personas jugaron, si terminó antes de tiempo y el idioma. Nunca los nombres ni las respuestas del juego. FormSubmit entrega el mensaje y puede ver tu dirección IP.")
+        : _("We also get your language. FormSubmit delivers the message and can see your IP address.", "Também recebemos o seu idioma. Quem entrega a mensagem é o FormSubmit, que pode ver o seu endereço IP.", "También recibimos tu idioma. FormSubmit entrega el mensaje y puede ver tu dirección IP.")}</p>
     </form>
   <//>`;
 }

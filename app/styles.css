@@ -505,6 +505,8 @@ input.code { text-align: center; text-transform: uppercase; font-size: 2.6rem !i
 .topbar-game > span { overflow: hidden; text-overflow: ellipsis; }
 .pill { min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--raised); font-weight: 700; white-space: nowrap; }
 .banner { text-align: center; padding: 6px; border-radius: 12px; background: #ffc531; color: var(--ink); font-weight: 700; }
+/* These ask for something, so they stay in sight however far down the page you are. */
+.banner.lost { position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; text-align: left; }
 .stage { flex: 1; display: flex; flex-direction: column; }
 .view { flex: 1; display: flex; flex-direction: column; gap: 16px; padding-top: 10px; }
 .view:not(.steady) > * { animation: settle 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }

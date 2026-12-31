@@ -39,6 +39,7 @@ export const closeFeedback = () => { feedback.about = null; emit(); };
 
 // Everything in the form's config except its address goes along with the message, so any
 // service that takes JSON works. Names and typed answers from games are never included.
+// The sheet in ui/feedback.js tells people what is sent and who delivers it: keep them in step.
 export function letter({ game, players, quick, rating, message, email }) {
   const { url: _url, ...form } = links.feedback;
   const subject = `Game Box: ${game?.name.en ?? "general"}${rating ? ` (${rating})` : ""}`;
