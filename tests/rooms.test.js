@@ -13,6 +13,7 @@ globalThis.localStorage = { getItem: (key) => storage.get(key) ?? null, setItem:
 const saved = (key) => JSON.parse(storage.get(`gamebox.${key}`) ?? "null");
 const save = (key, value) => storage.set(`gamebox.${key}`, JSON.stringify(value));
 
+Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true }); // no locks: here the host and the guest share one "browser"
 const broker = new Map(); // id -> the peer that hosts it
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((done) => setImmediate(done)); };
 
@@ -378,14 +379,15 @@ test("alibi: with the host waiting outside, anyone inside can bring them in, and
 
 const frame = (more = {}) => ({ t: "sync", code: "BCDF", people: [{ name: "Hana", emoji: "🦊", color: 0, online: true }, { name: "Gil", emoji: "🐸", color: 1, online: true }], you: 1, now: Date.now(), game: null, ...more });
 
-function fakeHost(code) {
+function fakeHost(code, room = "ours") {
   const peer = new Peer(PREFIX + code);
   const seen = { hellos: [], conn: null, peer };
   peer.on("connection", (conn) => {
     peer.conns.push(conn);
     seen.conn = conn;
+    conn.on("open", () => conn.send({ t: "who", room }));
     conn.on("data", (message) => {
-      if (message.t === "hello") { seen.hellos.push(message); conn.send(frame({ code })); }
+      if (message.t === "hello") { seen.hellos.push(message); conn.send(frame({ code, room })); }
       if (message.t === "ping") conn.send({ t: "pong" });
     });
   });
@@ -406,7 +408,7 @@ test("rooms: a guest has a different id in every room, and the same one on comin
   assert.equal(guest.lastJoined(), null, "leaving means not being taken back by itself");
   await enter("BBBB");
   assert.equal(a.hellos[2].pid, a.hellos[0].pid, "after leaving and changing your mind");
-  assert.equal(guest.lastJoined(), "BBBB");
+  assert.equal(guest.lastJoined().code, "BBBB");
   await enter("CCCC");
   assert.notEqual(b.hellos[0].pid, a.hellos[0].pid);
 });
@@ -462,8 +464,55 @@ test("rooms: a guest reconnects quietly, but asks first once the host has been g
   assert.equal(status(), "reconnecting", "and it's patient again");
   await pass(320);
   guest.retryJoin();
+  await pass(60);
+  assert.equal(status(), "reconnecting", "one tap, and it looks for a few more minutes");
+  fakeHost("BCDF");
+  await pass(4);
+  assert.equal(status(), "open");
+});
+
+test("rooms: a guest who comes back waits for a sleeping host, and only says who they are to the same room", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: 1_000_000_000 });
+  t.after(() => { guest.leaveRoom(); broker.clear(); storage.delete("gamebox.joined"); });
+  const pass = async (seconds) => { for (let i = 0; i < seconds; i++) { t.mock.timers.tick(1000); await settle(); } };
+  const joined = { code: "BCDF", pid: ID("a"), room: "ours", host: "Hana", at: Date.now() };
+  const { session } = guest;
+  save("joined", joined);
+  assert.equal(guest.rejoin(["room"]), true);
+  await pass(60);
+  assert.deepEqual([session.room.status, session.room.hostName], ["reconnecting", "Hana"], "nobody there yet, and that's fine");
+  const ours = fakeHost("BCDF", "ours");
+  await pass(4);
+  assert.equal(session.room.status, "open");
+  assert.equal(ours.hellos[0].pid, ID("a"));
+  assert.equal(saved("joined").room, "ours");
+
+  save("joined", joined);
+  const theirs = fakeHost("BCDF", "theirs");
+  guest.rejoin(["room"]);
   await pass(2);
-  assert.equal(status(), "lost", "one tap, one try");
+  assert.equal(theirs.hellos.length, 0, "strangers who got the same code hear nothing");
+  assert.deepEqual([session.room.status, session.room.reason, saved("joined")], ["failed", "closed", null]);
+  guest.retryJoin();
+  await pass(2);
+  assert.equal(theirs.hellos.length, 1, "asking to join them is fine");
+  assert.notEqual(theirs.hellos[0].pid, ID("a"));
+});
+
+test("rooms: a room keeps its code for the evening, and comes back as it was", async (t) => {
+  const { join } = await openTable(t);
+  const { code, key, id } = host.session.room;
+  await join(ID("a"), "Gil");
+  host.session.role = "solo"; // as after a refresh
+  assert.equal(host.rejoin([""]), false, "the shelf stays on screen");
+  await settle();
+  assert.deepEqual([host.session.role, host.session.room.code, host.session.room.key, host.session.room.id], ["host", code, key, id]);
+  assert.deepEqual(host.session.room.people.map((p) => p.name), ["Hana", "Gil"]);
+  host.closeRoom();
+  assert.equal(host.rejoin(["room"]), false, "a closed room stays closed");
+  await host.hostRoom();
+  assert.deepEqual([host.session.room.code, host.session.room.id], [code, id]);
+  assert.deepEqual(host.session.room.people.map((p) => p.name), ["Hana"]);
 });
 
 // ---- What stays on the phone ----
@@ -483,7 +532,7 @@ test("expired rooms and games are deleted at startup, and current ones aren't", 
   save("me", { pid: ID("z"), name: "Ana", emoji: "🦊", color: 0 });
   const { session, lastJoined } = await import("../app/session.js?current");
   assert.ok(saved("room"));
-  assert.equal(lastJoined(), "BCDF");
+  assert.equal(lastJoined().code, "BCDF");
   assert.equal(saved("joined").pid, ID("z"), "someone in a room during the update keeps their seat");
   assert.deepEqual([session.me, saved("me")], Array(2).fill({ name: "Ana", emoji: "🦊", color: 0 }));
 });

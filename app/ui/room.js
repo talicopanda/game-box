@@ -2,7 +2,7 @@ import { generate } from "../../vendor/lean-qr.js";
 import { gameById } from "../games/index.js";
 import { play, tx, unlockAudio, _ } from "../lib.js";
 import { cleanCode, CODE_LENGTH } from "../net/room.js";
-import { closeRoom, enterRoom, hostRoom, lastJoined, leaveRoom, lineUp, people, retryJoin, seatable, session } from "../session.js";
+import { closeRoom, enterRoom, hostRoom, lastJoined, leaveRoom, lineUp, people, retryJoin, savedRoom, seatable, session, stepAside } from "../session.js";
 import { Art, themeStyle } from "./art.js";
 import { AddPhoneless, MeForm, RoomPeople } from "./crew.js";
 import { cx, go, html, Icon, swap, useEffect, useMemo, useRef, useState } from "./h.js";
@@ -31,10 +31,9 @@ export function RoomBadge() {
 }
 
 const REASONS = {
-  missing: () => _("That room isn't open. Double-check the code.", "Essa sala não tá aberta. Confira o código.", "Esa sala no está abierta. Revisa el código."),
+  missing: () => _("That room isn't open. Check the code, and that the host has the game open on their phone.", "Essa sala não tá aberta. Confira o código e veja se quem criou a sala tá com o jogo aberto no celular.", "Esa sala no está abierta. Revisa el código y que quien la abrió tenga el juego abierto en su celular."),
   unreachable: () => _("We found the room but couldn't connect. Put both phones on the same Wi-Fi, or both on mobile data, and try again.", "Achamos a sala, mas não deu pra conectar. Coloquem os dois celulares no mesmo Wi-Fi, ou os dois nos dados móveis, e tentem de novo.", "Encontramos la sala, pero no se pudo conectar. Pongan los dos celulares en el mismo Wi-Fi, o los dos con datos móviles, e intenten otra vez."),
   offline: () => _("Rooms need internet to get started. Games on one phone don't.", "Pra criar sala precisa de internet. Pra jogar num celular só, não.", "Para abrir una sala hace falta internet. Para jugar en un solo celular, no."),
-  taken: () => _("This room is still open somewhere else, maybe in another tab.", "Essa sala ainda tá aberta em outro lugar, talvez em outra aba.", "Esta sala sigue abierta en otro lugar, quizá en otra pestaña."),
   closed: () => _("The room was closed.", "A sala foi encerrada.", "La sala se cerró."),
   removed: () => _("The host removed you from the room.", "Quem criou a sala tirou você dela.", "Quien abrió la sala te sacó de ella."),
   full: () => _("This room is full.", "Essa sala tá cheia.", "Esta sala está llena."),
@@ -46,13 +45,31 @@ const Privacy = ({ opening }) => html`<p class="hint">${opening
   ? _("Rooms use PeerJS, Google and Cloudflare to connect your phones. They can see your IP address, and so can the people who join. Everyone's answers go to your phone.", "As salas usam PeerJS, Google e Cloudflare pra conectar os celulares. Esses serviços e quem entrar na sala podem ver o seu endereço IP. As respostas de todo mundo vão pro seu celular.", "Las salas usan PeerJS, Google y Cloudflare para conectar los celulares. Esos servicios y quienes entren a la sala pueden ver tu dirección IP. Las respuestas de todos llegan a tu celular.")
   : _("Rooms use PeerJS, Google and Cloudflare to connect your phones. They can see your IP address, and so can the host. Your answers go to the host's phone.", "As salas usam PeerJS, Google e Cloudflare pra conectar os celulares. Esses serviços e quem criou a sala podem ver o seu endereço IP. Suas respostas vão pro celular de quem criou a sala.", "Las salas usan PeerJS, Google y Cloudflare para conectar los celulares. Esos servicios y quien abrió la sala pueden ver tu dirección IP. Tus respuestas llegan al celular de quien abrió la sala.")}</p>`;
 
-// How a guest's connection is doing. Nothing while all is well.
+// Whether the connection has been gone long enough to explain what's going on.
+function useSlow() {
+  const { since } = session.room ?? {};
+  const [, redraw] = useState(0);
+  const left = since ? since + 8000 - Date.now() : 0;
+  useEffect(() => {
+    if (left <= 0) return undefined;
+    const timer = setTimeout(() => redraw((n) => n + 1), left + 50);
+    return () => clearTimeout(timer);
+  }, [since]);
+  return Boolean(since) && left <= 0;
+}
+
+// How this phone's connection is doing. Nothing while all is well.
 export function Signal() {
-  const status = session.room?.status;
-  if (status === "reconnecting") return html`<p class="banner" role="status">${_("Reconnecting…", "Reconectando…", "Reconectando…")}</p>`;
-  if (status !== "lost") return null;
-  return html`<div class="banner lost" role="alert"><p>${_("We lost touch with the room.", "Perdemos contato com a sala.", "Se perdió la conexión con la sala.")}</p>
-    <button class="btn small ink" onClick=${() => { play("tap"); retryJoin(); }}>${_("Reconnect", "Reconectar", "Reconectar")}</button></div>`;
+  const slow = useSlow();
+  const { status, hostName: name } = session.room ?? {};
+  if (!["reconnecting", "lost"].includes(status)) return null;
+  if (status === "reconnecting" && (!slow || session.role === "host")) {
+    return html`<p class="banner" role="status">${slow ? _("Weak signal. Still reconnecting…", "Sinal fraco. Ainda reconectando…", "Señal débil. Seguimos reconectando…") : _("Reconnecting…", "Reconectando…", "Reconectando…")}</p>`;
+  }
+  return html`<div class="banner lost" role="alert"><p>${name
+    ? _(`We can't reach ${name}'s phone. Is it locked?`, `O celular de ${name} não responde. Tá bloqueado?`, `El celular de ${name} no responde. ¿Está bloqueado?`)
+    : _("We lost touch with the room.", "Perdemos contato com a sala.", "Se perdió la conexión con la sala.")}</p>
+    <button class="btn small ink" onClick=${() => { play("tap"); retryJoin(); }}>${_("Try now", "Tentar já", "Intentar ya")}</button></div>`;
 }
 
 const Shell = ({ back, children }) => html`<main class="room">
@@ -60,9 +77,16 @@ const Shell = ({ back, children }) => html`<main class="room">
 
 const NextGame = ({ game, note }) => html`<div class="next-game" style=${themeStyle(game.id)}><${Art} id=${game.id} /><span><small>${note}</small><b>${tx(game.name)}</b></span></div>`;
 
+// Two tabs in the same room would fight over it, so only the one in use stays in.
+const Moved = ({ onReturn }) => html`<${Shell}><section class="center"><h1 class="title big">${_("Open in another tab", "Aberta em outra aba", "Abierta en otra pestaña")}</h1>
+  <p class="text">${_("You're in this room in another tab of this browser. Close that one, or bring the room here.", "Você tá nessa sala em outra aba do navegador. Feche aquela ou traga a sala pra cá.", "Estás en esta sala en otra pestaña del navegador. Cierra aquella o trae la sala para acá.")}</p>
+  <button class="btn primary" onClick=${onReturn}>${_("Use it here", "Usar aqui", "Usarla aquí")}</button>
+  <button class="btn quiet" onClick=${() => swap("", stepAside)}>${_("Back to the games", "Voltar pros jogos", "Volver a los juegos")}</button></section><//>`;
+
 function HostRoom() {
   const { room } = session;
   const [closing, setClosing] = useState(false);
+  if (room.reason === "moved") return html`<${Moved} onReturn=${() => hostRoom(savedRoom() ?? undefined)} />`;
   if (room.status === "failed") {
     return html`<${Shell} back=${() => swap("", closeRoom)}><section class="center"><h1 class="title big">${_("The room didn't open", "A sala não abriu", "La sala no se abrió")}</h1><p class="text">${reason(room.reason)}</p>
       <button class="btn primary" onClick=${() => { closeRoom(); hostRoom(); }}>${_("Try again", "Tentar de novo", "Intentar otra vez")}</button>
@@ -76,6 +100,7 @@ function HostRoom() {
   const missing = next ? Math.max(0, next.min - seatable(next).length) : 0;
   return html`<${Shell} back=${() => go("")}>
     ${next && html`<${NextGame} game=${next} note=${_("Up next", "A seguir", "A continuación")} />`}
+    <${Signal} />
     <${RoomBadge} />
     <h2>${count === 1 ? _("Waiting for people to join", "Esperando a galera entrar", "Esperando a que entren") : _(`${count} in the room`, `${count} na sala`, `${count} en la sala`)}</h2>
     <${RoomPeople} editable=${true} />
@@ -93,9 +118,20 @@ function HostRoom() {
 function GuestRoom() {
   const { room, frame } = session;
   useEffect(() => { if (frame?.game) swap("play"); }, [Boolean(frame?.game)]);
-  if (room.status === "failed" || (room.status === "lost" && !frame)) {
+  const slow = useSlow();
+  if (room.reason === "moved") return html`<${Moved} onReturn=${() => enterRoom(room.code)} />`;
+  if (!frame && (room.status === "lost" || (room.status === "reconnecting" && slow))) {
+    const name = room.hostName;
+    return html`<${Shell}><section class="center" role="status">${room.status !== "lost" && html`<div class="dots"><i></i><i></i><i></i></div>`}
+      <h1 class="title big">${name ? _(`Looking for ${name}'s phone`, `Procurando o celular de ${name}`, `Buscando el celular de ${name}`) : _(`Looking for room ${room.code}`, `Procurando a sala ${room.code}`, `Buscando la sala ${room.code}`)}</h1>
+      <p class="text">${_("It runs the room, and it may be locked. As soon as it's open on the game again, you're back in.", "É ele que mantém a sala, e pode estar bloqueado. Assim que abrir o jogo de novo, você volta.", "Es el que mantiene la sala, y puede estar bloqueado. En cuanto vuelva a abrir el juego, vuelves a entrar.")}</p>
+      <button class="btn primary" onClick=${() => { play("tap"); retryJoin(); }}>${_("Try now", "Tentar já", "Intentar ya")}</button>
+      <button class="btn quiet" onClick=${() => swap("", leaveRoom)}>${_("Back to the games", "Voltar pros jogos", "Volver a los juegos")}</button></section><//>`;
+  }
+  if (room.status === "failed") {
     return html`<${Shell}><section class="center"><h1 class="title big">${["closed", "removed"].includes(room.reason) ? _("That's a wrap", "Por hoje é só", "Eso es todo por hoy") : _("Couldn't join", "Não deu pra entrar", "No se pudo entrar")}</h1><p class="text">${reason(room.reason)}</p>
-      ${!["closed", "removed"].includes(room.reason) && html`<button class="btn primary" onClick=${retryJoin}>${_("Try again", "Tentar de novo", "Intentar otra vez")}</button>`}
+      ${room.reason === "closed" && html`<p class="hint">${_(`If they open it again tonight, it'll have the same code: ${room.code}.`, `Se abrirem de novo hoje, o código é o mesmo: ${room.code}.`, `Si la vuelven a abrir hoy, tendrá el mismo código: ${room.code}.`)}</p>`}
+      ${room.reason !== "removed" && html`<button class="btn primary" onClick=${retryJoin}>${room.reason === "closed" ? _("Join again", "Entrar de novo", "Volver a entrar") : _("Try again", "Tentar de novo", "Intentar otra vez")}</button>`}
       <button class="btn quiet" onClick=${() => swap("", leaveRoom)}>${_("Back to the games", "Voltar pros jogos", "Volver a los juegos")}</button></section><//>`;
   }
   if (!frame) return html`<${Shell} back=${() => swap("", leaveRoom)}><section class="center" role="status"><div class="dots"><i></i><i></i><i></i></div><h1 class="title">${_(`Joining ${room.code}…`, `Entrando na sala ${room.code}…`, `Entrando a la sala ${room.code}…`)}</h1></section><//>`;
@@ -123,7 +159,7 @@ export function Room() {
 export function Join({ code: given }) {
   const preset = cleanCode(given);
   const [code, setCode] = useState(preset);
-  const last = useMemo(lastJoined, []);
+  const last = useMemo(lastJoined, [])?.code;
   const ready = code.length === CODE_LENGTH;
   const enter = () => { unlockAudio(); play("tap"); enterRoom(code); swap("room"); };
   return html`<${Shell} back=${() => swap("")}><section class="center">

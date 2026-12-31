@@ -57,6 +57,12 @@ Rather talk than type? Games that ask for written answers can also be played out
 | Two Faces | 2–6 | 3–6 | Two secret animals, any power you dare to claim. A phone each. |
 | Blind Auction | 3–8 | 4–6 | Everyone knows one thing in the box. Talk, lie, bid. |
 | Trading Floor | 3–8 | 4–7 | No turns, just shouting and swapping. A phone each. |
+| Last Laugh | 3–10 | 4–8 | Same silly prompt, two answers. The table picks the funnier one. |
+| Red-Handed | 3–12 | 4–9 | Everyone obeys a secret order at once. One person is only copying. |
+| Fine Art | 3–8 | 4–7 | Draw something absurd, then hide the real title among fakes. |
+| Out of Context | 3–10 | 4–8 | Your innocent answer gets a terrible new question. |
+| Patent Pending | 3–8 | 4–7 | Draw an invention for a silly problem, then sell it standing up. |
+| Fifty-Fifty | 3–12 | 5–10 | Finish a strange offer so the table splits in half. |
 | Pig | 3–10 | 4–8 | Pass cards, get four of a kind, touch your nose. A phone each. |
 | Bingo | 2–16 | 4–16 | Numbers, or things that happen tonight. A phone each. |
 | Minefield | 2–12 | 4–8 | One-word clues, two teams, and one word that ends it all. |

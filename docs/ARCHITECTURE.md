@@ -47,11 +47,12 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 | `saves` | Paused one-phone games by game id, for 24 hours |
 | `seen` | Card ids already dealt, so evenings don't repeat |
 | `options` | Last options per game |
-| `room` | A host's room, its game and the game it was opened for, for 6 hours, so a refresh can reopen it |
-| `joined` | The room a guest was in and their pid there, for 6 hours. `left` means they walked out, so don't take them back unasked |
+| `room` | A host's room, its game and the game it was opened for, for 6 hours, so it can come back |
+| `code` | The last room's code, key and id, for 6 hours, so the next one can have the same code |
+| `joined` | The room a guest was in, its id, its host's name and the guest's pid there, for 6 hours. `left` means they walked out, so don't take them back unasked |
 | `feedback` | How many games this phone finished, and when it was last asked for an opinion |
 
-`session.js` deletes expired `room`, `joined` and `saves` entries at startup, because they hold people's names.
+`session.js` deletes expired `room`, `code`, `joined` and `saves` entries at startup, because they hold people's names.
 
 Saved games contain raw game state. If you change the shape of a game's state, a game saved before your release may break for up to 24 hours. Prefer adding fields that can be missing.
 
@@ -65,15 +66,27 @@ Codes are four consonants. `openRoom` and `joinRoom` in `net/room.js` hide which
 | Direction | Messages |
 | --- | --- |
 | Guest to host | `hello` (pid, name, emoji, color), `act` (action, key), `ping`, `bye` |
-| Host to guest | `sync` (everything to draw), `pong`, `who` (please say hello again), `full`, `removed`, `closed` |
+| Host to guest | `sync` (everything to draw), `pong`, `who` (which room this is; the guest answers with `hello`), `full`, `removed`, `closed` |
 
 - Drawings are the largest messages. The relay refuses anything over 128 KB, so drawings have limits (`INK` in `app/engine.js`), and a test checks the longest game still fits.
 - `sync` is the whole screen every time, never a difference, so a lost message fixes itself. Build it only in `frameFor`.
-- Guests ping every 4 seconds. After 13 seconds of silence either side treats the other as gone; guests reconnect by themselves. After five minutes without the host they stop (status `lost`) and show a Reconnect button, because by then the code could belong to another room.
+- Guests ping every 4 seconds. After 13 seconds of silence either side treats the other as gone; guests reconnect by themselves.
 - Everything from another phone is untrusted, in both directions. `net/room.js` turns each message into plain JSON data on arrival (PeerJS can carry values that JSON can't), limits how fast a guest can send, and drops messages that throw. Then, on the host, `onMessage` in `session.js` checks identity and looks, and `authorise` checks actions. On a guest, `drawable` checks the frame.
 - One connection is one player. A connection that sends no valid `hello` within 10 seconds is dropped.
 - In `ui/`, only put a value from a block into a `style` after checking that it is a colour or a number.
 - Timers use the host's clock. Guests correct for the difference with `clockOffset()`.
+
+### Coming back
+
+Phones lock, switch apps and throw pages away, so every connection must survive that:
+
+- **Waking up.** `onWake` in `net/wake.js` fires when a phone returns from being locked or in another app, or gets its signal back. A guest pings and reconnects unless the host answers within 2.5 seconds. A host makes sure the broker (or the relay) still listens to it, which doesn't disturb anyone already connected.
+- **The same host.** The room's `key` is also the PeerJS token, so the broker gives a refreshed host its code back at once. Without it the code stays taken for up to 90 seconds. PeerJS doesn't announce this kind of return, so `accepted` in `net/peer.js` takes a quiet open line as a yes.
+- **The same room.** Codes get reused. The host sends the room's random `id` in `who`, and a returning guest says who they are only if it's the room they were in.
+- **After a refresh** `rejoin` in `session.js` decides: on `#/play` and `#/room`, hosts and guests go straight back. On the shelf, a host's room comes back within the hour, and otherwise there is a button. `#/join/CODE` skips the form for somebody who was already in that room.
+- **Patience.** A returning guest looks for a sleeping host for five minutes (status `reconnecting`), then waits for a tap (`lost`). Waking up starts it again. After eight seconds the screen says whose phone is missing.
+- **The same code.** A new room within six hours takes the last one's code, so people can come back with "Join again".
+- **One tab.** A Web Lock keeps a room in one tab. Using it in another moves it there, and the first shows how to get it back.
 
 The relay only forwards. Its own messages (`host`, `join`, `ok`, `taken`, `missing`, `full`, `busy`, `open`, `msg`, `close`, `drop`, `end`) are all in `server/server.js`. It keeps a room for two minutes after its host disappears, and only the same secret key can reclaim it. Its limits (per address, per message rate, unread data, wrong codes) are in `LIMITS`.
 

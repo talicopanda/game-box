@@ -415,10 +415,10 @@ fieldset .hint { margin-top: 8px; }
 .toggle input:checked::after { transform: translateX(24px); background: var(--ink); }
 .start { padding-top: 30px; }
 .who-row { display: flex; align-items: center; gap: 10px; }
-.who-row .who { flex: 1; min-width: 0; gap: 8px; justify-content: flex-start; }
+.who-row .who { flex: 1 0 auto; gap: 8px; justify-content: flex-start; }
 .who-row .who:only-child { justify-content: space-between; }
 .who-row .faces { flex-wrap: nowrap; flex: none; } .who-row .faces .more { margin-left: 5px; }
-.own { flex: none; max-width: 58%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 10px; border-radius: 99px; background: var(--raised); font-weight: 700; font-size: 0.95rem; line-height: 1.1; text-align: left; }
+.own { flex: 0 1 auto; min-width: 0; max-width: 58%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 10px; border-radius: 99px; background: var(--raised); font-weight: 700; font-size: 0.95rem; line-height: 1.1; text-align: left; }
 .own:only-child { flex: 1; max-width: none; justify-content: center; }
 .own .phones, .needs .phones { width: 28px; height: 24px; }
 .needs { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 32px; }
@@ -507,6 +507,7 @@ input.code { text-align: center; text-transform: uppercase; font-size: 2.6rem !i
 .banner { text-align: center; padding: 6px; border-radius: 12px; background: #ffc531; color: var(--ink); font-weight: 700; }
 /* These ask for something, so they stay in sight however far down the page you are. */
 .banner.lost { position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; text-align: left; }
+.banner.lost .btn { flex: none; white-space: nowrap; }
 .stage { flex: 1; display: flex; flex-direction: column; }
 .view { flex: 1; display: flex; flex-direction: column; gap: 16px; padding-top: 10px; }
 .view:not(.steady) > * { animation: settle 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }

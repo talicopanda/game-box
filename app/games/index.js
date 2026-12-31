@@ -23,10 +23,14 @@ import faces from "./faces.js";
 import fibs from "./fibs.js";
 import field from "./field.js";
 import fishbowl from "./fishbowl.js";
+import gallery from "./gallery.js";
+import half from "./half.js";
+import hands from "./hands.js";
 import impostor from "./impostor.js";
 import inside from "./inside.js";
 import interrogation from "./interrogation.js";
 import last from "./last.js";
+import laugh from "./laugh.js";
 import likely from "./likely.js";
 import loop from "./loop.js";
 import market from "./market.js";
@@ -38,6 +42,7 @@ import mole from "./mole.js";
 import murder from "./murder.js";
 import peas from "./peas.js";
 import pig from "./pig.js";
+import pitch from "./pitch.js";
 import plate from "./plate.js";
 import question from "./question.js";
 import quiet from "./quiet.js";
@@ -47,11 +52,14 @@ import stop from "./stop.js";
 import tall from "./tall.js";
 import telephone from "./telephone.js";
 import thread from "./thread.js";
+import twist from "./twist.js";
 import werewolf from "./werewolf.js";
 import wheel from "./wheel.js";
 
+// The house favorites, at the top of the shelf.
+export const FAVORITES = [impostor, echo, thread, same, likely, loop, dial, question, mime, werewolf, peas];
 // Shelf order.
-export const GAMES = [impostor, last, mime, stop, field, dead, faces, cold, regift, peas, echo, quiet, mole, artist, alibi, werewolf, defuse, bag, pig, auction, blind, telephone, double, plate, thread, market, agenda, tall, dice, same, bingo, likely, interrogation, fibs, murder, meld, loop, dial, ballpark, wheel, question, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
+export const GAMES = [...FAVORITES, laugh, hands, gallery, twist, pitch, half, last, stop, field, dead, faces, cold, regift, quiet, mole, artist, alibi, defuse, bag, pig, auction, blind, telephone, double, plate, market, agenda, tall, dice, bingo, interrogation, fibs, murder, meld, ballpark, wheel, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
 export const gameById = (id) => GAMES.find((game) => game.id === id);
 
 // How well a game suits a head count: 2 = at its best, 1 = playable, 0 = not possible.

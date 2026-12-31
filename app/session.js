@@ -7,6 +7,7 @@ import { isLost, joinRoom, openRoom } from "./net/room.js";
 
 export const MAX_PEOPLE = 16;
 const ROOM_LIFE = 6 * 3600 * 1000;
+const RECENT = 3600 * 1000; // a host who comes back within the hour is put straight back in the room
 const SAVE_LIFE = 24 * 3600 * 1000;
 const HELLO = 10000; // how long a phone that connects has to say who it is
 const fresh = (saved, life) => Boolean(saved) && Date.now() - saved.at < life;
@@ -16,7 +17,7 @@ export const session = {
   crew: store.get("crew", []),
   me: store.get("me") ?? { name: "", ...freshLook([]) },
   game: null, // { id, options, state, players, pids, began, quick } on solo and host phones
-  room: null, // { code, status, people, reason }
+  room: null, // { code, status, people, reason, since }; `since` is when the connection was lost
   frame: null, // the host's latest message, on guest phones
   unlocked: null, // whose private screen this phone is showing, on a shared phone or for an empty seat
   settle: false, // a private round just ended; put the phone down before the reveal
@@ -68,8 +69,8 @@ export const savedGames = () => Object.entries(saves()).map(([id, save]) => ({ i
 function persist() {
   const { game } = session;
   if (session.role === "host") {
-    const { code, key, people: list } = session.room;
-    return store.set("room", { code, key, people: list.map(({ cid, seen, ...rest }) => rest), game, next: session.next, at: Date.now() });
+    const { code, key, id, people: list } = session.room;
+    return store.set("room", { code, key, id, people: list.map(({ cid, seen, gone, ...rest }) => rest), game, next: session.next, at: Date.now() });
   }
   if (session.role !== "solo" || !game) return;
   const all = saves();
@@ -289,7 +290,7 @@ const publicPeople = () => session.room.people.map((p) => ({ ...look(p), online:
 
 function frameFor(person) {
   const { game, room } = session;
-  const frame = { t: "sync", code: room.code, people: publicPeople(), you: room.people.indexOf(person), now: Date.now(), next: session.next, game: null };
+  const frame = { t: "sync", code: room.code, room: room.id, people: publicPeople(), you: room.people.indexOf(person), now: Date.now(), next: session.next, game: null };
   if (game) {
     const rules = gameById(game.id);
     const index = game.pids.indexOf(person.pid);
@@ -319,7 +320,7 @@ function onMessage(cid, message) {
     if (known === room.people[0]) return;
     if (!known && room.people.length >= MAX_PEOPLE) { link?.send(cid, { t: "full" }); return link?.drop(cid); }
     const old = known?.cid;
-    const now = { ...validLook(message, room.people.filter((p) => p !== known)), cid, local: false, left: false, seen: Date.now() };
+    const now = { ...validLook(message, room.people.filter((p) => p !== known)), cid, local: false, left: false, gone: null, seen: Date.now() };
     if (known) {
       Object.assign(known, now);
       if (game && session.unlocked === game.pids.indexOf(known.pid)) session.unlocked = null; // their seat again
@@ -344,7 +345,7 @@ function onMessage(cid, message) {
 // After a refresh the host meets connections it doesn't recognise, so it asks.
 function onOpen(cid) {
   const { room } = session;
-  queueMicrotask(() => link?.send(cid, { t: "who" }));
+  queueMicrotask(() => link?.send(cid, { t: "who", room: room.id }));
   setTimeout(() => { if (room === session.room && !room.people.some((p) => p.cid === cid)) link?.drop(cid); }, HELLO).unref?.();
 }
 
@@ -352,6 +353,7 @@ function onClose(cid) {
   const person = session.room?.people.find((p) => p.cid === cid);
   if (!person) return;
   person.cid = null;
+  person.gone = Date.now();
   broadcast();
   emit();
 }
@@ -359,33 +361,109 @@ function onClose(cid) {
 setInterval(() => {
   if (session.role !== "host") return;
   session.room.people.filter((p) => p.cid && isLost(p.seen)).forEach((p) => { link?.drop(p.cid); onClose(p.cid); });
+  if (missing().length) emit(); // the note about them waits a few seconds
 }, 4000).unref?.();
 
-export async function hostRoom(saved = null) {
-  const key = saved?.key ?? randomId(24);
-  const list = saved?.people ?? [{ pid: randomId(24), ...look(session.me), local: true }];
-  Object.assign(session, { role: "host", game: saved?.game ?? null, unlocked: null, settle: false, next: saved ? saved.next ?? null : session.next });
-  session.room = { code: saved?.code ?? null, key, status: "opening", people: list.map((p) => ({ ...p, cid: null })) };
-  emit();
-  const onStatus = (status) => { if (session.room) { session.room.status = status; emit(); } };
-  try {
-    const opened = await openRoom({ code: saved?.code, key, handlers: { onOpen, onMessage, onClose, onStatus } });
-    if (session.role !== "host") return opened.link.close();
-    link = opened.link;
-    session.room.code = opened.code;
-    session.room.status = "open";
-    persist();
-    if (session.game) keepGoing();
-  } catch (error) {
-    if (session.room) Object.assign(session.room, { status: "failed", reason: error.reason ?? "offline" });
+// People with their own phone who have been away for more than a moment.
+export const missing = () => (session.role === "host"
+  ? session.room.people.filter((p, i) => i && !p.local && !p.cid && Date.now() - (p.gone ?? 0) > 6000 && Date.now() - session.room.opened > 6000) : []);
+
+// Only one tab at a time may be in a room, or two of them would fight over the same seat. The one
+// somebody is using wins, and the other steps back. A tab that restores its room by itself asks nicely.
+let letGo = null;
+async function claimTab(quiet) {
+  const locks = globalThis.navigator?.locks;
+  if (!locks || letGo) return true;
+  for (let tries = 0; tries < 5; tries++) {
+    const got = await new Promise((resolve) => {
+      let mine = null;
+      locks.request("gamebox.room", quiet ? { ifAvailable: true } : { steal: true }, (lock) => {
+        if (!lock) return resolve(false);
+        return new Promise((done) => { letGo = mine = done; resolve(true); });
+      }).catch(() => {
+        resolve(true);
+        if (mine && letGo === mine) { letGo = null; standDown(); }
+      });
+    });
+    if (got) return true;
+    await new Promise((resolve) => setTimeout(resolve, 300)); // a page being refreshed may still be leaving
   }
+  return false;
+}
+function freeTab() { letGo?.(); letGo = null; }
+
+function standDown() {
+  if (!session.room) return;
+  link?.close({ keep: true });
+  guest?.close();
+  link = guest = null;
+  Object.assign(session, { frame: null, game: null });
+  mark("failed", "moved");
   emit();
+}
+
+// Back to the games, leaving the room to the other tab.
+export function stepAside() {
+  Object.assign(session, { role: "solo", room: null, frame: null, game: null });
+  emit();
+}
+
+function mark(status, reason) {
+  const { room } = session;
+  Object.assign(room, { status, reason, since: status === "open" ? null : room.since ?? Date.now() });
+}
+
+// Opens a room. It keeps its code for the evening, so people who were in it find their way back
+// by themselves. `quiet` is for a room that comes back without anybody asking.
+export async function hostRoom(saved = recentRoom(), { quiet = false } = {}) {
+  const past = store.get("code");
+  let old = saved ?? (fresh(past, ROOM_LIFE) ? past : null);
+  const key = old?.key ?? randomId(24);
+  const list = saved?.people ?? [{ pid: randomId(24), ...look(session.me), local: true }];
+  Object.assign(session, { role: "host", game: session.next ? null : saved?.game ?? null, unlocked: null, settle: false, next: session.next ?? saved?.next ?? null });
+  const room = { code: old?.code ?? null, key, id: old?.id ?? randomId(24), status: saved ? "reconnecting" : "opening", since: Date.now(), opened: Infinity, people: list.map((p, i) => ({ ...p, ...(!i && !quiet && look(session.me)), cid: null })) };
+  session.room = room;
+  history = [];
+  emit();
+  const here = () => session.room === room && room.reason !== "moved";
+  const onStatus = (status) => { if (here()) { mark(status); emit(); } };
+  if (!(await claimTab(quiet)) && here()) {
+    Object.assign(session, { role: "solo", room: null, game: null, next: null });
+    return emit();
+  }
+  while (here()) {
+    try {
+      const opened = await openRoom({ code: old?.code, key, handlers: { onOpen, onMessage, onClose, onStatus } });
+      if (!here()) return opened.link.close();
+      link = opened.link;
+      room.code = opened.code;
+      room.opened = Date.now();
+      mark("open");
+      store.set("code", { code: room.code, key, id: room.id, at: Date.now() });
+      persist();
+      emit();
+      return keepGoing();
+    } catch (error) {
+      if (!here()) return;
+      if (error.reason === "taken" && old) {
+        // Somebody else has the code by now. Everything else in the room is still good.
+        old = null;
+        room.id = randomId(24);
+      } else if (saved) {
+        await new Promise((resolve) => setTimeout(resolve, 3000)); // it only needs a signal
+      } else {
+        mark("failed", error.reason ?? "offline");
+        return emit();
+      }
+    }
+  }
 }
 
 export function savedRoom() {
   const saved = store.get("room");
-  return fresh(saved, ROOM_LIFE) ? saved : null;
+  return saved?.code && fresh(saved, ROOM_LIFE) ? saved : null;
 }
+const recentRoom = () => { const saved = savedRoom(); return saved && Date.now() - saved.at < RECENT ? saved : null; };
 export const dropSavedRoom = () => { store.set("room", null); emit(); };
 
 export function addLocal(name) {
@@ -420,6 +498,7 @@ export function closeRoom() {
   link = null;
   clearTimeout(idling);
   idling = null;
+  freeTab();
   store.set("room", null);
   Object.assign(session, { role: "solo", room: null, game: null, next: null });
   emit();
@@ -434,16 +513,20 @@ const drawable = ({ people: list, now, game }) => Array.isArray(list) && list.le
   && (!game || Boolean(gameById(game.id) && Array.isArray(game.players) && Array.isArray(game.view?.blocks)));
 
 export function enterRoom(code) {
-  guest?.close();
-  const before = store.get("joined");
-  pid = before?.code === code && fresh(before, ROOM_LIFE) && before.pid ? before.pid : randomId(24);
-  Object.assign(session, { role: "guest", game: null, frame: null, room: { code, status: "connecting", people: [] } });
+  if (session.room?.code === code) guest?.close(); else guest?.leave();
+  const joined = store.get("joined");
+  const before = joined?.code === code && fresh(joined, ROOM_LIFE) ? joined : null;
+  pid = before?.pid ?? randomId(24);
+  Object.assign(session, { role: "guest", game: null, frame: null, room: { code, status: "connecting", people: [], since: Date.now(), hostName: before?.host } });
   emit();
+  claimTab();
   guest = joinRoom(code, {
     hello,
+    room: before?.room,
     onStatus(status, reason) {
       if (session.role !== "guest") return;
-      Object.assign(session.room, { status, reason });
+      if (status === "failed" && reason === "closed") { guest = null; store.set("joined", null); }
+      mark(status, reason);
       emit();
     },
     onMessage(message) {
@@ -452,7 +535,8 @@ export function enterRoom(code) {
         if (!drawable(message)) return;
         session.frame = { ...message, offset: message.now - Date.now() };
         session.room.people = message.people;
-        store.set("joined", { code, pid, at: Date.now() });
+        session.room.hostName = message.people[0].name;
+        stamp();
         return emit();
       }
       if (["closed", "removed", "full"].includes(message.t)) {
@@ -462,7 +546,7 @@ export function enterRoom(code) {
         if (message.t === "removed") stepOut();
         else store.set("joined", null);
         session.frame = null;
-        Object.assign(session.room, { status: "failed", reason: message.t });
+        mark("failed", message.t);
         emit();
       }
     },
@@ -476,22 +560,62 @@ function stepOut() {
 }
 
 export function leaveRoom() {
-  guest?.close();
+  guest?.leave();
   guest = null;
+  freeTab();
   stepOut();
   Object.assign(session, { role: "solo", room: null, frame: null });
   emit();
 }
 export const lastJoined = () => {
   const joined = store.get("joined");
-  return fresh(joined, ROOM_LIFE) && !joined.left ? joined.code : null;
+  return fresh(joined, ROOM_LIFE) && !joined.left ? joined : null;
 };
-export const retryJoin = () => (guest ? guest.retry() : enterRoom(session.room.code));
+export const forgetJoined = () => { store.set("joined", null); emit(); };
+const stamp = () => store.set("joined", { code: session.room.code, pid, room: typeof session.frame.room === "string" ? session.frame.room : null, host: session.room.hostName, at: Date.now() });
+
+// The last thing a phone does before it's put away: note that it was in a room.
+globalThis.document?.addEventListener("visibilitychange", () => {
+  if (!session.room?.code) return;
+  if (document.visibilityState === "visible") {
+    if (session.room.since) session.room.since = Date.now(); // it only starts looking now
+    return;
+  }
+  if (session.role === "host" && link) persist();
+  if (session.role === "guest" && session.frame) stamp();
+});
+
+// Puts this phone back in its room after a refresh, or after the browser threw the page away.
+// Returns whether it had one. On the shelf only a host is taken back, and only for an hour.
+export function rejoin([page, code]) {
+  const room = savedRoom();
+  const joined = lastJoined();
+  if (page === "join") {
+    if (joined?.code !== code) return false;
+    enterRoom(code);
+    return true;
+  }
+  if (["play", "room"].includes(page)) {
+    if (room && room.at >= (joined?.at ?? 0)) hostRoom(room, { quiet: true });
+    else if (joined) enterRoom(joined.code);
+    return Boolean(room || joined);
+  }
+  if (recentRoom() && room.at >= (joined?.at ?? 0)) {
+    claimTab(true).then((free) => { if (free && session.role === "solo") hostRoom(savedRoom(), { quiet: true }); });
+  }
+  return false;
+}
+export function retryJoin() {
+  if (!guest) return enterRoom(session.room.code);
+  session.room.since = Date.now();
+  guest.retry();
+}
 export const clockOffset = () => session.frame?.offset ?? 0;
 
 // Rooms and paused games hold people's names, so once they expire they are deleted.
 if (!savedRoom()) store.set("room", null);
 if (!fresh(store.get("joined"), ROOM_LIFE)) store.set("joined", null);
+if (!fresh(store.get("code"), ROOM_LIFE)) store.set("code", null);
 if (store.get("saves")) store.set("saves", saves());
 // Phones used to have one id for every room. It only stays with the room they are in now.
 if (session.me.pid) {

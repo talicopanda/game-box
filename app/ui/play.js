@@ -1,6 +1,6 @@
 import { gameById } from "../games/index.js";
-import { buzz, COLORS, keepAwake, play, tx, unlockAudio, _ } from "../lib.js";
-import { act, canUndo, switchAloud, finishGame, leaveRoom, peekAt, people, playAgain, putAway, screen, session, settleDown, takeOver, undo, unlock } from "../session.js";
+import { buzz, COLORS, play, tx, unlockAudio, _ } from "../lib.js";
+import { act, canUndo, switchAloud, finishGame, leaveRoom, missing, peekAt, people, playAgain, putAway, screen, session, settleDown, takeOver, undo, unlock } from "../session.js";
 import { Art, themeStyle } from "./art.js";
 import { Blocks, Face } from "./blocks.js";
 import { Ask } from "./feedback.js";
@@ -25,6 +25,18 @@ function Handoff({ person, onReady, left }) {
 const Empty = ({ now }) => (now.standIn
   ? html`<div class="banner lost" role="status"><p>${_(`You're playing for ${now.players[now.seat].name}.`, `Você tá jogando por ${now.players[now.seat].name}.`, `Estás jugando por ${now.players[now.seat].name}.`)}</p><button class="btn small ink" onClick=${() => { play("tap"); unlock(null); }}>${_("My screen", "Minha tela", "Mi pantalla")}</button></div>`
   : (now.empty ?? []).map(({ seat, left }) => { const { name } = now.players[seat]; return html`<div class="banner lost" role="status" key=${seat}><p>${left ? _(`${name} left the room.`, `${name} saiu da sala.`, `${name} salió de la sala.`) : _(`${name} dropped out.`, `${name} caiu.`, `${name} se desconectó.`)}</p><button class="btn small ink" onClick=${() => { play("tap"); buzz(); unlock(seat); }}>${playFor(name)}</button></div>`; }));
+
+// Everyone else whose phone went quiet. Most come back by themselves, so this only says how.
+function Away({ now, onFix }) {
+  const offered = now.standIn ? [now.seat] : (now.empty ?? []).map(({ seat }) => seat);
+  const away = missing().filter((person) => { const seat = session.game.pids.indexOf(person.pid); return seat >= 0 && !offered.includes(seat); });
+  if (!away.length) return null;
+  const [{ name }] = away;
+  return html`<div class="banner lost" role="status"><p>${away.length > 1
+    ? _(`${away.length} phones are offline. Opening them is enough.`, `${away.length} celulares caíram. Abriu, voltou.`, `${away.length} celulares se desconectaron. Al abrirlos, vuelven.`)
+    : _(`${name}'s phone is offline. Opening it is enough.`, `O celular de ${name} caiu. Abriu, voltou.`, `El celular de ${name} se desconectó. Al abrirlo, vuelve.`)}</p>
+    <button class="btn small ink" onClick=${() => { play("tap"); onFix(); }}>${_("Options", "Opções", "Opciones")}</button></div>`;
+}
 
 const Middle = () => html`<section class="handoff middle">
   <span class="middle-icon" aria-hidden="true">📱</span>
@@ -94,7 +106,6 @@ function View({ now }) {
 export function Play() {
   const [sheet, setSheet] = useState(null);
   const now = screen();
-  useEffect(() => { keepAwake(true); return () => keepAwake(false); }, []);
   // A host who steps away from the game comes back to their own screen, not to somebody else's cards.
   useEffect(() => () => { if (session.role === "host") session.unlocked = null; }, []);
   useEffect(() => { if (!now) swap(session.role === "guest" ? "room" : ""); }, [!now]);
@@ -113,6 +124,7 @@ export function Play() {
     </header>
     <${Signal} />
     ${now.mode === "view" && html`<${Empty} now=${now} />`}
+    ${!sheet && html`<${Away} now=${now} onFix=${() => setSheet("menu")} />`}
     <div class="stage" key=${key}>
       ${now.mode === "handoff" ? html`<${Handoff} person=${now.players[now.seat]} left=${now.left} onReady=${() => unlock(now.seat)} />`
         : now.mode === "middle" ? html`<${Middle} />`

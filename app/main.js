@@ -1,7 +1,7 @@
 import { feedback, loadLinks } from "./feedback.js";
 import { gameById } from "./games/index.js";
-import { prefs, setPref, unlockAudio, _ } from "./lib.js";
-import { enterRoom, hostRoom, lastJoined, resumeGame, savedGames, savedRoom, session } from "./session.js";
+import { keepAwake, prefs, setPref, unlockAudio, _ } from "./lib.js";
+import { rejoin, resumeGame, savedGames, session } from "./session.js";
 import { html, render, swap, takeWork, useApp, useEffect, useLayoutEffect, usePaint, useRef, useState } from "./ui/h.js";
 import { CrewSheet } from "./ui/crew.js";
 import { FeedbackSheet } from "./ui/feedback.js";
@@ -17,6 +17,7 @@ const route = () => location.hash.replace(/^#\/?/, "").split("/");
 // Which screen an address leads to right now.
 function kindOf([page, arg]) {
   const guest = session.role === "guest";
+  if (session.room?.reason === "moved") return "room";
   if (page === "join" && !guest) return "join";
   if (guest) return session.frame?.game ? "play" : "room";
   if (page === "play" && session.game) return "play";
@@ -38,7 +39,14 @@ function App() {
       const from = shown.current;
       if (from === "home") shelfY = scrollY;
       const to = kindOf(route());
-      travel(from, to, () => { takeWork(); setPath(route()); setCrew(false); }, landing(from, to));
+      travel(from, to, () => {
+        takeWork();
+        // Going "back" doesn't take a guest out of the room, so the address shouldn't say so:
+        // after a refresh it decides where they land.
+        if (session.role === "guest" && !["play", "room"].includes(route()[0])) history.replaceState(null, "", `#/${kindOf(route())}`);
+        setPath(route());
+        setCrew(false);
+      }, landing(from, to));
     };
     const onUpdate = (event) => setUpdate(() => event.detail);
     addEventListener("hashchange", onHash);
@@ -65,6 +73,9 @@ function App() {
     scrollTo(0, landing(from, kind));
     arrive();
   }, [kind]);
+  // A phone that locks drops out of its room, so it stays on in the lobby and on the shelf too.
+  const awake = kind === "play" || session.role !== "solo";
+  useEffect(() => { keepAwake(awake); }, [awake]);
   usePaint(`${path.join("/")}${kind}`);
   return html`${screen}${crew && html`<${CrewSheet} onClose=${() => setCrew(false)} />`}${feedback.about && html`<${FeedbackSheet} />`}
     ${update && page !== "play" && !guest && html`<button class="update" onClick=${update}>${_("There's something new in the box. Tap to refresh.", "Tem novidade na caixa. Toque pra atualizar.", "Hay novedades en la caja. Toca para actualizar.")}</button>`}`;
@@ -76,13 +87,9 @@ addEventListener("pointerdown", unlockAudio, { once: true });
 
 // A refresh should never lose anyone's place: hosts reopen their room, guests rejoin,
 // and a shared phone goes back to its game.
-if (["play", "room"].includes(route()[0])) {
-  const room = savedRoom();
-  const joined = lastJoined();
+if (!rejoin(route()) && route()[0] === "play") {
   const [game] = savedGames();
-  if (room) hostRoom(room);
-  else if (joined) enterRoom(joined);
-  else if (route()[0] === "play" && !(game && resumeGame(game.id))) swap("");
+  if (!(game && resumeGame(game.id))) swap("");
 }
 
 render(html`<${App} />`, document.getElementById("app"));
