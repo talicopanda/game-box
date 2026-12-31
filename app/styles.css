@@ -353,6 +353,13 @@ button.tile:active { transform: scale(0.94); }
 .option:has(.person) strong { overflow-wrap: anywhere; line-height: 1.05; }
 .option.struck strong { text-decoration: line-through; opacity: 0.5; }
 .timer.calm span { display: none; }
+/* Against the clock, with names to tap: everything has to fit without scrolling. */
+.view:has(> .timer):has(> .pick) { gap: 10px; }
+.view:has(> .timer):has(> .pick) > .timer { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
+.view:has(> .timer):has(> .pick) > .timer span { font-size: 2rem; }
+.view:has(> .timer):has(> .pick) .flip { min-height: 150px; }
+.view:has(> .timer):has(> .pick) .flip-eye { display: none; }
+.view:has(> .timer):has(> .pick) .flip-front strong { font-size: clamp(1.5rem, 7vw, 2.1rem); }
 .timer:has(+ .form) { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
 .timer:has(+ .form) span { font-size: 2rem; }
 
