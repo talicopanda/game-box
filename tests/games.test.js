@@ -924,7 +924,8 @@ test("interrogation: neither side sees the other's file, and every verdict score
     const { item, guilty } = t.state;
     t.act(null, "prep");
     const check = () => {
-      item.file.forEach((fact) => assert.ok(!has(t, [0, null], fact)));
+      [...item.file, ...item.traces.guilty, ...item.traces.innocent].forEach((fact) => assert.ok(!has(t, [0, null], fact), "the suspect saw the detectives' file"));
+      if (!guilty) item.scene.forEach((fact) => assert.ok(!has(t, [0, null], fact), "an innocent suspect can't know this"));
       [item.guilty, item.innocent, ...item.truth].forEach((fact) => assert.ok(!has(t, [1, null], fact)));
     };
     check();
@@ -932,12 +933,18 @@ test("interrogation: neither side sees the other's file, and every verdict score
     t.act(0, "seen");
     t.act(1, "seen");
     check();
-    for (let i = 0; i < 10; i++) assert.ok(t.act(null, "asked"));
-    assert.ok(!t.act(null, "asked"), "ten and no more");
+    const [mine, wrong] = guilty ? [item.traces.guilty, item.traces.innocent] : [item.traces.innocent, item.traces.guilty];
+    for (let i = 0; i <= 10; i++) {
+      check();
+      mine.forEach((fact, at) => assert.equal(has(t, [1], fact), i >= [3, 7][at], `evidence ${at} after ${i} questions`));
+      wrong.forEach((fact) => assert.ok(!has(t, [1], fact), "evidence from the other version"));
+      assert.equal(t.act(null, "asked"), i < 10, "ten and no more");
+    }
     t.act(null, "judge");
     t.act(1, "verdict", verdict);
-    if (t.state.phase === "leak") { assert.deepEqual(t.state.scores, [1, 1]); t.act(null, "leak", false); assert.deepEqual(t.state.scores, [2, 1]); }
+    if (t.state.phase === "leak") { assert.deepEqual(t.state.scores, [1, 1]); const caught = seed % 2 === 0; t.act(null, "leak", caught); assert.deepEqual(t.state.scores, caught ? [1, 2] : [2, 1]); }
     else assert.deepEqual(t.state.scores, cases[`${guilty} ${verdict}`]);
+    assert.equal(has(t, [null], item.real), !guilty, "an innocent case still gets solved");
     met.add(`${guilty} ${verdict}`);
   }
   assert.equal(met.size, 4);
@@ -1612,4 +1619,75 @@ test("echo: matching clues cancel, the checker can overrule, and a miss costs tw
   assert.deepEqual([t.state.used, t.state.won], [2, 0]);
   t.act(1, "next");
   assert.equal(t.state.guesser, 1, "someone else guesses");
+});
+
+test("games that pass one phone around say so, and explain what a phone each changes", async () => {
+  for (const game of GAMES) {
+    if (game.phones) {
+      assert.ok(!game.passes, game.id);
+      if (game.phones === "best") assertCopy(game.onePhone, `${game.id}.onePhone`);
+      assert.equal(Boolean(game.onePhone), game.phones === "best", game.id);
+      continue;
+    }
+    let most = 0;
+    for (let seed = 1; seed < 5; seed++) {
+      const t = await table(game, game.best[0], { seed });
+      let hands = new Set();
+      for (let i = 0; i < 150 && !t.state.over; i++) {
+        const [seat = null] = t.pending();
+        if (seat == null) hands = new Set();
+        else most = Math.max(most, hands.add(seat).size);
+        const moves = offers(t.view(seat), t.rng);
+        t.act(seat, ...moves[Math.floor(t.rng() * moves.length)]);
+      }
+    }
+    assert.equal(Boolean(game.passes), most > 1, `${game.id}: up to ${most} people hold the phone in a row`);
+  }
+});
+
+test("mime: the word stays with the actor, everyone gets their turns, and words don't repeat", async () => {
+  for (let n = 2; n <= 16; n++) for (const mode of ["teams", "all", "together"]) {
+    const t = await table(gameById("mime"), n, { seed: n, options: { mode } });
+    const acted = Array(n).fill(0);
+    const seen = new Set();
+    for (let i = 0; i < 2000 && !t.state.over; i++) {
+      const [seat = null] = t.pending();
+      if (t.state.phase === "live") {
+        const word = JSON.stringify(t.state.item.word);
+        assert.ok(!screens(t, all(t).filter((one) => one !== seat).concat(null)).includes(word), "the word leaked");
+        assert.ok(!seen.has(t.state.item.id) || seen.size > 50, "a word came back too soon");
+        seen.add(t.state.item.id);
+        t.act(seat, ...(t.rng() < 0.3 ? ["timeup"] : offers(t.view(seat), t.rng).filter(([type]) => type !== "timeup")[Math.floor(t.rng() * 2)]));
+        continue;
+      }
+      if (t.state.phase === "up") acted[seat] += 1;
+      const moves = offers(t.view(seat), t.rng).filter(([type]) => type !== "mix");
+      assert.ok(t.act(seat, ...moves[Math.floor(t.rng() * moves.length)]));
+    }
+    assert.ok(t.state.over, `${n} ${mode} never ends`);
+    assert.ok(Math.min(...acted) >= 1, `${n} ${mode}: someone never acted`);
+  }
+});
+
+test("mime: points follow the difficulty, and in a free-for-all both sides score", async () => {
+  let t = await table(gameById("mime"), 4, {});
+  t.act(null, "begin");
+  let [actor] = t.pending();
+  t.act(actor, "level", 3);
+  assert.equal(t.state.item.level, 3);
+  t.act(actor, "got");
+  t.act(actor, "skip");
+  t.act(actor, "got");
+  assert.deepEqual(t.state.points, [6, 0]);
+  assert.equal(t.state.pos, 4, "four words dealt, so they won't come back another night");
+  assert.ok(t.state.deck.slice(0, 4).every((item) => item.level === 3));
+
+  t = await table(gameById("mime"), 3, {});
+  assert.equal(t.state.mode, "all");
+  [actor] = t.pending();
+  const guesser = (actor + 1) % 3;
+  t.act(actor, "level", 2);
+  assert.ok(!t.act(actor, "by", actor), "you can't guess your own");
+  t.act(actor, "by", guesser);
+  assert.deepEqual([t.state.scores[actor], t.state.scores[guesser]], [2, 2]);
 });

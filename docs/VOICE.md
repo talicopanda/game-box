@@ -68,6 +68,7 @@ Neutral: understood from Mexico to Argentina, belonging to no single country.
 | host | quem criou a sala | quien abrió la sala |
 | room | sala | sala |
 | phone | celular | celular |
+| link phones | conectar os celulares | conectar los celulares |
 | deck / pile / discards / hand | baralho / monte / descarte / mão | mazo / pila / descarte / mano |
 | bluff / fake it | blefar / fingir | hacer un bluf / fingir |
 | Lock it in | Confirmar | Confirmar |

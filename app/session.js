@@ -20,6 +20,7 @@ export const session = {
   frame: null, // the host's latest message, on guest phones
   unlocked: null, // whose private screen this phone is showing, on a shared phone or for an empty seat
   settle: false, // a private round just ended; put the phone down before the reveal
+  next: null, // the game a room was opened for, while people are still joining
 };
 let link = null;
 let guest = null;
@@ -68,7 +69,7 @@ function persist() {
   const { game } = session;
   if (session.role === "host") {
     const { code, key, people: list } = session.room;
-    return store.set("room", { code, key, people: list.map(({ cid, seen, ...rest }) => rest), game, at: Date.now() });
+    return store.set("room", { code, key, people: list.map(({ cid, seen, ...rest }) => rest), game, next: session.next, at: Date.now() });
   }
   if (session.role !== "solo" || !game) return;
   const all = saves();
@@ -94,8 +95,14 @@ export async function startGame(id, options, list = people()) {
   const seen = store.get("seen", {})[id] ?? [];
   const state = start(game, { players, options: settings, content, seen, room });
   history = [];
-  Object.assign(session, { game: { id, options: settings, state, players, pids: list.map((p) => p.pid), began: Date.now() }, unlocked: null, settle: false });
+  Object.assign(session, { game: { id, options: settings, state, players, pids: list.map((p) => p.pid), began: Date.now() }, unlocked: null, settle: false, next: null });
   remember();
+  sync();
+}
+
+// Opening a room from a game's page shouldn't mean looking for that game again afterwards.
+export function lineUp(id) {
+  session.next = id;
   sync();
 }
 
@@ -282,7 +289,7 @@ const publicPeople = () => session.room.people.map((p) => ({ ...look(p), online:
 
 function frameFor(person) {
   const { game, room } = session;
-  const frame = { t: "sync", code: room.code, people: publicPeople(), you: room.people.indexOf(person), now: Date.now(), game: null };
+  const frame = { t: "sync", code: room.code, people: publicPeople(), you: room.people.indexOf(person), now: Date.now(), next: session.next, game: null };
   if (game) {
     const rules = gameById(game.id);
     const index = game.pids.indexOf(person.pid);
@@ -357,7 +364,7 @@ setInterval(() => {
 export async function hostRoom(saved = null) {
   const key = saved?.key ?? randomId(24);
   const list = saved?.people ?? [{ pid: randomId(24), ...look(session.me), local: true }];
-  Object.assign(session, { role: "host", game: saved?.game ?? null, unlocked: null, settle: false });
+  Object.assign(session, { role: "host", game: saved?.game ?? null, unlocked: null, settle: false, next: saved ? saved.next ?? null : session.next });
   session.room = { code: saved?.code ?? null, key, status: "opening", people: list.map((p) => ({ ...p, cid: null })) };
   emit();
   const onStatus = (status) => { if (session.room) { session.room.status = status; emit(); } };
@@ -414,7 +421,7 @@ export function closeRoom() {
   clearTimeout(idling);
   idling = null;
   store.set("room", null);
-  Object.assign(session, { role: "solo", room: null, game: null });
+  Object.assign(session, { role: "solo", room: null, game: null, next: null });
   emit();
 }
 

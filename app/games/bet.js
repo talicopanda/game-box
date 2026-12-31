@@ -18,7 +18,9 @@ export default {
   max: 8,
   best: [2, 4],
   minutes: 10,
+  passes: true,
   vibes: ["couples", "talk"],
+  crowd: [],
   content: "bet.json",
   how: [
     L("One person is in the hot seat and answers a question in secret.", "Uma pessoa fica na berlinda e responde uma pergunta em segredo.", "Una persona pasa al banquillo y responde una pregunta en secreto."),

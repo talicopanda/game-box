@@ -245,6 +245,7 @@ export default {
   minutes: 10,
   phones: true,
   vibes: ["couples", "team", "brain", "loud"],
+  crowd: ["family"],
   how: [
     L("One person sees a bomb. The others see the manual. Nobody can look at anyone else's phone.", "Uma pessoa vê a bomba. As outras veem o manual. Ninguém pode olhar o celular dos outros.", "Una persona ve la bomba. Las demás ven el manual. Nadie puede mirar el celular de los demás."),
     L("Describe what you see, find the right instructions, and defuse every part.", "Descrevam o que estão vendo, achem a instrução certa e desarmem cada parte.", "Describan lo que ven, encuentren la instrucción correcta y desactiven cada parte."),

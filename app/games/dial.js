@@ -33,6 +33,7 @@ export default {
   best: [2, 8],
   minutes: 15,
   vibes: ["team", "talk"],
+  crowd: ["family", "new"],
   content: "dial.json",
   how: [
     L("One person sees a hidden target between two opposites, like “cold” and “hot”.", "Uma pessoa vê um alvo escondido entre dois opostos, como “frio” e “quente”.", "Una persona ve un objetivo oculto entre dos opuestos, como “frío” y “caliente”."),

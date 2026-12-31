@@ -38,6 +38,7 @@ export default {
   minutes: 10,
   phones: true,
   vibes: ["loud"],
+  crowd: ["family", "new"],
   how: [
     L("You have four cards. Everyone passes one to the next person at the same time, over and over.", "Você tem quatro cartas. Todo mundo passa uma pra próxima pessoa ao mesmo tempo, sem parar.", "Tienes cuatro cartas. Todos pasan una a la siguiente persona al mismo tiempo, una y otra vez."),
     L("Four of a kind? Tap the nose, then put a finger on your real one. Say nothing.", "Fez quatro iguais? Toque no nariz da tela e coloque o dedo no seu. Sem falar nada.", "¿Cuatro iguales? Toca la nariz en la pantalla y ponte el dedo en la tuya. No digas nada."),

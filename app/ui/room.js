@@ -1,7 +1,9 @@
 import { generate } from "../../vendor/lean-qr.js";
-import { play, unlockAudio, _ } from "../lib.js";
+import { gameById } from "../games/index.js";
+import { play, tx, unlockAudio, _ } from "../lib.js";
 import { cleanCode, CODE_LENGTH } from "../net/room.js";
-import { closeRoom, enterRoom, hostRoom, lastJoined, leaveRoom, people, retryJoin, session } from "../session.js";
+import { closeRoom, enterRoom, hostRoom, lastJoined, leaveRoom, lineUp, people, retryJoin, seatable, session } from "../session.js";
+import { Art, themeStyle } from "./art.js";
 import { AddPhoneless, MeForm, RoomPeople } from "./crew.js";
 import { cx, go, html, Icon, swap, useEffect, useMemo, useRef, useState } from "./h.js";
 import { Toggles } from "./home.js";
@@ -56,6 +58,8 @@ export function Signal() {
 const Shell = ({ back, children }) => html`<main class="room">
   <header class="topbar">${back ? html`<button class="icon-btn" onClick=${back} aria-label=${_("Back", "Voltar", "Volver")}><${Icon} name="back" /></button>` : html`<span></span>`}<${Toggles} /></header>${children}</main>`;
 
+const NextGame = ({ game, note }) => html`<div class="next-game" style=${themeStyle(game.id)}><${Art} id=${game.id} /><span><small>${note}</small><b>${tx(game.name)}</b></span></div>`;
+
 function HostRoom() {
   const { room } = session;
   const [closing, setClosing] = useState(false);
@@ -68,15 +72,21 @@ function HostRoom() {
     return html`<${Shell}><section class="center" role="status"><div class="dots"><i></i><i></i><i></i></div><h1 class="title">${_("Opening the room…", "Abrindo a sala…", "Abriendo la sala…")}</h1></section><//>`;
   }
   const count = people().length;
+  const next = !session.game && gameById(session.next);
+  const missing = next ? Math.max(0, next.min - seatable(next).length) : 0;
   return html`<${Shell} back=${() => go("")}>
+    ${next && html`<${NextGame} game=${next} note=${_("Up next", "A seguir", "A continuación")} />`}
     <${RoomBadge} />
     <h2>${count === 1 ? _("Waiting for people to join", "Esperando a galera entrar", "Esperando a que entren") : _(`${count} in the room`, `${count} na sala`, `${count} en la sala`)}</h2>
     <${RoomPeople} editable=${true} />
     <${AddPhoneless} />
     <p class="hint">${_("Keep this phone awake and on this page. It's running the game for everyone.", "Deixe esse celular ligado e nessa página. É ele que roda o jogo pra todo mundo.", "Deja este celular encendido y en esta página. Es el que lleva el juego para todos.")}</p>
     <div class="foot">
-      <button class="btn primary" disabled=${count < 2} onClick=${() => go(session.game ? "play" : "")}>${session.game ? _("Back to the game", "Voltar pro jogo", "Volver al juego") : _("Pick a game", "Escolher um jogo", "Elegir un juego")}</button>
-      <button class="btn quiet" onClick=${() => { if (!closing) return setClosing(true); swap("", closeRoom); }}>${closing ? _("Tap again to close it for everyone", "Toque de novo pra encerrar pra todos", "Toca otra vez para cerrarla para todos") : _("Close the room", "Encerrar a sala", "Cerrar la sala")}</button>
+      ${next ? html`<button class="btn primary" disabled=${missing > 0} onClick=${() => go(`g/${next.id}`)}>${missing > 0 ? _(`Waiting for ${missing} more`, `${missing === 1 ? "Falta 1 pessoa" : "Faltam " + missing + " pessoas"}`, `${missing === 1 ? "Falta 1 persona" : "Faltan " + missing + " personas"}`) : _("We're all here", "Todo mundo entrou", "Ya estamos todos")}</button>
+`
+      : html`<button class="btn primary" disabled=${count < 2} onClick=${() => go(session.game ? "play" : "")}>${session.game ? _("Back to the game", "Voltar pro jogo", "Volver al juego") : _("Pick a game", "Escolher um jogo", "Elegir un juego")}</button>`}
+      <div class="pairs">${next && html`<button class="btn quiet" onClick=${() => { lineUp(null); go(""); }}>${_("Change game", "Trocar de jogo", "Cambiar de juego")}</button>`}
+      <button class="btn quiet" onClick=${() => { if (!closing) return setClosing(true); swap("", closeRoom); }}>${closing ? _("Tap again to close it for everyone", "Toque de novo pra encerrar pra todos", "Toca otra vez para cerrarla para todos") : _("Close the room", "Encerrar a sala", "Cerrar la sala")}</button></div>
     </div><//>`;
 }
 
@@ -89,9 +99,11 @@ function GuestRoom() {
       <button class="btn quiet" onClick=${() => swap("", leaveRoom)}>${_("Back to the games", "Voltar pros jogos", "Volver a los juegos")}</button></section><//>`;
   }
   if (!frame) return html`<${Shell} back=${() => swap("", leaveRoom)}><section class="center" role="status"><div class="dots"><i></i><i></i><i></i></div><h1 class="title">${_(`Joining ${room.code}…`, `Entrando na sala ${room.code}…`, `Entrando a la sala ${room.code}…`)}</h1></section><//>`;
+  const next = gameById(frame.next);
   return html`<${Shell}>
     <section class="you-are-in"><p class="eyebrow">${_("Room", "Sala", "Sala")} ${room.code}</p><h1 class="title big">${_("You're in!", "Você entrou!", "¡Ya estás dentro!")}</h1>
-      ${room.status === "open" ? html`<p class="text">${_(`${people()[0].name} is picking a game. It'll show up here on its own.`, `${people()[0].name} tá escolhendo um jogo. Ele aparece aqui sozinho.`, `${people()[0].name} está eligiendo un juego. Aparecerá aquí solo.`)}</p>` : html`<${Signal} />`}</section>
+      ${room.status === "open" ? html`<p class="text">${next ? _("It starts here on its own once everyone's in.", "Começa aqui sozinho quando todo mundo entrar.", "Empieza aquí solo cuando estén todos.") : _(`${people()[0].name} is picking a game. It'll show up here on its own.`, `${people()[0].name} tá escolhendo um jogo. Ele aparece aqui sozinho.`, `${people()[0].name} está eligiendo un juego. Aparecerá aquí solo.`)}</p>` : html`<${Signal} />`}</section>
+    ${next && html`<${NextGame} game=${next} note=${_("Up next", "A seguir", "A continuación")} />`}
     <${RoomPeople} />
     <${RoomBadge} />
     <button class="btn quiet" onClick=${() => swap("", leaveRoom)}>${_("Leave the room", "Sair da sala", "Salir de la sala")}</button><//>`;
@@ -100,7 +112,9 @@ function GuestRoom() {
 export function Room() {
   if (session.role === "host") return html`<${HostRoom} />`;
   if (session.role === "guest") return html`<${GuestRoom} />`;
-  return html`<${Shell} back=${() => swap("")}><section class="center">
+  const next = gameById(session.next);
+  return html`<${Shell} back=${() => swap(next ? `g/${next.id}` : "")}><section class="center">
+    ${next && html`<${NextGame} game=${next} note=${_("Up next", "A seguir", "A continuación")} />`}
     <h1 class="title big">${_("Everyone on their own phone", "Cada um no seu celular", "Cada quien en su celular")}</h1>
     <p class="text">${_("You open the room, they scan a code. No app, no accounts.", "Você cria a sala, a galera escaneia um código. Sem baixar nada, sem cadastro.", "Tú abres la sala y los demás escanean un código. Sin descargar nada, sin cuentas.")}</p>
     <${MeForm} label=${_("Open the room", "Criar a sala", "Abrir la sala")} onDone=${() => { unlockAudio(); hostRoom(); }} /><${Privacy} opening=${true} /></section><//>`;

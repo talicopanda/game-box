@@ -39,7 +39,9 @@ export default {
   max: 10,
   best: [5, 8],
   minutes: 10,
+  passes: true,
   vibes: ["bluff", "loud"],
+  crowd: ["family", "new"],
   content: "sketch.json",
   how: [
     L("Everyone knows what to draw, except one person, who only knows the category.", "Todo mundo sabe o que desenhar, menos uma pessoa, que só recebe a categoria.", "Todos saben qué dibujar, menos una persona, que solo recibe la categoría."),

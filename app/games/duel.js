@@ -25,7 +25,9 @@ export default {
   max: 8,
   best: [4, 6],
   minutes: 15,
+  passes: true,
   vibes: ["team", "loud"],
+  crowd: ["family", "new"],
   content: "impostor.json",
   how: [
     L("Split into two teams. One person from each secretly sees the same word.", "Dois times. Uma pessoa de cada um vê a mesma palavra em segredo.", "Dos equipos. Una persona de cada uno ve la misma palabra en secreto."),

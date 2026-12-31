@@ -29,6 +29,7 @@ export default {
   best: [4, 16],
   minutes: 10,
   vibes: ["talk", "loud"],
+  crowd: [],
   content: "likely.json",
   how: [
     L("Read the prompt. Everyone picks the person it fits best.", "Leiam a frase e escolham a pessoa que mais combina com ela.", "Lean la frase y elijan a la persona a la que mejor le queda."),

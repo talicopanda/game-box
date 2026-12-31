@@ -41,6 +41,7 @@ export default {
   minutes: 10,
   phones: true,
   vibes: ["loud"],
+  crowd: ["family", "new"],
   how: [
     L("You have nine cards. Offer 1 to 4 that match. People see how many, but never what they are.", "Você tem nove cartas. Ofereça de 1 a 4 iguais. O pessoal vê quantas são, mas não o que são.", "Tienes nueve cartas. Ofrece de 1 a 4 iguales. Los demás ven cuántas son, pero no qué son."),
     L("Shout your number. If somebody offers the same amount, tap them to swap, sight unseen.", "Grite o seu número. Se alguém oferecer a mesma quantidade, toque na pessoa e troquem no escuro.", "Grita tu número. Si alguien ofrece la misma cantidad, tócalo y cambien a ciegas."),

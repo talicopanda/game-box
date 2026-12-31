@@ -33,7 +33,9 @@ export default {
   max: 7,
   best: [5, 7],
   minutes: 60,
+  passes: true,
   vibes: ["talk", "bluff"],
+  crowd: [],
   content: "murder.json",
   how: [
     L("Everyone plays a character with a secret. One of you is the murderer, and knows it.", "Cada um faz um personagem com um segredo. Uma pessoa aqui é culpada, e sabe disso.", "Cada quien hace un personaje con un secreto. Una persona aquí es culpable, y lo sabe."),

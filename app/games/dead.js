@@ -24,6 +24,7 @@ export default {
   best: [2, 8],
   minutes: 10,
   vibes: ["couples", "brain", "talk", "team"],
+  crowd: ["new"],
   content: "dead.json",
   how: [
     L("One person reads how a strange story ends, and secretly finds out what really happened.", "Uma pessoa lê como uma história estranha termina e descobre, em segredo, o que aconteceu de verdade.", "Una persona lee cómo termina una historia extraña y descubre en secreto qué pasó de verdad."),

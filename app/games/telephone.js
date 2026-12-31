@@ -36,7 +36,9 @@ export default {
   max: 12,
   best: [4, 8],
   minutes: 15,
+  passes: true,
   vibes: ["loud"],
+  crowd: ["family", "new"],
   content: "sketch.json",
   how: [
     L("Someone writes a phrase. The next person draws it, seeing only the phrase.", "Alguém escreve uma frase. A próxima pessoa desenha, vendo só a frase.", "Alguien escribe una frase. La siguiente persona la dibuja, viendo solo la frase."),

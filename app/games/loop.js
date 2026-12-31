@@ -33,7 +33,9 @@ export default {
   max: 12,
   best: [4, 8],
   minutes: 10,
+  passes: true,
   vibes: ["bluff", "talk"],
+  crowd: ["family", "new"],
   content: "loop.json",
   how: [
     L("Everyone knows the secret word except one person, who only knows the category.", "Todo mundo sabe a palavra secreta, menos uma pessoa, que só sabe a categoria.", "Todos saben la palabra secreta, menos una persona, que solo sabe la categoría."),

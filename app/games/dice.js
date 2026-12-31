@@ -36,6 +36,7 @@ export default {
   minutes: 15,
   phones: true,
   vibes: ["bluff", "brain"],
+  crowd: ["new"],
   how: [
     L("Everyone rolls in secret. Bid how many of one number there are at the whole table: “four fives”.", "Cada um rola em segredo. Aposte quantos dados iguais tem na mesa inteira: “quatro cincos”.", "Cada quien tira en secreto. Apuesta cuántos dados iguales hay en toda la mesa: “cuatro cincos”."),
     L("The next person bids higher, or says “liar!” and everyone shows their dice.", "A próxima pessoa aumenta ou diz “mentira!”, e todo mundo mostra os dados.", "La siguiente persona sube la apuesta o dice “¡mentira!”, y todos muestran sus dados."),

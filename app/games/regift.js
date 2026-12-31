@@ -43,6 +43,7 @@ export default {
   best: [4, 6],
   minutes: 10,
   vibes: ["bluff", "loud", "brain"],
+  crowd: ["family", "new"],
   content: "regift.json",
   how: [
     L("Everyone has a wrapped gift you've all seen once. The arrow shows which way it goes next.", "Cada um tem um presente embrulhado que todo mundo viu uma vez. A seta mostra pra que lado ele vai.", "Cada quien tiene un regalo envuelto que todos vieron una vez. La flecha muestra hacia dónde va."),

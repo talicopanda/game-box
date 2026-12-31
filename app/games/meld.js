@@ -35,7 +35,9 @@ export default {
   max: 4,
   best: [2, 3],
   minutes: 5,
+  passes: true,
   vibes: ["couples", "team"],
+  crowd: ["family", "new"],
   content: "fishbowl.json",
   how: [
     L("Everyone secretly writes a word, any word. Then you see them all at once.", "Cada um escreve uma palavra em segredo, qualquer uma. Depois todas aparecem juntas.", "Cada quien escribe en secreto una palabra, la que sea. Luego aparecen todas juntas."),

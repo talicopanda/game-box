@@ -61,6 +61,7 @@ Rather talk than type? Games that ask for written answers can also be played out
 | Bingo | 2–16 | 4–16 | Numbers, or things that happen tonight. A phone each. |
 | Minefield | 2–12 | 4–8 | One-word clues, two teams, and one word that ends it all. |
 | No Echo | 3–10 | 4–7 | One secret clue each, and matching clues cancel out. |
+| Charades | 2–16 | 4–12 | Act it out without a sound. Harder words are worth more. |
 | Two Peas | 2 | 2 | Quick either-or picks, then guess theirs. |
 | Date Night Draft | 2 | 2 | Secret picks become an actual plan. |
 

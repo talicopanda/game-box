@@ -43,7 +43,9 @@ export default {
   best: [4, 6],
   minutes: 15,
   phones: "best",
+  onePhone: L("On one phone, you pass it around to peek and to bid. With one each, everyone does it at once.", "Num celular só, vocês passam ele pra espiar e dar lances. Com um por pessoa, todo mundo faz junto.", "En un solo celular, lo pasan para mirar y ofertar. Con uno por persona, todos lo hacen a la vez."),
   vibes: ["bluff", "talk"],
+  crowd: ["family", "new"],
   content: "blind.json",
   how: [
     L("Every box has treasures and trouble. You each secretly see one thing in it. One thing nobody sees.", "Toda caixa tem tesouro e problema. Cada um vê uma coisa em segredo. E tem uma que ninguém vê.", "Cada caja tiene tesoros y problemas. Cada quien ve una cosa en secreto. Y hay una que nadie ve."),

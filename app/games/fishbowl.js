@@ -34,7 +34,9 @@ export default {
   max: 16,
   best: [6, 16],
   minutes: 25,
+  passes: true,
   vibes: ["loud", "team"],
+  crowd: ["family", "new"],
   content: "fishbowl.json",
   how: [
     L("Everyone drops a few words, names or inside jokes into the bowl.", "Cada um coloca palavras, nomes ou piadas internas no pote.", "Cada quien echa palabras, nombres o chistes internos al tazón."),

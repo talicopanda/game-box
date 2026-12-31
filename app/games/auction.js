@@ -30,6 +30,7 @@ export default {
   best: [2, 8],
   minutes: 10,
   vibes: ["couples", "brain", "loud"],
+  crowd: ["family", "new"],
   content: "auction.json",
   how: [
     L("A topic comes up. The first player says how many they can name before time runs out.", "Aparece um tema. Quem começa fala quantos consegue citar antes do tempo acabar.", "Sale un tema. Quien empieza dice cuántos puede nombrar antes de que se acabe el tiempo."),

@@ -21,6 +21,7 @@ export default {
   best: [3, 6],
   minutes: 10,
   vibes: ["bluff", "loud", "talk"],
+  crowd: ["family", "new"],
   content: "alibi.json",
   how: [
     L("Two of you are suspects. You get a minute alone to agree on every detail of your alibi.", "Dois de vocês são suspeitos e têm um minuto a sós pra combinar cada detalhe do álibi.", "Dos de ustedes son sospechosos. Tienen un minuto a solas para acordar cada detalle."),

@@ -17,6 +17,7 @@ export default {
   best: [2, 8],
   minutes: 15,
   vibes: ["couples", "talk"],
+  crowd: ["new"],
   content: "campfire.json",
   how: [
     L("Put the phone in the middle and read the card out loud.", "Coloquem o celular no meio e leiam a carta em voz alta.", "Dejen el celular en el centro y lean la carta en voz alta."),

@@ -131,6 +131,7 @@ export default {
   minutes: 15,
   phones: true,
   vibes: ["bluff", "brain"],
+  crowd: [],
   how: [
     L("You have two hidden faces. On your turn, use the power of any animal, whether you have it or not.", "Você tem duas caras escondidas. Na sua vez, use o poder de qualquer bicho, tendo ele ou não.", "Tienes dos caras ocultas. En tu turno, usa el poder de cualquier animal, lo tengas o no."),
     L("Anyone can say “that's a lie!”. Whoever's wrong turns one of their faces up and loses it.", "Qualquer pessoa pode dizer “mentira!”. Quem errar abre uma das suas caras e perde ela.", "Cualquiera puede decir “¡mentira!”. Quien se equivoque voltea una de sus caras y la pierde."),

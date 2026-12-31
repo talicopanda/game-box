@@ -47,7 +47,7 @@ A screen's `key` is `step:seat:sub`, with `all` in place of the seat on shared s
 | `saves` | Paused one-phone games by game id, for 24 hours |
 | `seen` | Card ids already dealt, so evenings don't repeat |
 | `options` | Last options per game |
-| `room` | A host's room and game, for 6 hours, so a refresh can reopen it |
+| `room` | A host's room, its game and the game it was opened for, for 6 hours, so a refresh can reopen it |
 | `joined` | The room a guest was in and their pid there, for 6 hours. `left` means they walked out, so don't take them back unasked |
 | `feedback` | How many games this phone finished, and when it was last asked for an opinion |
 

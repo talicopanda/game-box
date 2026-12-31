@@ -41,7 +41,9 @@ export default {
   max: 2,
   best: [2, 2],
   minutes: 10,
+  passes: true,
   vibes: ["couples", "bluff", "talk"],
+  crowd: [],
   content: "double.json",
   how: [
     L("You each get a cover to play and a secret identity with three topics.", "Cada um recebe um disfarce pra interpretar e uma identidade secreta com três assuntos.", "Cada quien recibe una fachada y una identidad secreta con tres temas."),

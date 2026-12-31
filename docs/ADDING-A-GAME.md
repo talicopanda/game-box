@@ -37,6 +37,7 @@ export default {
   best: [4, 6], // people it is at its best with
   minutes: 5,
   vibes: ["bluff"], // which shelves it is on: couples, brain, bluff, talk, team, loud
+  crowd: ["family", "new"], // also good with children around / people who just met
   how: [
     L("Everyone secretly picks a number.", "Cada um escolhe um número em segredo.", "Cada quien elige un número en secreto."),
     L("The lowest number nobody else picked wins.", "Ganha o menor número que ninguém repetiu.", "Gana el número más bajo que nadie repitió."),
@@ -107,15 +108,18 @@ export default {
 | `secret(s, seat)` | no | Blocks a player may look at again through "My card", or `null`. Never called with seat `null`. |
 | `finale(s)` | no | Blocks for the end screen. The default is a podium from `s.scores`. |
 
+`crowd` helps "Help us choose" suggest games. Use `"family"` if children of about eight can follow it and nothing in it is awkward with parents around, and `"new"` if strangers can enjoy it: quick to explain, no inside knowledge. Leave it empty (`[]`) when neither fits.
+
 Extra properties of a game:
 
 | Property | Meaning |
 | --- | --- |
 | `aloud(s, { rng, now })` | Lets people play without typing. See the recipe "Out loud instead of typing". |
 | `phones: true` | Impossible on one phone (Defuse It). The game page offers to open a room instead, and people without a phone are left out. Seat `null` must show a harmless message. |
+| `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so, and explains the difference with `onePhone: L(...)`. |
+| `passes: true` | On one phone, it goes from hand to hand (everyone writes, votes or peeks in turn). The game page then offers to link phones instead. A test has bots play every game and fails if this is wrong. |
 | `waits(s)` | For games with `phones`: seats the game can't go on without right now. If nobody holds one of them, because the person left or their phone died, the host gets a button to play it. They see its cards only if they press it. |
 | `idle(s, seat, rng)` | Instead of `waits`: the action the app takes by itself for such a seat, or `null` when there is nothing to do. Use it when everyone acts at once, or a turn can simply be skipped. It goes straight to `act`, so it can be an action no screen offers, like `pass` in `app/games/last.js`. |
-| `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so. |
 
 Extra fields a view may return:
 

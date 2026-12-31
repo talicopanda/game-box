@@ -45,6 +45,7 @@ export default {
   minutes: 15,
   phones: true,
   vibes: ["couples", "team"],
+  crowd: ["family", "new"],
   how: [
     L("Everyone holds secret numbers from 1 to 100. One card each at level 1, two at level 2, and so on.", "Cada um tem números secretos de 1 a 100. Uma carta no nível 1, duas no nível 2, e por aí vai.", "Cada quien tiene números secretos del 1 al 100. Una carta en el nivel 1, dos en el nivel 2, y así."),
     L("Together, play them all from lowest to highest. No turns, no talking. Wait for the right moment.", "Juntos, joguem todas do menor pro maior. Sem vez e sem falar. Espere o momento certo.", "Entre todos, jueguen todas de menor a mayor. Sin turnos y sin hablar. Espera el momento justo."),
