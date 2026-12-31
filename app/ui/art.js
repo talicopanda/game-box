@@ -56,6 +56,12 @@ export const THEMES = {
   field: { bg: "#5f7a2e", ink: CREAM, pop: "#c5e27a" },
   echo: { bg: "#a8401c", ink: CREAM, pop: "#ffab85" },
   mime: { bg: "#e6dcf8", ink: INK },
+  laugh: { bg: "#7a2a9e", ink: CREAM, pop: "#dd9dff" },
+  hands: { bg: "#f7cf1d", ink: INK },
+  gallery: { bg: "#c7604a", ink: INK },
+  twist: { bg: "#12a5c9", ink: INK },
+  half: { bg: "#ff5c93", ink: INK },
+  pitch: { bg: "#2459b8", ink: CREAM, pop: "#93bbff" },
   campfire: { bg: "#6b2f5c", ink: CREAM, pop: "#ff9550" },
 };
 
@@ -277,6 +283,28 @@ const ART = {
     <path d="M52 66Q60 20 108 24Q156 28 148 66Q100 48 52 66Z" fill="#e2374f" /><path d="M100 26V14" stroke="#e2374f" stroke-width="8" stroke-linecap="round" />
     <path d="M80 72V96M120 72V96" stroke=${INK} stroke-width="5" stroke-linecap="round" /><circle cx="80" cy="84" r="7" fill=${INK} /><circle cx="120" cy="84" r="7" fill=${INK} /><path d="M86 110Q100 122 114 110" fill="none" stroke="#e2374f" stroke-width="7" stroke-linecap="round" />
     <g fill=${CREAM} stroke=${INK} stroke-width="5" stroke-linejoin="round"><path d="M12 132V96a6 6 0 0 1 11 0V84a6 6 0 0 1 11 0V96a6 6 0 0 1 11 0V132Q28 146 12 132Z" /><path d="M188 132V96a6 6 0 0 0-11 0V84a6 6 0 0 0-11 0V96a6 6 0 0 0-11 0V132Q172 146 188 132Z" /></g>`,
+  laugh: html`
+    <circle cx="100" cy="106" r="70" fill="#ffd84a" stroke=${INK} stroke-width="6" /><path d="M58 92Q70 74 84 92M116 92Q130 74 142 92" fill="none" stroke=${INK} stroke-width="8" stroke-linecap="round" />
+    <path d="M56 112H144Q142 160 100 160T56 112Z" fill=${INK} stroke=${INK} stroke-width="5" stroke-linejoin="round" /><path d="M66 115H134V123Q134 128 128 128H72Q66 128 66 123Z" fill=${CREAM} /><path d="M76 150Q100 128 124 150Q114 158 100 158T76 150Z" fill="#ff5f48" />
+    <path d="M44 98Q24 122 34 134T56 122Q58 110 44 98ZM156 98Q176 122 166 134T144 122Q142 110 156 98Z" fill="#6cc8ff" stroke=${INK} stroke-width="4" /><path d="M28 34L44 50M100 8V26M172 34L156 50" stroke="#ff9cc4" stroke-width="9" stroke-linecap="round" />`,
+  hands: html`
+    <g transform="translate(44 122) scale(0.86) rotate(-8)" fill=${CREAM} stroke=${INK} stroke-width="5" stroke-linejoin="round"><path d="M-24 70V20L-40 2a8 8 0 0 1 12-11L-22-3V-44a8 8 0 0 1 16 0V-56a8 8 0 0 1 16 0V-44a8 8 0 0 1 16 0V-26a7 7 0 0 1 14 0V18Q24 34 24 44V70Z" /><path d="M-6-44V-12M10-46V-12M26-30V-10" fill="none" stroke-linecap="round" /></g><g transform="translate(158 122) scale(0.86) rotate(8)" fill=${CREAM} stroke=${INK} stroke-width="5" stroke-linejoin="round"><path d="M-24 70V20L-40 2a8 8 0 0 1 12-11L-22-3V-44a8 8 0 0 1 16 0V-56a8 8 0 0 1 16 0V-44a8 8 0 0 1 16 0V-26a7 7 0 0 1 14 0V18Q24 34 24 44V70Z" /><path d="M-6-44V-12M10-46V-12M26-30V-10" fill="none" stroke-linecap="round" /></g><g transform="translate(100 108) scale(1.12) rotate(0)" fill=${"#ff5f48"} stroke=${INK} stroke-width="5" stroke-linejoin="round"><path d="M-24 70V20L-40 2a8 8 0 0 1 12-11L-22-3V-44a8 8 0 0 1 16 0V-56a8 8 0 0 1 16 0V-44a8 8 0 0 1 16 0V-26a7 7 0 0 1 14 0V18Q24 34 24 44V70Z" /><path d="M-6-44V-12M10-46V-12M26-30V-10" fill="none" stroke-linecap="round" /></g>
+    <path d="M90 118Q90 106 101 106T112 117Q112 125 101 130V138" fill="none" stroke=${CREAM} stroke-width="7" stroke-linecap="round" /><circle cx="101" cy="151" r="5" fill=${CREAM} />`,
+  gallery: html`
+    <path d="M60 44L100 14L140 44" fill="none" stroke=${INK} stroke-width="6" stroke-linejoin="round" /><circle cx="100" cy="14" r="7" fill=${INK} /><rect x="22" y="42" width="156" height="118" rx="6" fill="#ffc531" stroke=${INK} stroke-width="5" /><rect x="38" y="58" width="124" height="86" fill=${CREAM} stroke=${INK} stroke-width="4" />
+    <g fill="none" stroke=${INK} stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M66 128V108Q64 90 84 90H112Q124 90 122 108V128M80 110V128M108 110V128" /><circle cx="134" cy="84" r="13" /><path d="M126 72L122 64M142 72L148 64M66 98Q52 96 54 112" /></g>
+    <circle cx="131" cy="82" r="2.6" fill=${INK} /><circle cx="140" cy="82" r="2.6" fill=${INK} /><circle cx="56" cy="74" r="8" fill="#ff5f48" /><path d="M44 137H156" stroke="#7fd35c" stroke-width="7" stroke-linecap="round" /><rect x="72" y="170" width="56" height="18" rx="4" fill=${CREAM} stroke=${INK} stroke-width="4" /><path d="M82 179H118" stroke=${INK} stroke-width="4" stroke-linecap="round" />`,
+  twist: html`
+    <path d="M18 26H122V84H62L40 106V84H18Z" fill=${CREAM} stroke=${INK} stroke-width="5" stroke-linejoin="round" /><path d="M36 46H104M36 64H84" stroke=${INK} stroke-width="7" stroke-linecap="round" />
+    <path d="M78 116H182V174H160V194L138 174H78Z" fill="#ff5f48" stroke=${INK} stroke-width="5" stroke-linejoin="round" /><path d="M104 134L118 156M118 134L104 156M142 134L156 156M156 134L142 156" stroke=${CREAM} stroke-width="7" stroke-linecap="round" />
+    <path d="M142 38Q178 46 168 88" fill="none" stroke="#ffd84a" stroke-width="10" stroke-linecap="round" /><path d="M150 82L166 102L184 86" fill="none" stroke="#ffd84a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><path d="M58 122Q26 136 44 170" fill="none" stroke="#ffd84a" stroke-width="10" stroke-linecap="round" />`,
+  half: html`
+    <path d="M100 22A78 78 0 0 0 100 178Z" fill="#7fe08a" stroke=${INK} stroke-width="5" stroke-linejoin="round" transform="translate(-6 0)" /><path d="M100 22A78 78 0 0 1 100 178Z" fill=${CREAM} stroke=${INK} stroke-width="5" stroke-linejoin="round" transform="translate(6 8)" />
+    <path d="M36 100L54 120L80 82" fill="none" stroke=${INK} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><path d="M126 90L158 122M158 90L126 122" stroke="#e2374f" stroke-width="12" stroke-linecap="round" />`,
+  pitch: html`
+    <path d="M0 40H200M0 80H200M0 120H200M0 160H200M40 0V200M80 0V200M120 0V200M160 0V200" stroke="#5b87d6" stroke-width="2" />
+    <path d="M100 26C66 26 50 50 50 74C50 98 72 106 76 130H124C128 106 150 98 150 74C150 50 134 26 100 26Z" fill="#ffd84a" stroke=${CREAM} stroke-width="6" stroke-linejoin="round" /><path d="M84 128L76 84L100 98L124 84L116 128" fill="none" stroke=${INK} stroke-width="5" stroke-linejoin="round" />
+    <path d="M78 138H122V154H78Z" fill=${CREAM} /><path d="M84 160V178H64M116 160V178H136" fill="none" stroke=${CREAM} stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><path d="M50 74H28V52M150 74H172V96" fill="none" stroke=${CREAM} stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="28" cy="44" r="10" fill="#ff5f48" /><circle cx="172" cy="106" r="10" fill="#7fd35c" />`,
   campfire: html`
     <circle cx="100" cy="116" r="76" fill="#87406f" /><path d="M100 26C112 60 152 76 146 124C142 156 122 168 100 168S58 156 54 124C50 98 72 90 74 64C88 72 92 84 92 92C102 76 106 52 100 26Z" fill="#ff7a3c" />
     <path d="M102 82C108 102 128 112 124 138C121 156 112 164 100 164S78 156 76 138C74 122 88 118 90 104C96 108 98 112 98 118C104 108 105 96 102 82Z" fill="#ffd84a" />

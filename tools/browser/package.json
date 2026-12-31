@@ -8,6 +8,7 @@
     "rooms": "node rooms.js",
     "rejoin": "node rejoin.js",
     "phones": "node phones.js",
+    "party": "node party.js",
     "decks": "node decks.js",
     "link": "node link.js",
     "quiz": "node quiz.js",

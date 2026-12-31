@@ -15,7 +15,7 @@ const done = (what) => console.log(`✔ ${what}`);
 const picture = async (page, name) => {
   await page.waitForTimeout(600);
   await shot(page, `link-${lang}-${name}`);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".link-up, .own, .next-game, .btn")].every((el) => el.scrollWidth <= el.clientWidth + 1)), `${name} doesn't fit`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".link-up, .own, .who, .next-game, .btn")].every((el) => el.scrollWidth <= el.clientWidth + 1)), `${name} doesn't fit`);
 };
 const join = async (code, name) => {
   const guest = await phone(browser, url, { hash: `#/join/${code}`, lang, device });

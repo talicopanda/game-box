@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 51 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 57 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -47,6 +47,7 @@ npm run rooms -- --relay            # same, through server/ (run npm install the
 npm run rejoin -- --relay           # locked phones, refreshes, a second tab, reopening. Without --relay it needs Chrome and internet
 npm run phones                      # the games that need or love a phone each, on four phones
 npm run decks                       # the card and dice games, on four phones
+npm run party                       # the write, draw and vote games, on four phones
 npm run link                        # from a game's page to a room and into that game
 npm run quiz                        # "Help us choose"
 ```
@@ -75,7 +76,7 @@ app/feedback.js         when to ask for feedback, and sending it (screens in app
 app/match.js            "Help us choose": the questions, and how games are scored against the answers (screens in app/ui/match.js)
 app/lib.js              storage, language, sound, wake lock, avatars
 app/styles.css          all styling
-app/games/<id>.js       one game each; index.js lists them; suspects.js is a shared "who is it?" vote
+app/games/<id>.js       one game each; index.js lists them; suspects.js is a shared "who is it?" vote, applause.js a shared "whose was best?" vote
 app/net/room.js         room codes, heartbeats, reconnecting, cleaning what arrives
 app/net/peer.js         phone to phone (WebRTC through PeerJS)
 app/net/wake.js         notices when a phone was locked or away
@@ -105,6 +106,7 @@ Edit `content/<name>.json`. Copy the shape of the neighbouring items.
 - New items get the next free number: if the last is `likely_070`, use `likely_071`. Never reuse or renumber ids: phones remember which cards they have seen.
 - `category` must exist in the file's `categories`, and a test requires at least five items in each category.
 - `duel` and `inside` use `impostor.json`, `meld` uses `fishbowl.json`, `field` and `echo` share `field.json`, and `artist` and `telephone` share `sketch.json`. Editing one changes every game that uses it.
+- `half.json`: exactly one `____` in each language, and it must end in a yes or no question. `hands.json`: somebody who hasn't read the order must be able to fake it, and `fingers` answers go from 0 to 10. `twist.json`: `who` ends in a verb, because a colon and the question follow it.
 - `field.json`: one short word (10 letters at most) that is unique in all three languages. Words with two meanings are the best ones.
 - `murder.json` is different: each item is a whole case. The first four of its seven characters must be enough to solve it, because small tables only get those. `culprit` is the murderer's position in `cast`, so 0 to 3. Every clue must agree with every other, so reread the whole case after any edit. Keep names, and the Portuguese and Spanish wording, free of gender: anyone may get any part. A new case also needs a line in the `story` option in `app/games/murder.js`.
 - `cold.json` is logic. `culprit` is a position in `suspects`. `proof` lists, for every innocent, the clues that together rule them out, and a test checks its shape but **not whether it's true**. Solve the case from the clues alone after any edit. Clues are dealt in turns, so keep their order: pairs that belong together must land in different hands.

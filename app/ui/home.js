@@ -1,4 +1,4 @@
-import { fit, GAMES, gameById } from "../games/index.js";
+import { FAVORITES, fit, GAMES, gameById } from "../games/index.js";
 import { headcount as peopleIn, questions, suggest } from "../match.js";
 import { buzz, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
 import { dropSavedRoom, enterRoom, forgetJoined, forgetSave, hostRoom, lastJoined, lineUp, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
@@ -60,6 +60,9 @@ export function Home({ vibe, openCrew }) {
   const shown = GAMES.filter((game) => vibe === "all" || game.vibes.includes(vibe));
   const fits = (game) => !count || fit(game, count) > 0;
   const level = (n) => shown.filter((game) => fit(game, count) === n);
+  // The favorites lead the main shelf, as long as they work for this many people.
+  const top = vibe === "all" ? FAVORITES.filter(fits) : [];
+  const rest = (games) => games.filter((game) => !top.includes(game));
   const ranked = matched ? suggest(GAMES, matched, match.luck) : [];
   const change = (next) => { match = next; redraw((x) => x + 1); };
   const answered = (answers) => {
@@ -72,13 +75,15 @@ export function Home({ vibe, openCrew }) {
       document.querySelector(".matched")?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
     }, vibe === "all" ? 60 : 500);
   };
+  const FAVORITE = _("House favorites", "Favoritos da casa", "Favoritos de la casa");
   const shelves = matched
     ? [[null, ranked.slice(0, match.shown)]]
     : !count || couples
-    ? [[null, couples ? [...shown].sort((a, b) => a.max - b.max) : shown]]
+    ? couples ? [[null, [...shown].sort((a, b) => a.max - b.max)]] : [[top.length ? FAVORITE : null, top], [top.length ? _("The rest of the box", "O resto da caixa", "El resto de la caja") : null, rest(shown)]].filter(([, games]) => games.length)
     : [
-        [_(`Best with ${count}`, `Perfeitos pra ${count}`, `Ideales para ${count}`), level(2)],
-        [_(`Also good with ${count}`, `Também funcionam com ${count}`, `También sirven para ${count}`), level(1)],
+        [FAVORITE, top],
+        [_(`Best with ${count}`, `Perfeitos pra ${count}`, `Ideales para ${count}`), rest(level(2))],
+        [_(`Also good with ${count}`, `Também funcionam com ${count}`, `También sirven para ${count}`), rest(level(1))],
         [_("For another night", "Pra outro dia", "Para otro día"), level(0)],
       ].filter(([, games]) => games.length);
   const saves = hosting ? [] : savedGames();

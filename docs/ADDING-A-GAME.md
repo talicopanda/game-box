@@ -5,7 +5,7 @@ A game is one file of pure functions. It describes screens as lists of *blocks* 
 ## Steps
 
 1. Create `app/games/<id>.js`. Start from the example below.
-2. Add it to `app/games/index.js`: import it and place it in `GAMES`, which is the shelf order.
+2. Add it to `app/games/index.js`: import it and place it in `GAMES`, which is the shelf order. `FAVORITES` is the owner's own list; leave it alone.
 3. If it has cards, add `content/<id>.json` and set `content: "<id>.json"`. If the items' translated field isn't called `prompt`, add it to `FIELDS` in `tests/content.test.js`.
 4. In `app/ui/art.js`, add colours to `THEMES` and a 200×200 drawing to `ART`. Without both, the shelf crashes. Pick a colour no neighbour uses. Set `pop` if the colour is too dark for buttons on a dark screen.
 5. Add a row to the table in `README.md`.
@@ -181,6 +181,8 @@ case "lock":
 **Several private steps in a row for one person.** Return a different `sub` for each step. See `app/games/peas.js`.
 
 **A "who is it?" vote.** Reuse `app/games/suspects.js`. See `app/games/impostor.js`. To leave out people everyone knows are innocent, list their seats in `s.cleared`, as `app/games/inside.js` does.
+
+**A "whose was best?" vote.** Reuse `app/games/applause.js`: secret with a phone each, by hand on one phone. See `app/games/laugh.js`.
 
 **Counting taps on one screen.** Change the number without calling `go()`, so the screen's key stays the same and quick taps all land. See `count` in `app/games/auction.js`.
 

@@ -32,6 +32,8 @@ Add an entry when you decide something a later agent might undo by accident.
 | The Interrogation has evidence that depends on the verdict | At first every fact fitted both versions, so detectives could only read faces. Real players said the files weren't enough to solve the case. |
 | In Charades, the word is a card that turns face down | The actor needs both hands, so the phone lies on the table where everybody can see it. |
 | "Help us choose" changes the shelf instead of opening a new page | The picker, going back and the box covers all keep working. Only head count, phones and family rule a game out; everything else moves it up or down, so there is always something to play. Tune the points in `app/match.js`. |
+| Favorites come first on the shelf | The owner's picks, in his order (`FAVORITES` in `app/games/index.js`). With a head count, only those that work for it. Filters and suggestions ignore them. |
+| Six games take after Jackbox, with other names and all new prompts | Their rules are fun and free to reuse; their names, texts and art aren't. |
 | Game pages offer to link phones | People didn't find rooms by themselves. The offer is one tap, never a popup, and hidden offline. The room remembers the game (`session.next`), so nobody has to look for it again. |
 | The page only accepts up and down swipes | People felt it wobble sideways although nothing is wider than the screen. `touch-action` and `overflow-x` on `html` rule it out; pinching still zooms. Rows that scroll sideways, like the filters, are not affected. |
 | `swap(path, work)` runs `work` with the change of screen | Ending a game first would blank the old screen before the transition could photograph it. |
