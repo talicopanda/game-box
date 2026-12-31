@@ -54,9 +54,8 @@ import twist from "./twist.js";
 import werewolf from "./werewolf.js";
 import wheel from "./wheel.js";
 
-// The house favorites, at the top of the shelf.
+// The house favorites, at the top of the shelf. The shelf shuffles both lists on every visit.
 export const FAVORITES = [impostor, echo, thread, same, likely, loop, dial, question, mime, werewolf, peas, laugh, hands, twist];
-// Shelf order.
 export const GAMES = [...FAVORITES, half, last, stop, field, dead, faces, cold, regift, quiet, mole, artist, alibi, defuse, bag, pig, auction, blind, telephone, double, plate, market, agenda, tall, dice, bingo, interrogation, fibs, murder, meld, ballpark, wheel, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
 export const gameById = (id) => GAMES.find((game) => game.id === id);
 

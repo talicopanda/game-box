@@ -1,6 +1,7 @@
 import { FAVORITES, fit, GAMES, gameById } from "../games/index.js";
+import { shuffle } from "../kit.js";
 import { headcount as peopleIn, questions, suggest } from "../match.js";
-import { buzz, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
+import { buzz, emit, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
 import { dropSavedRoom, enterRoom, forgetJoined, forgetSave, hostRoom, lastJoined, lineUp, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
 import { Art, Logo, themeStyle } from "./art.js";
 import { Face } from "./blocks.js";
@@ -16,6 +17,17 @@ const VIBES = [
 function _t(en, pt, es) { return { en, pt, es }; }
 
 export const headcount = (game) => (game.min === game.max ? `${game.min}` : game.max >= 16 ? `${game.min}+` : `${game.min}–${game.max}`);
+
+// Every visit gets its own order, so every game gets its turn near the top. It holds still while
+// somebody is browsing, and changes again when they come back an hour later.
+const AWAY = 3600 * 1000;
+let order = shuffle(GAMES);
+let left = null;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") { left = Date.now(); return; }
+  if (left && Date.now() - left > AWAY) { order = shuffle(GAMES); emit(); }
+  left = null;
+});
 
 const SIZES = [2, 3, 4, 5, 6];
 let asked = null; // head count tapped on the shelf, kept while browsing
@@ -57,11 +69,11 @@ export function Home({ vibe, openCrew }) {
   if (matched?.who === "couple" && (matched.count ?? 2) !== 2) matched.who = "friends";
   const count = matched ? peopleIn(matched) : couples ? 2 : asked ?? (list.length || null);
   const ask = (n) => { play("tap"); asked = asked === n ? null : n; redraw((x) => x + 1); };
-  const shown = GAMES.filter((game) => vibe === "all" || game.vibes.includes(vibe));
+  const shown = order.filter((game) => vibe === "all" || game.vibes.includes(vibe));
   const fits = (game) => !count || fit(game, count) > 0;
   const level = (n) => shown.filter((game) => fit(game, count) === n);
   // The favorites lead the main shelf, as long as they work for this many people.
-  const top = vibe === "all" ? FAVORITES.filter(fits) : [];
+  const top = vibe === "all" ? order.filter((game) => FAVORITES.includes(game) && fits(game)) : [];
   const rest = (games) => games.filter((game) => !top.includes(game));
   const ranked = matched ? suggest(GAMES, matched, match.luck) : [];
   const change = (next) => { match = next; redraw((x) => x + 1); };
@@ -79,7 +91,7 @@ export function Home({ vibe, openCrew }) {
   const shelves = matched
     ? [[null, ranked.slice(0, match.shown)]]
     : !count || couples
-    ? couples ? [[null, [...shown].sort((a, b) => a.max - b.max)]] : [[top.length ? FAVORITE : null, top], [top.length ? _("The rest of the box", "O resto da caixa", "El resto de la caja") : null, rest(shown)]].filter(([, games]) => games.length)
+    ? couples ? [[null, [...shown].sort((a, b) => (b.max === 2) - (a.max === 2))]] : [[top.length ? FAVORITE : null, top], [top.length ? _("The rest of the box", "O resto da caixa", "El resto de la caja") : null, rest(shown)]].filter(([, games]) => games.length)
     : [
         [FAVORITE, top],
         [_(`Best with ${count}`, `Perfeitos pra ${count}`, `Ideales para ${count}`), rest(level(2))],
