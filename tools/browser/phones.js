@@ -232,8 +232,36 @@ for (let i = 0; i < 12 && !(await host.$(".banner.lost")); i++) {
 }
 await picture(host, "empty-dice");
 assert.equal(await host.locator(".bid").count(), 0);
+// Changing screens takes a picture of the old one. Keep a note of whose dice are in it.
+const dice = (page) => page.evaluate(() => [...document.querySelectorAll(".view .dice:not(.big) .die")].map((die) => die.getAttribute("aria-label")).join(""));
+await host.evaluate(() => {
+  window.__seen = [];
+  const note = () => __seen.push([...document.querySelectorAll(".view .dice:not(.big) .die")].map((die) => die.getAttribute("aria-label")).join(""));
+  const real = document.startViewTransition?.bind(document);
+  if (real) document.startViewTransition = (draw) => { note(); return real(async () => { note(); await draw(); note(); }); };
+});
+const secret = await host.evaluate(() => { const { game } = JSON.parse(localStorage.getItem("gamebox.room")); return game.state.dice.map((all) => all.join("")); });
+const [ours, , gone] = secret;
+const lobbyAndBack = async () => { await go(host, "#/room"); await host.waitForSelector(".room-badge"); await go(host, "#/play"); await host.waitForSelector(".banner.lost"); await host.waitForTimeout(600); };
+const step = async () => { await host.tap(".banner.lost .btn"); await host.waitForSelector(".bid"); };
+await step();
+assert.equal(await dice(host), gone);
 await host.tap(".banner.lost .btn");
-await host.waitForSelector(".bid");
+assert.equal(await dice(host), ours);
+await lobbyAndBack();
+assert.equal(await dice(host), ours);
+if (await host.evaluate(() => Boolean(document.startViewTransition))) assert.ok((await host.evaluate(() => __seen)).includes(ours), "no picture was taken, so this proves nothing");
+if (ours !== gone) assert.ok(!(await host.evaluate(() => __seen)).includes(gone), "someone else's dice were in the picture of the old screen");
+await step();
+await lobbyAndBack();
+assert.equal(await dice(host), ours, "coming back from the lobby starts at your own screen");
+// The offer stays in sight on a long page, and stepping in starts at the top.
+await host.evaluate(() => { document.querySelector(".view").style.paddingBottom = "1200px"; scrollTo(0, 700); });
+await host.waitForTimeout(200);
+const at = await host.locator(".banner.lost").boundingBox();
+assert.ok(at.y >= 0 && at.y < 60, "the banner scrolled away");
+await step();
+assert.equal(await host.evaluate(() => scrollY), 0);
 await picture(host, "empty-dice-playing");
 await host.tap(".bid .btn.primary");
 await host.waitForFunction(() => !document.querySelector(".banner"));

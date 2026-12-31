@@ -69,6 +69,34 @@ await gus.waitForFunction(() => !document.querySelector(".banner"), null, { time
 await gus.waitForSelector(".pill");
 done("after a long silence a guest taps to reconnect, and still has their seat");
 
+// Out by themselves, then out because the host said so. Either way the way back leads to the same seat.
+const seatId = () => gus.evaluate(() => JSON.parse(localStorage.getItem("gamebox.joined")).pid);
+const id = await seatId();
+const comeBack = async (what) => {
+  await gus.waitForSelector(".home");
+  assert.equal(await gus.evaluate(() => location.hash), "#/");
+  assert.equal(await seatId(), id);
+  await go(gus, `#/join/${code}`);
+  await gus.tap(".me-form .btn");
+  await gus.waitForSelector(".line", { timeout: 30000 });
+  await gus.tap(".pill");
+  await gus.tap(".sheet .flip");
+  assert.equal(await gus.textContent(".sheet .flip-front strong"), card[1]);
+  await gus.keyboard.press("Escape");
+  await gus.waitForFunction(() => !document.querySelector(".sheet"));
+  assert.equal(await seatId(), id);
+  done(`a guest ${what}, came back, and has the same seat and card`);
+};
+await gus.tap('[aria-label="Menu"]');
+await gus.locator(".sheet .btn.quiet").last().tap();
+await comeBack("left");
+await go(host, "#/room");
+await host.tap('[aria-label="Remove Gus"]');
+await gus.waitForSelector("text=/tirou você/");
+await gus.locator(".center .btn.quiet").tap();
+await comeBack("was removed");
+await go(host, "#/play");
+
 await host.reload();
 await host.tap("text=Secret ballot", { timeout: 70000 });
 for (const guest of guests) { await guest.waitForSelector(".option", { timeout: 60000 }); await vote(guest); }

@@ -16,6 +16,44 @@ const next = ".foot .btn.primary:not([disabled])";
 const still = (selector) => page.evaluate((what) => ["touchstart", "touchmove"].every((kind) => !document.querySelector(what).dispatchEvent(new Event(kind, { bubbles: true, cancelable: true }))), selector);
 const begin = async (id) => { await go(page, `#/g/${id}`); await page.tap(".start .btn.primary"); };
 
+// The shelf: the picker, going into a game and back, and no sliding sideways.
+for (const filter of ["", "loud", "couples", "", "", ""]) {
+  await go(page, `#/${filter}`);
+  await page.waitForTimeout(600);
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+    window.__roll = [];
+    const watch = () => {
+      const lit = document.querySelector(".box.lit")?.getBoundingClientRect();
+      if (lit) __roll.push({ id: document.querySelector(".box.lit").hash, y: (lit.top + lit.bottom) / 2 / innerHeight });
+      if (location.hash.startsWith("#/g/")) window.__rolled = location.hash; else requestAnimationFrame(watch);
+    };
+    window.__rolled = null;
+    watch();
+  });
+  await page.tap(".roll");
+  await page.waitForFunction(() => window.__rolled, null, { timeout: 8000 });
+  const { seen, picked } = await page.evaluate(() => ({ seen: __roll, picked: __rolled }));
+  // The shelf may start below the screen, so give it a moment to come into view.
+  const late = seen.slice(Math.floor(seen.length * 0.12));
+  assert.ok(late.every(({ y }) => y > 0.02 && y < 0.98), `on ${filter || "all"}, the highlight left the screen`);
+  assert.ok(new Set(seen.map(({ id }) => id)).size > 3, "it should run past a few games");
+  assert.equal(seen.at(-1).id, picked, "it opens the one it landed on");
+  await page.waitForSelector(".setup");
+  await page.waitForTimeout(500);
+  await page.tap(".setup .topbar .icon-btn");
+  await page.waitForSelector(".home");
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => location.hash), `#/${filter}`, "back to the same shelf");
+  const y = await page.evaluate((id) => { const box = document.querySelector(`.box[href="${id}"]`).getBoundingClientRect(); return (box.top + box.bottom) / 2 / innerHeight; }, picked);
+  assert.ok(y > 0 && y < 1, "back to the same place on it");
+}
+done("the page follows the picker, and coming back finds the same place on the shelf");
+assert.deepEqual(await page.evaluate(() => { const wide = document.createElement("div"); wide.style.cssText = "width:3000px;height:1px"; document.body.append(wide); scrollTo(90, scrollY); const x = scrollX; wide.remove(); return [x, getComputedStyle(document.documentElement).touchAction]; }).then(([x, touch]) => [x, touch.split(" ").sort()]), [0, ["pan-y", "pinch-zoom"]]);
+done("the page can't slide sideways");
+
+await go(page, "#/");
+await page.waitForTimeout(500);
 await begin("thread");
 await page.tap(next);
 for (let i = 0; i < 5; i++) { await page.tap(".handoff .btn"); await page.tap(".flip"); await page.tap(next); }

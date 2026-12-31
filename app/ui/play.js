@@ -60,7 +60,7 @@ function Menu({ now, onClose }) {
       : _("Play out loud, no typing", "Jogar em voz alta, sem escrever", "Jugar en voz alta, sin escribir")}</button>`}
     ${session.room && html`<${RoomBadge} />`}
     ${guest
-      ? html`<button class="btn quiet" onClick=${() => { leaveRoom(); swap(""); }}>${_("Leave the room", "Sair da sala", "Salir de la sala")}</button>`
+      ? html`<button class="btn quiet" onClick=${() => swap("", leaveRoom)}>${_("Leave the room", "Sair da sala", "Salir de la sala")}</button>`
       : html`${session.role === "solo" && html`<button class="btn plain" onClick=${() => swap("")}>${_("Pause and see other games", "Pausar e ver outros jogos", "Pausar y ver otros juegos")}</button>`}
           <button class="btn quiet" onClick=${() => { finishGame(); onClose(); }}>${_("End this game", "Encerrar o jogo", "Terminar el juego")}</button>`}
   <//>`;
@@ -86,7 +86,7 @@ function View({ now }) {
     ${view.over && html`<${Ask} now=${now} quick=${host && Boolean(session.game.quick)} />`}
     ${view.over && (host
       ? html`<div class="foot"><button class="btn primary" onClick=${playAgain}>${_("Play again", "Jogar de novo", "Jugar otra vez")}</button>
-          <button class="btn quiet" onClick=${() => { putAway(); swap(""); }}>${_("Pick another game", "Escolher outro jogo", "Elegir otro juego")}</button></div>`
+          <button class="btn quiet" onClick=${() => swap("", putAway)}>${_("Pick another game", "Escolher outro jogo", "Elegir otro juego")}</button></div>`
       : html`<p class="hint">${_(`${hostName} is picking what's next.`, `${hostName} tá escolhendo o próximo.`, `${hostName} está eligiendo el siguiente.`)}</p>`)}
   </section>`;
 }
@@ -95,6 +95,8 @@ export function Play() {
   const [sheet, setSheet] = useState(null);
   const now = screen();
   useEffect(() => { keepAwake(true); return () => keepAwake(false); }, []);
+  // A host who steps away from the game comes back to their own screen, not to somebody else's cards.
+  useEffect(() => () => { if (session.role === "host") session.unlocked = null; }, []);
   useEffect(() => { if (!now) swap(session.role === "guest" ? "room" : ""); }, [!now]);
   const key = !now ? "" : now.mode === "view" ? `${now.view.key}${now.standIn ? `+${now.seat}` : ""}` : `${now.mode}${now.seat ?? ""}`;
   useEffect(() => { scrollTo(0, 0); }, [key]);

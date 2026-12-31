@@ -60,8 +60,13 @@ export async function phone(browser, url, { n = 0, lang = "en", device = "iPhone
   });
   // Things the page's policy blocked, and room messages it couldn't handle. In WebKit,
   // Playwright adds a <style> of its own for every screenshot, which the policy blocks too.
-  const own = browser.browserType().name() === "webkit" ? "Game Box: blocked style-src-elem inline" : null;
-  page.on("console", (message) => { if (message.type() === "error" && message.text().startsWith("Game Box:") && message.text() !== own) page.errors.push(message.text()); });
+  const own = "Game Box: blocked style-src-elem inline";
+  let snapped = false;
+  if (browser.browserType().name() === "webkit") {
+    const screenshot = page.screenshot.bind(page);
+    page.screenshot = (...how) => { snapped = true; return screenshot(...how); };
+  }
+  page.on("console", (message) => { if (message.type() === "error" && message.text().startsWith("Game Box:") && !(snapped && message.text() === own)) page.errors.push(message.text()); });
   await page.goto(`${url}?nosw${hash}`);
   await page.waitForSelector("main");
   return page;
