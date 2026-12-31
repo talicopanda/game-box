@@ -1725,30 +1725,6 @@ test("laugh: on one phone hands decide, a tie is shared, and round three is for 
   assert.deepEqual([...t.state.duels[0].seats].sort(), [0, 1, 2, 3]);
 });
 
-test("gallery: only the artist knows the real title, and points go to eyes, artist and liars", async () => {
-  const t = await table(gameById("gallery"), 4, { options: { style: "one" } });
-  const real = t.state.pieces[0].item.phrase;
-  assert.deepEqual(t.pending(), [0]);
-  assert.ok(!screens(t, [1, 2, 3, null]).includes(real.en));
-  t.act(0, "paint", [{ c: 0, p: [1, 1, 500, 500] }]);
-  assert.deepEqual(t.pending(), [1, 2, 3]);
-  t.act(1, "title", real.pt);
-  assert.ok(t.pending().includes(1), "the real title isn't a lie");
-  t.act(1, "title", "zebra crossing");
-  t.act(2, "title", "Zebra crossing!");
-  t.act(3, "title", "wet paint");
-  const { ballot } = t.state;
-  assert.equal(ballot.length, 4, "the same lie twice counts once, so the box adds one");
-  for (const seat of [0, 1, 2, 3, null]) assert.ok(!JSON.stringify(t.view(seat)).includes("\"real\""));
-  const at = (find) => ballot.findIndex(find);
-  const mine = at((entry) => entry.by.includes(1));
-  assert.ok(!t.act(1, "vote", mine), "nobody can pick their own");
-  t.act(1, "vote", at((entry) => entry.real));
-  t.act(2, "vote", at((entry) => entry.by.includes(3)));
-  t.act(3, "vote", mine);
-  assert.deepEqual(t.state.scores, [1, 3, 1, 1]);
-});
-
 test("hands: the faker never gets the order before everyone, and points follow the accusations", async () => {
   for (let seed = 1; seed < 30; seed++) {
     const t = await table(gameById("hands"), 5, { seed });
@@ -1832,24 +1808,4 @@ test("half: every offer has one gap and ends in a question", async () => {
     assert.equal(prompt[lang].split("____").length, 2, `${id} ${lang}`);
     assert.match(prompt[lang], /\?$/, `${id} ${lang}`);
   }
-});
-
-test("pitch: two inventors share a problem and can't vote, and everyone gets their turn", async () => {
-  const t = await table(gameById("pitch"), 5, { options: { vote: "secret" } });
-  const ink = [{ c: 0, p: [1, 1, 500, 500] }];
-  const invented = new Set();
-  for (let round = 0; round < 3; round++) {
-    const pair = t.pending();
-    assert.equal(pair.length, 2);
-    assert.equal(t.state.stands[0].item.id, t.state.stands[1].item.id);
-    pair.forEach((seat) => { invented.add(seat); t.act(seat, "sketch", ink); t.act(seat, "name", `thing-${seat}`); });
-    assert.ok(t.act(t.state.stands[0].seat, "turn"), "whoever is pitching can move on");
-    t.act(null, "turn");
-    assert.deepEqual(t.pending(), all(t).filter((seat) => !pair.includes(seat)));
-    const before = t.state.scores[t.state.stands[1].seat];
-    t.pending().forEach((seat) => t.act(seat, "vote", 1));
-    assert.equal(t.state.scores[t.state.stands[1].seat], before + 3);
-    t.act(null, "next");
-  }
-  assert.equal(invented.size, 5);
 });

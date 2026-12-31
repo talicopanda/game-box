@@ -461,7 +461,8 @@ export async function hostRoom(saved = recentRoom(), { quiet = false } = {}) {
 
 export function savedRoom() {
   const saved = store.get("room");
-  return saved?.code && fresh(saved, ROOM_LIFE) ? saved : null;
+  if (!saved?.code || !fresh(saved, ROOM_LIFE)) return null;
+  return saved.game && !gameById(saved.game.id) ? { ...saved, game: null } : saved; // games get removed sometimes
 }
 const recentRoom = () => { const saved = savedRoom(); return saved && Date.now() - saved.at < RECENT ? saved : null; };
 export const dropSavedRoom = () => { store.set("room", null); emit(); };

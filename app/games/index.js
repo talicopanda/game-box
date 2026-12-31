@@ -23,7 +23,6 @@ import faces from "./faces.js";
 import fibs from "./fibs.js";
 import field from "./field.js";
 import fishbowl from "./fishbowl.js";
-import gallery from "./gallery.js";
 import half from "./half.js";
 import hands from "./hands.js";
 import impostor from "./impostor.js";
@@ -42,7 +41,6 @@ import mole from "./mole.js";
 import murder from "./murder.js";
 import peas from "./peas.js";
 import pig from "./pig.js";
-import pitch from "./pitch.js";
 import plate from "./plate.js";
 import question from "./question.js";
 import quiet from "./quiet.js";
@@ -57,9 +55,9 @@ import werewolf from "./werewolf.js";
 import wheel from "./wheel.js";
 
 // The house favorites, at the top of the shelf.
-export const FAVORITES = [impostor, echo, thread, same, likely, loop, dial, question, mime, werewolf, peas];
+export const FAVORITES = [impostor, echo, thread, same, likely, loop, dial, question, mime, werewolf, peas, laugh, hands, twist];
 // Shelf order.
-export const GAMES = [...FAVORITES, laugh, hands, gallery, twist, pitch, half, last, stop, field, dead, faces, cold, regift, quiet, mole, artist, alibi, defuse, bag, pig, auction, blind, telephone, double, plate, market, agenda, tall, dice, bingo, interrogation, fibs, murder, meld, ballpark, wheel, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
+export const GAMES = [...FAVORITES, half, last, stop, field, dead, faces, cold, regift, quiet, mole, artist, alibi, defuse, bag, pig, auction, blind, telephone, double, plate, market, agenda, tall, dice, bingo, interrogation, fibs, murder, meld, ballpark, wheel, inside, duel, fishbowl, court, mind, missions, date, bet, cards, campfire];
 export const gameById = (id) => GAMES.find((game) => game.id === id);
 
 // How well a game suits a head count: 2 = at its best, 1 = playable, 0 = not possible.

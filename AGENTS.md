@@ -2,7 +2,7 @@
 
 Instructions for AI agents (and people) changing this repository. Read this page first, then only the guide your task needs.
 
-**What this is:** Game Box, a static website of 57 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
+**What this is:** Game Box, a static website of 55 social games in English, Portuguese and Spanish, live at `games.scopinho.com`. Plain HTML, CSS and ES modules. No build step, no framework install, no backend.
 
 | Your task | Read |
 | --- | --- |
@@ -47,7 +47,7 @@ npm run rooms -- --relay            # same, through server/ (run npm install the
 npm run rejoin -- --relay           # locked phones, refreshes, a second tab, reopening. Without --relay it needs Chrome and internet
 npm run phones                      # the games that need or love a phone each, on four phones
 npm run decks                       # the card and dice games, on four phones
-npm run party                       # the write, draw and vote games, on four phones
+npm run party                       # the write and vote games, on four phones
 npm run link                        # from a game's page to a room and into that game
 npm run quiz                        # "Help us choose"
 ```

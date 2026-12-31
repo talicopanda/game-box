@@ -1,6 +1,6 @@
 // Offline support. The whole app is cached as one version and swapped in one go, so
 // files from two releases never mix. `npm run stamp` updates VERSION and FILES.
-const VERSION = "cd52cb3f7916";
+const VERSION = "54acd06febb1";
 const FILES = [
   "./",
   "index.html",
@@ -34,7 +34,6 @@ const FILES = [
   "app/games/fibs.js",
   "app/games/field.js",
   "app/games/fishbowl.js",
-  "app/games/gallery.js",
   "app/games/half.js",
   "app/games/hands.js",
   "app/games/impostor.js",
@@ -54,7 +53,6 @@ const FILES = [
   "app/games/murder.js",
   "app/games/peas.js",
   "app/games/pig.js",
-  "app/games/pitch.js",
   "app/games/plate.js",
   "app/games/question.js",
   "app/games/quiet.js",
@@ -111,7 +109,6 @@ const FILES = [
   "content/fibs.json",
   "content/field.json",
   "content/fishbowl.json",
-  "content/gallery.json",
   "content/half.json",
   "content/hands.json",
   "content/impostor.json",
@@ -125,7 +122,6 @@ const FILES = [
   "content/mole.json",
   "content/murder.json",
   "content/peas.json",
-  "content/pitch.json",
   "content/question.json",
   "content/regift.json",
   "content/same.json",
