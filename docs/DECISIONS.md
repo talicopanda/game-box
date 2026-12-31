@@ -24,6 +24,7 @@ Add an entry when you decide something a later agent might undo by accident.
 | Defuse It writes a new manual for every bomb | With a fixed manual, people learn it and the talking stops. Tests solve 150 bombs using only the manual. |
 | In Murder Night only the murderer may lie | Otherwise no clue can be trusted, and the case can't be solved by thinking. |
 | Same Brain lets the table merge answers | "Soda" and "coke" may or may not be the same. People should argue about it, not the code. |
+| Game pages offer to link phones | People didn't find rooms by themselves. The offer is one tap, never a popup, and hidden offline. The room remembers the game (`session.next`), so nobody has to look for it again. |
 | The page only accepts up and down swipes | People felt it wobble sideways although nothing is wider than the screen. `touch-action` and `overflow-x` on `html` rule it out; pinching still zooms. Rows that scroll sideways, like the filters, are not affected. |
 | `swap(path, work)` runs `work` with the change of screen | Ending a game first would blank the old screen before the transition could photograph it. |
 | The drawing pad and dial cancel touches themselves | iPhones ignore `touch-action: none` on an `<svg>`, so a vertical line scrolled the page away. `useStill` in `app/ui/h.js` fixes it; use it for anything new that is dragged on an `<svg>`. |

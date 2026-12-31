@@ -33,6 +33,7 @@ export default {
   max: 12,
   best: [4, 8],
   minutes: 10,
+  passes: true,
   vibes: ["bluff", "talk"],
   content: "loop.json",
   how: [

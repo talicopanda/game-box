@@ -47,6 +47,7 @@ export default {
   max: 12,
   best: [3, 10],
   minutes: 10,
+  passes: true,
   vibes: ["brain", "talk"],
   content: "ballpark.json",
   how: [

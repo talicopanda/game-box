@@ -43,6 +43,7 @@ export default {
   best: [4, 6],
   minutes: 15,
   phones: "best",
+  onePhone: L("On one phone, you pass it around to peek and to bid. With one each, everyone does it at once.", "Num celular só, vocês passam ele pra espiar e dar lances. Com um por pessoa, todo mundo faz junto.", "En un solo celular, lo pasan para mirar y ofertar. Con uno por persona, todos lo hacen a la vez."),
   vibes: ["bluff", "talk"],
   content: "blind.json",
   how: [

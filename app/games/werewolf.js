@@ -149,6 +149,7 @@ export default {
   max: 16,
   best: [7, 16],
   minutes: 20,
+  passes: true,
   vibes: ["bluff"],
   how: [
     L("Everyone gets a secret role. Nobody has to sit out to narrate.", "Cada um recebe um papel secreto. Ninguém precisa ficar de fora pra narrar.", "Cada quien recibe un rol secreto. Nadie tiene que quedarse fuera para narrar."),

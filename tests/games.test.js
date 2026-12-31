@@ -1586,3 +1586,27 @@ test("echo: matching clues cancel, the checker can overrule, and a miss costs tw
   t.act(1, "next");
   assert.equal(t.state.guesser, 1, "someone else guesses");
 });
+
+test("games that pass one phone around say so, and explain what a phone each changes", async () => {
+  for (const game of GAMES) {
+    if (game.phones) {
+      assert.ok(!game.passes, game.id);
+      if (game.phones === "best") assertCopy(game.onePhone, `${game.id}.onePhone`);
+      assert.equal(Boolean(game.onePhone), game.phones === "best", game.id);
+      continue;
+    }
+    let most = 0;
+    for (let seed = 1; seed < 5; seed++) {
+      const t = await table(game, game.best[0], { seed });
+      let hands = new Set();
+      for (let i = 0; i < 150 && !t.state.over; i++) {
+        const [seat = null] = t.pending();
+        if (seat == null) hands = new Set();
+        else most = Math.max(most, hands.add(seat).size);
+        const moves = offers(t.view(seat), t.rng);
+        t.act(seat, ...moves[Math.floor(t.rng() * moves.length)]);
+      }
+    }
+    assert.equal(Boolean(game.passes), most > 1, `${game.id}: up to ${most} people hold the phone in a row`);
+  }
+});

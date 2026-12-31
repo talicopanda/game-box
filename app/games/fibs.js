@@ -69,6 +69,7 @@ export default {
   max: 10,
   best: [3, 8],
   minutes: 15,
+  passes: true,
   vibes: ["brain", "bluff"],
   content: "fibs.json",
   how: [

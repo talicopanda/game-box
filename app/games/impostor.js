@@ -63,6 +63,7 @@ export default {
   max: 16,
   best: [4, 12],
   minutes: 5,
+  passes: true,
   vibes: ["bluff"],
   content: "impostor.json",
   how: [

@@ -35,6 +35,7 @@ export default {
   max: 12,
   best: [4, 10],
   minutes: 10,
+  passes: true,
   vibes: ["talk", "loud"],
   content: "mind.json",
   how: [

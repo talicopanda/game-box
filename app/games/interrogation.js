@@ -37,6 +37,7 @@ export default {
   max: 4,
   best: [2, 3],
   minutes: 10,
+  passes: true,
   vibes: ["couples", "bluff", "talk"],
   content: "interrogation.json",
   how: [

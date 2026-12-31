@@ -28,6 +28,7 @@ export default {
   max: 12,
   best: [2, 6],
   minutes: 10,
+  passes: true,
   vibes: ["couples", "talk"],
   content: "court.json",
   how: [

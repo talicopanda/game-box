@@ -21,6 +21,7 @@ export default {
   max: 6,
   best: [2, 4],
   minutes: 10,
+  passes: true,
   vibes: ["couples", "brain", "team"],
   content: "cold.json",
   how: [

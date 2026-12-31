@@ -53,6 +53,7 @@ export default {
   max: 10,
   best: [4, 7],
   minutes: 15,
+  passes: true,
   vibes: ["team", "brain"],
   content: "field.json",
   how: [

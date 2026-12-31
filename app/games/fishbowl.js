@@ -34,6 +34,7 @@ export default {
   max: 16,
   best: [6, 16],
   minutes: 25,
+  passes: true,
   vibes: ["loud", "team"],
   content: "fishbowl.json",
   how: [

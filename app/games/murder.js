@@ -33,6 +33,7 @@ export default {
   max: 7,
   best: [5, 7],
   minutes: 60,
+  passes: true,
   vibes: ["talk", "bluff"],
   content: "murder.json",
   how: [

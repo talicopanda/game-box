@@ -21,6 +21,7 @@ export default {
   max: 16,
   best: [4, 16],
   minutes: 90,
+  passes: true,
   vibes: ["bluff", "loud"],
   content: "missions.json",
   how: [

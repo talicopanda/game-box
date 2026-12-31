@@ -51,6 +51,7 @@ export default {
   best: [3, 8],
   minutes: 15,
   phones: "best",
+  onePhone: L("On one phone, you shout your answers. With one each, everyone types a full sheet against the clock.", "Num celular só, vocês gritam as respostas. Com um por pessoa, cada um preenche a sua folha contra o relógio.", "En un solo celular, gritan las respuestas. Con uno por persona, cada quien llena su hoja contra el reloj."),
   vibes: ["loud", "brain", "couples"],
   content: "stop.json",
   how: [

@@ -39,6 +39,7 @@ export default {
   max: 10,
   best: [5, 8],
   minutes: 10,
+  passes: true,
   vibes: ["bluff", "loud"],
   content: "sketch.json",
   how: [

@@ -69,6 +69,7 @@ export default {
   max: 16,
   best: [4, 12],
   minutes: 15,
+  passes: true,
   vibes: ["talk", "brain"],
   content: "same.json",
   how: [

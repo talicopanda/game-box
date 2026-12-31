@@ -38,6 +38,7 @@ export default {
   max: 2,
   best: [2, 2],
   minutes: 5,
+  passes: true,
   vibes: ["couples"],
   content: "date.json",
   how: [

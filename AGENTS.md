@@ -46,6 +46,7 @@ npm run rooms                       # real multi-phone room; needs Google Chrome
 npm run rooms -- --relay            # same, through server/ (run npm install there first)
 npm run phones                      # the games that need or love a phone each, on four phones
 npm run decks                       # the card and dice games, on four phones
+npm run link                        # from a game's page to a room and into that game
 ```
 
 Playwright's own browsers can make macOS ask "accept incoming network connections?" if they are used for phone-to-phone rooms. `npm run rooms` uses installed Chrome to avoid that. Don't change it.

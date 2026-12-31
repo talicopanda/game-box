@@ -8,6 +8,7 @@
     "rooms": "node rooms.js",
     "phones": "node phones.js",
     "decks": "node decks.js",
+    "link": "node link.js",
     "feedback": "node feedback.js",
     "touch": "node touch.js",
     "cards": "node cards.js"

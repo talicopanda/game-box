@@ -18,6 +18,7 @@ export default {
   max: 8,
   best: [2, 4],
   minutes: 10,
+  passes: true,
   vibes: ["couples", "talk"],
   content: "bet.json",
   how: [

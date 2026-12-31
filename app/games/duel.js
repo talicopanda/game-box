@@ -25,6 +25,7 @@ export default {
   max: 8,
   best: [4, 6],
   minutes: 15,
+  passes: true,
   vibes: ["team", "loud"],
   content: "impostor.json",
   how: [

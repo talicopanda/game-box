@@ -41,6 +41,7 @@ export default {
   max: 2,
   best: [2, 2],
   minutes: 10,
+  passes: true,
   vibes: ["couples", "bluff", "talk"],
   content: "double.json",
   how: [

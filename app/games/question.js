@@ -31,6 +31,7 @@ export default {
   max: 12,
   best: [4, 10],
   minutes: 5,
+  passes: true,
   vibes: ["bluff", "talk"],
   content: "question.json",
   how: [

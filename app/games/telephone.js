@@ -36,6 +36,7 @@ export default {
   max: 12,
   best: [4, 8],
   minutes: 15,
+  passes: true,
   vibes: ["loud"],
   content: "sketch.json",
   how: [

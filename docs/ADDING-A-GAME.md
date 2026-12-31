@@ -113,7 +113,8 @@ Extra properties of a game:
 | --- | --- |
 | `aloud(s, { rng, now })` | Lets people play without typing. See the recipe "Out loud instead of typing". |
 | `phones: true` | Impossible on one phone (Defuse It). The game page offers to open a room instead, and people without a phone are left out. Seat `null` must show a harmless message. |
-| `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so. |
+| `phones: "best"` | Works on one phone, but better with one each (Card Table). The game page says so, and explains the difference with `onePhone: L(...)`. |
+| `passes: true` | On one phone, it goes from hand to hand (everyone writes, votes or peeks in turn). The game page then offers to link phones instead. A test has bots play every game and fails if this is wrong. |
 
 Extra fields a view may return:
 

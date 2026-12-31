@@ -1,6 +1,6 @@
 import { fit, GAMES, gameById } from "../games/index.js";
 import { buzz, LANGS, play, prefs, setPref, tx, _ } from "../lib.js";
-import { dropSavedRoom, forgetSave, hostRoom, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
+import { dropSavedRoom, forgetSave, hostRoom, lineUp, people, resumeGame, savedGames, savedRoom, session } from "../session.js";
 import { Art, Logo, themeStyle } from "./art.js";
 import { Face } from "./blocks.js";
 import { FooterLinks } from "./feedback.js";
@@ -117,8 +117,9 @@ export function Home({ vibe, openCrew }) {
       : html`<button class=${cx("crew-bar", !list.length && "empty")} onClick=${openCrew}>
           ${list.length ? html`<${Faces} list=${list} />` : html`<span class="plus">+</span>`}
           <span><b>${list.length ? _(`${list.length} playing`, `${list.length} na mesa`, `${list.length} en la mesa`) : _("Who's in?", "Quem tá na mesa?", "¿Quiénes juegan?")}</b><small>${list.length ? _("On this phone", "Neste celular", "En este celular") : _("Add names, then pass one phone around", "Coloque os nomes e passem um celular só", "Agrega los nombres y pasen un solo celular")}</small></span><i>${_("Edit", "Editar", "Editar")}</i></button>
+        <p class="room-label">${_("Or everyone on their own phone", "Ou cada um no seu celular", "O cada quien en su celular")}</p>
         <div class="room-row">
-          <button class="btn plain" onClick=${() => { go("room"); }}>${_("Open a room", "Criar sala", "Abrir sala")}</button>
+          <button class="btn plain" onClick=${() => { lineUp(null); go("room"); }}>${_("Open a room", "Criar sala", "Abrir sala")}</button>
           <button class="btn plain" onClick=${() => go("join")}>${_("Join a room", "Entrar numa sala", "Entrar a una sala")}</button>
         </div>`}
 

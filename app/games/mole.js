@@ -43,6 +43,7 @@ export default {
   max: 10,
   best: [5, 8],
   minutes: 20,
+  passes: true,
   vibes: ["bluff", "team", "loud"],
   content: "mole.json",
   how: [

@@ -48,6 +48,7 @@ export default {
   max: 12,
   best: [3, 8],
   minutes: 10,
+  passes: true,
   vibes: ["team", "talk"],
   content: "thread.json",
   how: [

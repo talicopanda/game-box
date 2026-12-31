@@ -22,6 +22,7 @@ export default {
   max: 5,
   best: [3, 4],
   minutes: 10,
+  passes: true,
   vibes: ["bluff", "loud"],
   content: "wheel.json",
   how: [

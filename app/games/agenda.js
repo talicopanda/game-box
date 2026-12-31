@@ -23,6 +23,7 @@ export default {
   max: 7,
   best: [3, 6],
   minutes: 10,
+  passes: true,
   vibes: ["bluff", "talk", "loud"],
   content: "agenda.json",
   how: [
