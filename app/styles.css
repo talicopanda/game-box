@@ -37,6 +37,9 @@ body {
   overflow-x: clip;
   overscroll-behavior: none;
 }
+/* iPhones need their bounce. Safari's bar shrinks during a swipe, which can leave the page scrolled
+   past its own end, and the bounce is what brings it back. Without it the page sticks there. */
+@supports (-webkit-touch-callout: none) { html, body { overscroll-behavior-y: auto; } }
 h1, h2, p, ul, ol, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 fieldset { border: 0; min-width: 0; }
