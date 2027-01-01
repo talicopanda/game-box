@@ -33,7 +33,7 @@ const planBlock = (s) => ({ t: "path", items: s.plan.map((id, i) => L("{s}: {i}"
 export default {
   id: "date",
   name: L("Date Night Draft", "Rolê a Dois", "Plan de dos"),
-  tagline: L("You each pick date ideas in secret, step by step. Where you overlap becomes your plan.", "Cada um escolhe ideias de date em segredo, etapa por etapa. O que coincidir vira o plano de vocês.", "Cada quien elige ideas para una cita en secreto, paso a paso. Donde coincidan, ese es el plan."),
+  tagline: L("You each pick date ideas in secret, step by step. Where you overlap becomes your plan.", "Cada um escolhe ideias de encontro em segredo, etapa por etapa. O que coincidir vira o plano de vocês.", "Cada quien elige ideas para una cita en secreto, paso a paso. Donde coincidan, ese es el plan."),
   min: 2,
   max: 2,
   best: [2, 2],
@@ -43,8 +43,8 @@ export default {
   crowd: [],
   content: "date.json",
   how: [
-    L("For each part of the evening you get four ideas. Secretly pick the two you like most.", "Cada parte da noite tem quatro ideias. Escolha em segredo as duas que mais te animam.", "Cada parte de la noche tiene cuatro ideas. Elige en secreto las dos que más te gusten."),
-    L("Where you agree, it's locked in. Where you don't, plead your case or let the coin decide.", "Coincidiu? Fechado. Se não, cada um defende a sua ideia ou a moeda decide.", "¿Coinciden? Queda cerrado. Si no, defiendan su idea o que decida la moneda."),
+    L("For each part of the evening you get four ideas. Secretly pick the two you like most.", "Cada parte da noite tem quatro ideias. Escolha em segredo as duas de que você mais gosta.", "Cada parte de la noche tiene cuatro ideas. Elige en secreto las dos que más te gusten."),
+    L("Where you agree, it's decided. Where you don't, argue for your idea or flip a coin.", "O que coincidir está decidido. No resto, cada um defende a sua ideia ou a moeda decide.", "Donde coincidan, queda decidido. En lo demás, defiendan su idea o que decida la moneda."),
     L("You end up with an actual plan. Pick a day before you put the phone away.", "No fim, vocês têm um plano de verdade. Marquem o dia antes de guardar o celular.", "Al final tienen un plan de verdad. Pongan fecha antes de guardar el celular."),
   ],
   options: [{
@@ -62,7 +62,7 @@ export default {
 
   finale: (s) => [
     { t: "eyebrow", text: L("Your plan", "O plano de vocês", "Su plan") },
-    { t: "title", big: true, text: s.plan.length ? L("It's a date", "Encontro marcado", "Cita confirmada") : L("Another time, then", "Fica pra próxima", "Otra vez será") },
+    { t: "title", big: true, text: s.plan.length ? L("It's a date", "Encontro marcado", "Cita confirmada") : L("Another time, then", "Fica para a próxima", "Otra vez será") },
     ...(s.plan.length ? [planBlock(s)] : []),
   ],
 
@@ -97,8 +97,8 @@ export default {
         return {
           blocks: [
             { t: "eyebrow", text: name },
-            { t: "title", text: L("Not one thing in common. Twenty seconds each to sell yours.", "Nada em comum. Vinte segundos pra cada um vender a sua ideia.", "Nada en común. Veinte segundos para que cada quien venda su idea.") },
-            { t: "pick", do: "settle", layout: "list", confirm: L("We agree on this", "Fechamos nessa", "Nos quedamos con esta"), options: s.menu[stage].map((item) => ({ value: item.id, label: item.idea, sub: s.players[s.picks[0][stage].includes(item.id) ? 0 : 1].name })) },
+            { t: "title", text: L("Nothing in common. Twenty seconds each to argue for your idea.", "Nada em comum. Vinte segundos para cada um defender a sua ideia.", "Nada en común. Veinte segundos para que cada quien defienda su idea.") },
+            { t: "pick", do: "settle", layout: "list", confirm: L("We agree on this", "Escolhemos esta", "Nos quedamos con esta"), options: s.menu[stage].map((item) => ({ value: item.id, label: item.idea, sub: s.players[s.picks[0][stage].includes(item.id) ? 0 : 1].name })) },
             { t: "buttons", items: [{ label: L("Flip a coin", "Tirar cara ou coroa", "Lanzar una moneda"), do: { type: "flip" }, kind: "quiet" }] },
           ],
         };

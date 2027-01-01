@@ -28,7 +28,7 @@ function sheet(s, seat) {
       ...(found.length ? [heading(L("New evidence", "Provas novas", "Pruebas nuevas")), { t: "path", items: [...found].reverse() }] : []),
       heading(L("Why you suspect them", "Por que a suspeita", "Por qué hay sospechas")), { t: "path", items: s.item.file },
       heading(L("Only the culprit would know this", "Só quem fez saberia disso", "Solo quien lo hizo sabría esto")), { t: "path", items: s.item.scene ?? [] },
-      { t: "note", text: L("An innocent person has an explanation for everything above. Ask for details: where, with whom, what was in it. Then see if the evidence fits.", "Quem é inocente tem explicação pra tudo aí em cima. Peça detalhes: onde, com quem, o que tinha dentro. Depois veja se as provas batem.", "Una persona inocente tiene explicación para todo lo de arriba. Pide detalles: dónde, con quién, qué había adentro. Luego mira si las pruebas encajan.") },
+      { t: "note", text: L("An innocent person has an explanation for everything above. Ask for details: where, with whom, what was in it. Then see if the evidence fits.", "Quem é inocente tem uma explicação para tudo isso. Peça detalhes: onde, com quem, o que havia dentro. Depois veja se as provas combinam.", "Una persona inocente tiene explicación para todo lo de arriba. Pide detalles: dónde, con quién, qué había adentro. Luego mira si las pruebas encajan.") },
     ];
   }
   return [
@@ -40,15 +40,15 @@ function sheet(s, seat) {
     { t: "path", items: s.item.truth },
     ...(s.guilty ? [heading(L("Only the culprit knows this, so don't let it slip:", "Só quem fez sabe disso, então não deixe escapar:", "Solo quien lo hizo sabe esto, así que no se te escape:")), { t: "path", items: s.item.scene ?? [] }] : []),
     { t: "note", text: s.guilty
-      ? L("Lie about everything else, but have a story ready: the detectives will get more evidence. Getting away with it is worth 2 points.", "No resto, minta à vontade, mas tenha uma história pronta: os detetives vão receber mais provas. Escapar vale 2 pontos.", "En lo demás, miente cuanto quieras, pero ten lista una historia: los detectives recibirán más pruebas. Salirte con la tuya vale 2 puntos.")
-      : L("You can dodge, but you can't lie. Being cleared is worth 1 point, and there's 1 more for you if the secret stays safe, or for the detectives if they work it out.", "Pode desconversar, mas não mentir. Ser inocentado vale 1 ponto, e tem mais 1: seu, se o segredo não vazar, ou dos detetives, se descobrirem.", "Puedes evadir, pero no mentir. Que te crean vale 1 punto, y hay 1 más: para ti, si el secreto queda a salvo, o para los detectives, si lo descubren.") },
+      ? L("You can lie about everything else, but have a story ready: the detectives will get more evidence. Not being caught is worth 2 points.", "No resto, você pode mentir, mas tenha uma história pronta: os detetives vão receber mais provas. Escapar vale 2 pontos.", "En lo demás puedes mentir, pero ten lista una historia: los detectives recibirán más pruebas. Escapar vale 2 puntos.")
+      : L("You can avoid a question, but you can't lie. Being cleared is worth 1 point, and there's 1 more for you if the secret stays safe, or for the detectives if they work it out.", "Você pode evitar uma pergunta, mas não pode mentir. Ser considerado inocente vale 1 ponto. Há mais 1: seu, se o segredo não for descoberto, ou dos detetives, se for.", "Puedes evadir, pero no mentir. Que te crean vale 1 punto, y hay 1 más: para ti, si el secreto queda a salvo, o para los detectives, si lo descubren.") },
   ];
 }
 
 export default {
   id: "interrogation",
   name: L("The Interrogation", "Interrogatório", "El interrogatorio"),
-  tagline: L("One of you is a suspect, guilty or not. The other has ten questions to work out which.", "Um de vocês é suspeito, culpado ou não. O outro tem dez perguntas pra descobrir.", "Una persona es sospechosa, culpable o no. La otra tiene diez preguntas para averiguarlo."),
+  tagline: L("One of you is a suspect, guilty or not. The other has ten questions to work out which.", "Um de vocês é suspeito, culpado ou não. O outro tem dez perguntas para descobrir.", "Una persona es sospechosa, culpable o no. La otra tiene diez preguntas para averiguarlo."),
   min: 2,
   max: 4,
   best: [2, 3],
@@ -59,7 +59,7 @@ export default {
   content: "interrogation.json",
   how: [
     L("The suspect secretly learns what they really did. The detectives get a file on the crime.", "O suspeito descobre em segredo o que fez. Os detetives recebem um dossiê do crime.", "El sospechoso descubre en secreto qué hizo. Los detectives reciben un expediente del crimen."),
-    L("Ask up to ten questions. New evidence comes in after the third and the seventh. The guilty can lie. The innocent can't, but they're hiding something.", "São até dez perguntas, com provas novas depois da terceira e da sétima. Culpado pode mentir. Inocente não, mas esconde alguma coisa.", "Hagan hasta diez preguntas. Llegan pruebas nuevas después de la tercera y la séptima. Un culpable puede mentir. Un inocente no, pero oculta algo."),
+    L("Ask up to ten questions. New evidence comes in after the third and the seventh. The guilty can lie. The innocent can't, but they're hiding something.", "São até dez perguntas, com novas provas depois da terceira e da sétima. Quem é culpado pode mentir. Quem é inocente não pode, mas esconde algo.", "Hagan hasta diez preguntas. Llegan pruebas nuevas después de la tercera y la séptima. Un culpable puede mentir. Un inocente no, pero oculta algo."),
     L("Guilty or innocent? Give your verdict, find out what really happened, then swap roles.", "Culpado ou inocente? Deem o veredito, descubram o que aconteceu de verdade e troquem de papel.", "¿Culpable o inocente? Den su veredicto, descubran qué pasó de verdad y cambien de papel."),
   ],
   options: [],
@@ -92,7 +92,7 @@ export default {
           ],
         };
       case "prep":
-        return { blocks: [{ t: "eyebrow", text: L("Only for {who}", "Só pra {who}", "Solo para {who}", { who: s.players[seat].name }) }, ...sheet(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi", "Entendido"), do: { type: "seen" }, kind: "primary" }] }] };
+        return { blocks: [{ t: "eyebrow", text: L("Only for {who}", "Só para {who}", "Solo para {who}", { who: s.players[seat].name }) }, ...sheet(s, seat), { t: "buttons", items: [{ label: L("Got it", "Entendi", "Entendido"), do: { type: "seen" }, kind: "primary" }] }] };
       case "ask": {
         const found = evidence(s);
         const soon = waitFor(s);
@@ -102,11 +102,11 @@ export default {
           blocks: [
             crime(s),
             { t: "title", text: s.left === 1 ? L("1 question left", "Falta 1 pergunta", "Queda 1 pregunta") : s.left ? L("{n} questions left", "Faltam {n} perguntas", "Quedan {n} preguntas", { n: s.left }) : L("No more questions", "Acabaram as perguntas", "No hay más preguntas") },
-            ...(found.length ? [{ t: "note", text: L("**New evidence for the detectives: {n} of {m}.** It's in the file, at the top.", "**Provas novas pros detetives: {n} de {m}.** Estão no dossiê, lá em cima.", "**Pruebas nuevas para los detectives: {n} de {m}.** Están en el expediente, arriba.", { n: found.length, m: ARRIVALS.length }) }] : []),
+            ...(found.length ? [{ t: "note", text: L("**New evidence for the detectives: {n} of {m}.** It's in the file, at the top.", "**Novas provas para os detetives: {n} de {m}.** Estão no dossiê, no botão do alto.", "**Pruebas nuevas para los detectives: {n} de {m}.** Están en el expediente, arriba.", { n: found.length, m: ARRIVALS.length }) }] : []),
             ...(mine && found.length ? [{ t: "path", items: [...found].reverse() }] : []),
-            { t: "text", text: soon == null ? L("Everyone can look at their file again with the button at the top.", "Dá pra rever o dossiê no botão lá em cima.", "Pueden volver a ver su expediente con el botón de arriba.")
-              : soon === 1 ? L("One more question and new evidence comes in. Files are behind the button at the top.", "Mais uma pergunta e chega uma prova nova. O dossiê fica no botão lá em cima.", "Una pregunta más y llega una prueba nueva. El expediente está en el botón de arriba.")
-                : L("New evidence comes in after {n} more questions. Files are behind the button at the top.", "Mais {n} perguntas e chega uma prova nova. O dossiê fica no botão lá em cima.", "Faltan {n} preguntas para la próxima prueba. El expediente está en el botón de arriba.", { n: soon }) },
+            { t: "text", text: soon == null ? L("Everyone can look at their file again with the button at the top.", "Vocês podem rever o dossiê no botão do alto.", "Pueden volver a ver su expediente con el botón de arriba.")
+              : soon === 1 ? L("One more question and new evidence comes in. Files are behind the button at the top.", "Falta uma pergunta para a próxima prova. O dossiê fica no botão do alto.", "Una pregunta más y llega una prueba nueva. El expediente está en el botón de arriba.")
+                : L("New evidence comes in after {n} more questions. Files are behind the button at the top.", "Faltam {n} perguntas para a próxima prova. O dossiê fica no botão do alto.", "Faltan {n} preguntas para la próxima prueba. El expediente está en el botón de arriba.", { n: soon }) },
             { t: "buttons", items: [
               ...(s.left ? [{ label: L("That's one question", "Foi uma pergunta", "Va una pregunta"), do: { type: "asked" }, open: true, kind: "primary" }] : []),
               { label: L("Give a verdict", "Dar o veredito", "Dar el veredicto"), do: { type: "judge" }, open: true, kind: s.left ? "quiet" : "primary" },
@@ -129,8 +129,8 @@ export default {
             { t: "title", text: L("Innocent! But had you figured out the secret?", "Inocente! Mas vocês tinham descoberto o segredo?", "¡Inocente! ¿Pero habían descubierto el secreto?") },
             { t: "card", label: L("The secret in {who}'s file", "O segredo no dossiê de {who}", "El secreto en el expediente de {who}", { who }), text: s.item.secret, big: true },
             { t: "buttons", items: [
-              { label: L("Yes, it came out", "Sim, vazou", "Sí, se supo"), do: { type: "leak", value: true }, kind: "bad" },
-              { label: L("No, we missed it", "Não, passou batido", "No, se nos escapó"), do: { type: "leak", value: false }, kind: "good" },
+              { label: L("Yes, we worked it out", "Sim, descobrimos", "Sí, lo descubrimos"), do: { type: "leak", value: true }, kind: "bad" },
+              { label: L("No, we didn't", "Não descobrimos", "No lo descubrimos"), do: { type: "leak", value: false }, kind: "good" },
             ] },
           ],
         };
@@ -140,7 +140,7 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: right ? "confetti" : "boom" },
-            { t: "eyebrow", text: right ? L("The detectives got it right", "Os detetives acertaram", "Los detectives acertaron") : s.guilty ? L("Got away with it", "Escapou", "Se salió con la suya") : L("A terrible mistake", "Um erro terrível", "Un error terrible") },
+            { t: "eyebrow", text: right ? L("The detectives got it right", "Os detetives acertaram", "Los detectives acertaron") : s.guilty ? L("Not caught", "Não descobriram", "No lo descubrieron") : L("A terrible mistake", "Um erro terrível", "Un error terrible") },
             { t: "title", big: true, text: s.guilty ? L("{who} did it", "Foi {who}", "Fue {who}", { who }) : L("It wasn't {who}", "Não foi {who}", "No fue {who}", { who }) },
             { t: "card", label: L("What {who} really did", "O que {who} fez de verdade", "Lo que {who} hizo de verdad", { who }), text: s.guilty ? s.item.guilty : s.item.innocent, ...(s.guilty ? {} : { sub: s.item.secret }) },
             ...(s.item.traces ? [{ t: "rules", open: true, title: L("The evidence", "As provas", "Las pruebas"), items: s.item.traces[s.guilty ? "guilty" : "innocent"] }] : []),

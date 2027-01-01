@@ -18,7 +18,7 @@ export function readCard(id) {
 export function PlayingCard({ id, onClick, pressed, disabled, tilt = 0, owner }) {
   const card = id && readCard(id);
   const body = card ? html`<b>${card.rank}</b><i>${card.joker ? "🃏" : SUITS[card.suit]}︎</i>` : html`<span class="card-back"></span>`;
-  const props = { class: cx("playing", card?.red && "red", card?.joker && "joker", !card && "down"), style: `--tilt:${tilt}deg;${owner != null ? `--c:${COLORS[owner]}` : ""}`, "aria-label": card ? card.name : _("Face-down card", "Carta virada pra baixo", "Carta boca abajo") };
+  const props = { class: cx("playing", card?.red && "red", card?.joker && "joker", !card && "down"), style: `--tilt:${tilt}deg;${owner != null ? `--c:${COLORS[owner]}` : ""}`, "aria-label": card ? card.name : _("Face-down card", "Carta virada para baixo", "Carta boca abajo") };
   return onClick ? html`<button type="button" ...${props} aria-pressed=${pressed} disabled=${disabled} onClick=${onClick}>${body}</button>` : html`<span ...${props} role="img">${body}</span>`;
 }
 
@@ -67,7 +67,7 @@ export function Hand({ block, ctx }) {
   return html`<section class="hand">
     <header><b>${_("Your hand", "Sua mão", "Tu mano")} · ${cards.length}</b><button onClick=${() => { play("tap"); setBySuit(!bySuit); }}>${bySuit ? _("Sort by number", "Ordenar por número", "Ordenar por número") : _("Sort by suit", "Ordenar por naipe", "Ordenar por palo")}</button></header>
     <div class=${cx("fan", cards.length > 8 && "many")}>${cards.map((id) => html`<${PlayingCard} key=${id} id=${id} pressed=${mine.includes(id)} onClick=${() => toggle(id)} />`)}</div>
-    ${!cards.length && html`<p class="hint">${_("No cards. Tap the pile to draw.", "Sem cartas. Toque no monte pra comprar.", "Sin cartas. Toca la pila para robar.")}</p>`}
+    ${!cards.length && html`<p class="hint">${_("No cards. Tap the pile to draw.", "Sem cartas. Toque no monte para comprar.", "Sin cartas. Toca la pila para robar.")}</p>`}
     <div class="foot">
       ${giving
         ? html`<div class="give">${block.give.map((seat) => html`<button key=${seat} style=${`--c:${COLORS[ctx.players[seat].color]}`} onClick=${() => send("give", seat)}>${ctx.players[seat].emoji} ${ctx.players[seat].name}</button>`)}<button onClick=${() => setGiving(false)}>${_("Cancel", "Cancelar", "Cancelar")}</button></div>`

@@ -61,7 +61,7 @@ const wins = (s) => ({ t: "teams", items: s.teams.map((seats, i) => ({ name: sid
 export default {
   id: "field",
   name: L("Minefield", "Campo Minado", "Campo minado"),
-  tagline: L("One-word clues point your team to its secret words on the board. Hit the mine and you lose on the spot.", "Com dicas de uma palavra, seu time acha as palavras dele no tabuleiro. Pisou na mina, perdeu na hora.", "Con pistas de una palabra, tu equipo busca sus palabras en el tablero. Si pisan la mina, pierden ahí mismo."),
+  tagline: L("One-word clues point your team to its secret words on the board. Open the mine and you lose immediately.", "Com dicas de uma palavra, seu time encontra as palavras dele no tabuleiro. Quem abre a mina perde na hora.", "Con pistas de una palabra, tu equipo busca sus palabras en el tablero. Quien abra la mina pierde enseguida."),
   min: 2,
   max: 12,
   best: [4, 8],
@@ -72,7 +72,7 @@ export default {
   how: [
     L("Only the clue-givers know which words belong to each team, and which one hides the mine.", "Só quem dá as dicas sabe quais palavras são de cada time e qual delas esconde a mina.", "Solo quienes dan las pistas saben qué palabras son de cada equipo y cuál esconde la mina."),
     L("Say one word and a number: “ocean, 3”. Your team opens up to that many, plus one.", "Diga uma palavra e um número: “oceano, 3”. Seu time abre até essa quantidade, mais uma.", "Di una palabra y un número: “océano, 3”. Tu equipo abre hasta esa cantidad, más una."),
-    L("Open a wrong word and your turn ends. First to find all of theirs wins. With 2 or 3, race the clock.", "Abriu errado, acabou a vez. Vence quem achar todas as suas. Em 2 ou 3, joguem contra o relógio.", "Si abren una equivocada, termina el turno. Gana quien encuentre todas las suyas. Con 2 o 3, jueguen contra el reloj."),
+    L("Open a wrong word and your turn ends. First to find all of theirs wins. With 2 or 3, race the clock.", "Uma palavra errada encerra a vez. Vence quem achar todas as suas. Com 2 ou 3 pessoas, joguem contra o relógio.", "Una palabra equivocada termina el turno. Gana quien encuentre todas las suyas. Con 2 o 3, jueguen contra el reloj."),
   ],
   options: [
     {
@@ -118,7 +118,7 @@ export default {
             { t: "title", text: L("Sit with your team", "Sente com o seu time", "Siéntate con tu equipo") },
             { t: "teams", items: s.teams.map((seats, i) => ({ name: TEAMS[i], seats, tint: i })) },
             { t: "note", text: L("The first clues come from **{a}** and **{b}**.", "Quem começa dando as dicas: **{a}** e **{b}**.", "Las primeras pistas las dan **{a}** y **{b}**.", { a: s.players[s.teams[0][0]].name, b: s.players[s.teams[1][0]].name }) },
-            { t: "buttons", items: [{ label: L("Let's go", "Vamos lá", "Vamos"), do: { type: "begin" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Mezclar equipos"), do: { type: "mix" }, kind: "quiet" }] },
+            { t: "buttons", items: [{ label: L("Start", "Começar", "Empezar"), do: { type: "begin" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Mezclar equipos"), do: { type: "mix" }, kind: "quiet" }] },
           ],
         };
       case "clue":
@@ -136,9 +136,9 @@ export default {
         const plays = seat == null || (!gives && s.teams[s.team].includes(seat));
         const by = seat == null ? {} : { by: seat };
         const values = range(s.size).filter((at) => !s.open.includes(at));
-        const hint = gives ? L("Poker face. Not a word.", "Cara de paisagem. Nem um pio.", "Cara de póker. Ni una palabra.")
+        const hint = gives ? L("Don't speak and don't react.", "Não fale e não reaja.", "No hables ni reacciones.")
           : !plays ? L("{t} is choosing.", "{t} está escolhendo.", "{t} está eligiendo.", { t: TEAMS[s.team] })
-            : s.last == null ? L("Tap a word to point at it.", "Toque numa palavra pra apontar.", "Toca una palabra para señalarla.") : L("That's one of yours!", "Essa era de vocês!", "¡Esa era de ustedes!");
+            : s.last == null ? L("Tap a word to point at it.", "Toque numa palavra para apontar.", "Toca una palabra para señalarla.") : L("That's one of yours!", "Essa era de vocês!", "¡Esa era de ustedes!");
         const buttons = !plays ? [] : [
           ...(s.aim != null ? [{ label: L("Open “{w}”", "Abrir “{w}”", "Abrir “{w}”", { w: s.words[s.aim] }), do: { type: "open", value: s.aim }, ...by, kind: "primary" }] : []),
           ...(s.last != null ? [{ label: L("Stop here", "Parar por aqui", "Parar aquí"), do: { type: "stop", value: s.last }, ...by, kind: s.aim == null ? "plain" : "quiet" }] : []),
@@ -160,7 +160,7 @@ export default {
         return {
           blocks: [
             { t: "fx", kind: "none" },
-            { t: "title", big: true, text: kind == null || kind === s.team ? L("Turn over", "Acabou a vez", "Se acabó el turno") : kind === FREE ? L("“{w}” is nobody's", "“{w}” não é de ninguém", "“{w}” no es de nadie", { w: word }) : solo(s) ? L("Oops. “{w}” was the clock's", "Ops. “{w}” era do relógio", "Uy. “{w}” era del reloj", { w: word }) : L("Oops. “{w}” belongs to {t}", "Ops. “{w}” é do {t}", "Uy. “{w}” es del {t}", { w: word, t: TEAMS[1 - s.team] }) },
+            { t: "title", big: true, text: kind == null || kind === s.team ? L("Turn over", "Acabou a vez", "Se acabó el turno") : kind === FREE ? L("“{w}” is nobody's", "“{w}” não é de ninguém", "“{w}” no es de nadie", { w: word }) : solo(s) ? L("“{w}” was the clock's", "“{w}” era do relógio", "“{w}” era del reloj", { w: word }) : L("“{w}” belongs to {t}", "“{w}” é do {t}", "“{w}” es del {t}", { w: word, t: TEAMS[1 - s.team] }) },
             ...(s.taken != null ? [{ t: "note", text: L("The clock takes “{w}”.", "O relógio leva “{w}”.", "El reloj se lleva “{w}”.", { w: s.words[s.taken] }) }] : []),
             field(s, givers(s).includes(seat)),
             count(s),
@@ -176,7 +176,7 @@ export default {
           blocks: [
             { t: "fx", kind: boom || lost ? "boom" : "confetti" },
             { t: "eyebrow", text: boom ? L("💣 “{w}” was the mine", "💣 “{w}” era a mina", "💣 “{w}” era la mina", { w: s.words[s.last] }) : lost ? L("The clock got there first", "O relógio chegou primeiro", "El reloj llegó primero") : L("Every word found", "Todas as palavras encontradas", "Todas las palabras encontradas") },
-            { t: "title", big: true, text: solo(s) ? (lost ? L("So close", "Foi por pouco", "Estuvo cerca") : L("You read minds", "Vocês leem mentes", "Ustedes leen la mente")) : L("{t} wins!", "{t} venceu!", "¡Ganó el {t}!", { t: TEAMS[s.winner] }) },
+            { t: "title", big: true, text: solo(s) ? (lost ? L("So close", "Foi por pouco", "Estuvo cerca") : L("Well played", "Muito bem", "Muy bien")) : L("{t} wins!", "{t} venceu!", "¡Ganó el {t}!", { t: TEAMS[s.winner] }) },
             field(s, true),
             wins(s),
             { t: "buttons", items: [{ label: L("New board", "Novo tabuleiro", "Nuevo tablero"), do: { type: "again" }, kind: "primary" }] },

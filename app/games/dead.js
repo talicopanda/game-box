@@ -18,7 +18,7 @@ const truth = (s) => ({ t: "secret", label: L("What really happened", "O que aco
 export default {
   id: "dead",
   name: L("Dead Ends", "Fim da Linha", "Sin salida"),
-  tagline: L("One person knows how a strange story ends that way. The rest solve it with yes-or-no questions.", "Uma pessoa sabe a explicação de uma história estranha. O resto descobre só com perguntas de sim ou não.", "Una persona sabe la explicación de una historia extraña. Los demás la descubren con preguntas de sí o no."),
+  tagline: L("One person knows how a strange story ends that way. The rest solve it with yes-or-no questions.", "Uma pessoa sabe a explicação de uma história estranha. Os outros a descobrem com perguntas de sim ou não.", "Una persona sabe la explicación de una historia extraña. Los demás la descubren con preguntas de sí o no."),
   min: 2,
   max: 12,
   best: [2, 8],
@@ -28,8 +28,8 @@ export default {
   content: "dead.json",
   how: [
     L("One person reads how a strange story ends, and secretly finds out what really happened.", "Uma pessoa lê como uma história estranha termina e descobre, em segredo, o que aconteceu de verdade.", "Una persona lee cómo termina una historia extraña y descubre en secreto qué pasó de verdad."),
-    L("Everyone else asks questions. The only answers are “yes”, “no” and “doesn't matter”.", "O resto faz perguntas. Só vale responder “sim”, “não” ou “não importa”.", "Los demás hacen preguntas. Solo se vale responder “sí”, “no” o “no importa”."),
-    L("Piece it together. If you hit a wall, ask for a clue.", "Vão juntando as peças. Se travarem, peçam uma dica.", "Vayan juntando las piezas. Si se quedan sin ideas, pidan una pista."),
+    L("Everyone else asks questions. The only answers are “yes”, “no” and “doesn't matter”.", "Os outros fazem perguntas. As respostas só podem ser “sim”, “não” ou “não importa”.", "Los demás hacen preguntas. Las respuestas solo pueden ser “sí”, “no” o “no importa”."),
+    L("Piece it together. If you get stuck, ask for a clue.", "Juntem as peças. Se precisarem, peçam uma dica.", "Junten las piezas. Si no avanzan, pidan una pista."),
   ],
   options: [
     { id: "levels", type: "levels", label: L("Difficulty", "Dificuldade", "Dificultad"), default: null },
@@ -76,11 +76,11 @@ export default {
             // Newest clue first: on a small phone the rest may be below the fold.
             ...(s.clues
               ? s.item.clues.slice(0, s.clues).reverse().map((text) => ({ t: "note", text }))
-              : [{ t: "text", text: L("Ask **{who}** anything. Only “yes”, “no” or “doesn't matter”.", "Perguntem o que quiserem pra **{who}**. Só vale “sim”, “não” ou “não importa”.", "Pregúntenle lo que quieran a **{who}**. Solo se vale “sí”, “no” o “no importa”.", { who }) }]),
+              : [{ t: "text", text: L("Ask **{who}** anything. Only “yes”, “no” or “doesn't matter”.", "Perguntem o que quiserem para **{who}**. As respostas: “sim”, “não” ou “não importa”.", "Pregúntenle lo que quieran a **{who}**. Las respuestas: “sí”, “no” o “no importa”.", { who }) }]),
             { t: "buttons", items: [
-              { label: L("They cracked it", "Descobriram", "Lo descubrieron"), do: { type: "solved", value: true }, by: s.teller, kind: "primary" },
+              { label: L("They solved it", "Descobriram", "Lo descubrieron"), do: { type: "solved", value: true }, by: s.teller, kind: "primary" },
               left
-                ? { label: L("Give a clue ({n} left)", "Dar uma dica (tem {n})", "Dar una pista (hay {n})", { n: left }), do: { type: "clue" }, by: s.teller, kind: "quiet" }
+                ? { label: L("Give a clue ({n} left)", "Dar uma dica (restam {n})", "Dar una pista (quedan {n})", { n: left }), do: { type: "clue" }, by: s.teller, kind: "quiet" }
                 : { label: L("We give up", "Desistimos", "Nos rendimos"), do: { type: "solved", value: false }, by: s.teller, kind: "quiet" },
             ] },
           ],
@@ -91,7 +91,7 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.won ? "confetti" : "boom" },
-            { t: "eyebrow", text: !s.won ? L("This one got away", "Essa escapou", "Esta se escapó") : s.clues ? L("Solved with a little help", "Resolvida com uma ajudinha", "Resuelta con un poco de ayuda") : L("Solved without a single clue", "Resolvida sem nenhuma dica", "Resuelta sin una sola pista") },
+            { t: "eyebrow", text: !s.won ? L("Not solved this time", "Ficou sem solução", "Quedó sin resolver") : s.clues ? L("Solved with a clue", "Resolvida com uma dica", "Resuelta con una pista") : L("Solved without a single clue", "Resolvida sem nenhuma dica", "Resuelta sin una sola pista") },
             { t: "card", label: L("What really happened", "O que aconteceu de verdade", "Lo que pasó de verdad"), text: s.item.twist, sub: s.item.solution, big: true },
             { t: "buttons", items: [{ label: L("Next story", "Próxima história", "Siguiente historia"), do: { type: "next" }, kind: "primary" }] },
           ],

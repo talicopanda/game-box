@@ -35,7 +35,7 @@ export default {
   how: [
     L("Hear the case: stolen fries, secret episodes, unforgivable texts.", "Ouçam o caso: batatas roubadas, episódios vistos às escondidas, mensagens imperdoáveis.", "Escuchen el caso: papas robadas, episodios vistos a escondidas, mensajes imperdonables."),
     L("Everyone votes guilty or not guilty in secret.", "Todo mundo vota em segredo: culpado ou inocente.", "Cada quien vota en secreto: culpable o inocente."),
-    L("If you disagree, court is in session. Make your case, then vote again if anyone wavers.", "Deu divergência? O tribunal entra em sessão. Argumentem e votem de novo se alguém balançar.", "¿No hay acuerdo? Se abre la sesión. Argumenten y voten otra vez si alguien duda."),
+    L("If you disagree, court is in session. Make your case, then vote again if anyone has changed their mind.", "Se houver divergência, o tribunal abre a sessão. Argumentem e votem de novo se alguém mudar de ideia.", "Si no hay acuerdo, se abre la sesión. Argumenten y voten otra vez si alguien cambia de opinión."),
   ],
   options: [{ id: "categories", type: "categories", label: L("Cases", "Casos", "Casos"), default: null }],
 
@@ -74,8 +74,8 @@ export default {
             { t: "fx", kind: split ? "boom" : "confetti" },
             { t: "eyebrow", text: s.item.title },
             { t: "title", big: true, text: split ? L("The court is divided", "O tribunal está dividido", "El tribunal está dividido") : guilty.length ? L("Guilty as charged", "Culpado. Sem recurso.", "Culpable. Sin apelación.") : L("Not guilty!", "Inocente!", "¡Inocente!") },
-            ...(split ? [teams(s)] : [{ t: "text", text: L("Unanimous. Suspiciously so.", "Decisão unânime. Muito suspeito.", "Decisión unánime. Qué sospechoso.") }]),
-            ...(s.earlier ? [{ t: "text", text: swayed.length ? L("{who} had a change of heart.", "Mudança de voto: {who}.", "Cambio de voto: {who}.", { who: names(s, swayed) }) : L("Nobody budged an inch.", "Ninguém cedeu um milímetro.", "Nadie cedió ni un milímetro.") }] : []),
+            ...(split ? [teams(s)] : [{ t: "text", text: L("A unanimous decision.", "Decisão unânime.", "Decisión unánime.") }]),
+            ...(s.earlier ? [{ t: "text", text: swayed.length ? L("{who} had a change of heart.", "Mudança de voto: {who}.", "Cambio de voto: {who}.", { who: names(s, swayed) }) : L("Nobody changed their vote.", "Ninguém mudou o voto.", "Nadie cambió su voto.") }] : []),
             { t: "buttons", items: split && !s.earlier ? [{ label: L("Court is in session", "Abrir a sessão", "Abrir la sesión"), do: { type: "debate" }, kind: "primary" }, nextButton("quiet")] : [nextButton()] },
           ],
         };
@@ -90,7 +90,7 @@ export default {
             teams(s),
             { t: "buttons", items: [
               { label: last ? L("Wrap up", "Encerrar", "Concluir") : L("Next", "Próxima", "Siguiente"), do: { type: "more" }, kind: "primary" },
-              ...(last ? [] : [{ label: L("Skip to the end", "Pular pro fim", "Saltar al final"), do: { type: "close" }, kind: "quiet" }]),
+              ...(last ? [] : [{ label: L("Skip to the end", "Pular para o fim", "Saltar al final"), do: { type: "close" }, kind: "quiet" }]),
             ] },
           ],
         };

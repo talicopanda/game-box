@@ -46,7 +46,7 @@ function settle(s) {
 export default {
   id: "laugh",
   name: L("Last Laugh", "Quem Ri por Último", "Quien ríe al último"),
-  tagline: L("Two people answer the same silly prompt in secret. Everyone else votes for the funnier one.", "Duas pessoas respondem a mesma pergunta boba em segredo. O resto vota na resposta mais engraçada.", "Dos personas responden en secreto la misma pregunta absurda. Los demás votan por la más graciosa."),
+  tagline: L("Two people answer the same silly prompt in secret. Everyone else votes for the funnier one.", "Duas pessoas respondem à mesma pergunta engraçada em segredo. Os outros votam na melhor resposta.", "Dos personas responden en secreto la misma pregunta absurda. Los demás votan por la más graciosa."),
   min: 3,
   max: 10,
   best: [4, 8],
@@ -56,12 +56,12 @@ export default {
   crowd: ["family", "new"],
   content: "laugh.json",
   how: [
-    L("You get two prompts. Write the funniest answer you can. Somebody else has the same one.", "Você recebe duas perguntas. Escreva a resposta mais engraçada que der. Outra pessoa recebeu a mesma.", "Recibes dos preguntas. Escribe la respuesta más graciosa que puedas. Alguien más tiene la misma."),
-    L("Both answers go up without names. Everyone else picks a favorite, and each vote is a point.", "As duas respostas aparecem sem nome. O resto escolhe a preferida, e cada voto vale um ponto.", "Las dos respuestas aparecen sin nombre. Los demás eligen su favorita, y cada voto es un punto."),
-    L("Every third round, the whole table answers the same prompt.", "A cada três rodadas, a mesa inteira responde a mesma pergunta.", "Cada tres rondas, toda la mesa responde la misma pregunta."),
+    L("You get two prompts. Write the funniest answer you can. Somebody else gets the same prompt.", "Você recebe duas perguntas. Escreva a resposta mais engraçada que puder. Outra pessoa recebe a mesma pergunta.", "Recibes dos preguntas. Escribe la respuesta más graciosa que puedas. Otra persona recibe la misma."),
+    L("Both answers are shown without names. Everyone else picks a favorite, and each vote is a point.", "As duas respostas aparecem sem nome. Os outros escolhem a preferida, e cada voto vale um ponto.", "Las dos respuestas aparecen sin nombre. Los demás eligen su favorita, y cada voto es un punto."),
+    L("Every third round, the whole table answers the same prompt.", "A cada três rodadas, a mesa inteira responde à mesma pergunta.", "Cada tres rondas, toda la mesa responde la misma pregunta."),
   ],
   options: [
-    aloudOption(L("No typing. Two people face off and say their answers to the table.", "Sem escrever. Duas pessoas se enfrentam e falam a resposta pra mesa.", "Sin escribir. Dos personas se enfrentan y dicen su respuesta a la mesa.")),
+    aloudOption(L("No typing. Two people face off and say their answers to the table.", "Sem escrever. Duas pessoas se enfrentam e dizem a resposta em voz alta.", "Sin escribir. Dos personas se enfrentan y dicen su respuesta a la mesa.")),
     voteOption,
   ],
   aloud: (s) => { if (["write", "stage"].includes(s.phase)) ask(s); },
@@ -74,7 +74,7 @@ export default {
 
   pending: (s) => (s.phase === "write" ? everyone(s).filter((seat) => jobs(s, seat).length) : votePending(s)),
   aside: (s) => (s.phase === "write"
-    ? [{ t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) }, { t: "title", text: L("Comedy takes time.", "Humor leva tempo.", "El humor toma su tiempo.") }]
+    ? [{ t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) }, { t: "title", text: L("Everyone is writing.", "As respostas estão sendo escritas.", "Están escribiendo las respuestas.") }]
     : [count(s), prompt(s), { t: "chips", big: true, items: duel(s).seats.map((seat) => duel(s).answers[seat]) }]),
 
   view(s, seat) {
@@ -84,7 +84,7 @@ export default {
         blocks: [
           count(s),
           prompt(s, false),
-          ...(s.phase === "hands" ? [{ t: "text", text: s.big ? L("Read them all out loud. On three, everyone shouts their favorite.", "Leiam todas em voz alta. No três, cada um grita a sua preferida.", "Léanlas todas en voz alta. A la cuenta de tres, cada quien grita su favorita.") : L("Read both out loud. On three, hold up one finger for the first or two for the second.", "Leiam as duas em voz alta. No três, mostrem um dedo pra primeira ou dois pra segunda.", "Lean las dos en voz alta. A la cuenta de tres, muestren un dedo por la primera o dos por la segunda.") }] : []),
+          ...(s.phase === "hands" ? [{ t: "text", text: s.big ? L("Read them all out loud. On three, everyone shouts their favorite.", "Leiam todas em voz alta. No três, cada um grita a sua preferida.", "Léanlas todas en voz alta. A la cuenta de tres, cada quien grita su favorita.") : L("Read both out loud. On three, hold up one finger for the first or two for the second.", "Leiam as duas em voz alta. No três, mostrem um dedo para a primeira ou dois para a segunda.", "Lean las dos en voz alta. A la cuenta de tres, muestren un dedo por la primera o dos por la segunda.") }] : []),
           voteBlock(s, seat, seats.map((who, value) => ({ value, label: answers[who] }))),
         ],
       };
@@ -96,9 +96,9 @@ export default {
         return {
           sub: `p${mine[0]}`,
           blocks: [
-            { t: "eyebrow", text: total > 1 ? L("Prompt {a} of {b}", "Pergunta {a} de {b}", "Pregunta {a} de {b}", { a: total - mine.length + 1, b: total }) : L("Everyone has this one", "Essa é pra todo mundo", "Esta es para todos") },
+            { t: "eyebrow", text: total > 1 ? L("Prompt {a} of {b}", "Pergunta {a} de {b}", "Pregunta {a} de {b}", { a: total - mine.length + 1, b: total }) : L("Everyone gets this one", "Esta é para todos", "Esta es para todos") },
             { t: "card", text: s.duels[mine[0]].item.prompt, big: true },
-            { t: "input", do: "joke", max: 60, placeholder: L("Your funniest answer", "Sua resposta mais engraçada", "Tu respuesta más graciosa"), confirm: L("Send it", "Mandar", "Enviar") },
+            { t: "input", do: "joke", max: 60, placeholder: L("Your funniest answer", "Sua resposta mais engraçada", "Tu respuesta más graciosa"), confirm: L("Send", "Enviar", "Enviar") },
           ],
         };
       }
@@ -109,7 +109,7 @@ export default {
             count(s),
             prompt(s),
             ...(s.big ? [] : [{ t: "pair", a: seats[0], b: seats[1], versus: true, link: L("vs.", "x", "vs.") }]),
-            { t: "text", text: s.big ? L("Ten seconds to think. Then everyone says an answer, one at a time.", "Dez segundos pra pensar. Depois, cada um fala a sua resposta.", "Diez segundos para pensar. Luego cada quien dice su respuesta.") : L("Ten seconds to think. {who} goes first.", "Dez segundos pra pensar. {who} começa.", "Diez segundos para pensar. Empieza {who}.", { who: s.players[seats[0]].name }) },
+            { t: "text", text: s.big ? L("Ten seconds to think. Then everyone says an answer, one at a time.", "Dez segundos para pensar. Depois, cada um fala a sua resposta.", "Diez segundos para pensar. Luego cada quien dice su respuesta.") : L("Ten seconds to think. {who} goes first.", "Dez segundos para pensar. {who} começa.", "Diez segundos para pensar. Empieza {who}.", { who: s.players[seats[0]].name }) },
             { t: "pick", do: "laughs", atLeast: 1, options: seatOptions(s, seats), hint: L("Who got the biggest laugh? In a tie, tap them all.", "De quem vocês riram mais? Se empatar, toquem em todos.", "¿Con quién se rieron más? Si hay empate, toquen a todos."), confirm: L("Lock it in", "Confirmar", "Confirmar") },
           ],
         };
@@ -123,7 +123,7 @@ export default {
           blocks: [
             { t: "fx", kind: "confetti" },
             { t: "crown", seats: won },
-            { t: "title", big: true, text: s.sweep ? L("{who} got every vote!", "{who} levou todos os votos!", "¡{who} se llevó todos los votos!", { who: names(s, won) }) : names(s, won) },
+            { t: "title", big: true, text: s.sweep ? L("{who} got every vote!", "{who} recebeu todos os votos!", "¡{who} se llevó todos los votos!", { who: names(s, won) }) : names(s, won) },
             { t: "card", text: duel(s).item.prompt },
             ...(s.said ? [] : [{ t: "answers", items: seats.map((who, i) => ({ seat: who, text: answers[who], points: s.tally[i].points })).sort((a, b) => b.points - a.points).map(({ seat: who, text }) => ({ seat: who, text })) }]),
             scoreBlock(s),

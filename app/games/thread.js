@@ -43,7 +43,7 @@ const scale = (s) => ({ t: "scale", title: s.item.theme, low: s.item.low, high: 
 export default {
   id: "thread",
   name: L("Common Thread", "Fio da Meada", "El hilo"),
-  tagline: L("Everyone gets a secret number. Hint at it using a theme, then line up from lowest to highest together.", "Cada um recebe um número secreto. Deem dicas dentro de um tema e se ordenem do menor pro maior.", "Cada quien recibe un número secreto. Den pistas sobre un tema y ordénense de menor a mayor."),
+  tagline: L("Everyone gets a secret number. Hint at it using a theme, then line up from lowest to highest together.", "Cada um recebe um número secreto. Deem dicas dentro de um tema e se ordenem do menor para o maior.", "Cada quien recibe un número secreto. Den pistas sobre un tema y ordénense de menor a mayor."),
   min: 2,
   max: 12,
   best: [3, 8],
@@ -54,8 +54,8 @@ export default {
   content: "thread.json",
   how: [
     L("Everyone gets a secret number from 1 to 100. The table gets a theme: “animals, from harmless to terrifying”.", "Cada um recebe um número secreto de 1 a 100. A mesa recebe um tema: “animais, de inofensivo a apavorante”.", "Cada quien recibe un número secreto del 1 al 100. La mesa, un tema: “animales, de inofensivo a aterrador”."),
-    L("Say something from the theme that matches your number. A 90 might be a hippo.", "Fale algo do tema que combine com o seu número. Um 90 pode ser um hipopótamo.", "Di algo del tema que vaya con tu número. Un 90 podría ser un hipopótamo."),
-    L("Talk it through and line everyone up from low to high. Every card out of order costs a life.", "Conversem e se ordenem do menor pro maior. Cada carta fora do lugar custa uma vida.", "Conversen y ordénense de menor a mayor. Cada carta fuera de lugar cuesta una vida."),
+    L("Say something from the theme that matches your number. A 90 might be a hippo.", "Diga algo do tema que combine com o seu número. Um 90 pode ser um hipopótamo.", "Di algo del tema que vaya con tu número. Un 90 podría ser un hipopótamo."),
+    L("Talk it through and line everyone up from low to high. Every card out of order costs a life.", "Conversem e se ordenem do menor para o maior. Cada carta fora do lugar custa uma vida.", "Conversen y ordénense de menor a mayor. Cada carta fuera de lugar cuesta una vida."),
   ],
   options: [{ id: "categories", type: "categories", label: L("Themes", "Temas", "Temas"), default: null }],
 
@@ -70,7 +70,7 @@ export default {
   secret: (s, seat) => (s.phase === "line" ? [{ t: "secret", label: L("Your number", "Seu número", "Tu número"), text: hand(s, seat).join("  ·  "), huge: true }] : null),
 
   finale: (s) => [
-    { t: "eyebrow", text: s.lives > 0 ? L("Still holding on", "O fio aguentou", "El hilo aguantó") : L("The thread snapped", "O fio arrebentou", "El hilo se rompió") },
+    { t: "eyebrow", text: s.lives > 0 ? L("The thread held", "O fio aguentou", "El hilo aguantó") : L("The thread snapped", "O fio arrebentou", "El hilo se rompió") },
     { t: "title", big: true, text: s.cleared === 1 ? L("1 perfect line", "1 fila perfeita", "1 fila perfecta") : L("{n} perfect lines", "{n} filas perfeitas", "{n} filas perfectas", { n: s.cleared }) },
     { t: "text", text: L("Rounds played together: {n}.", "Rodadas jogadas: {n}.", "Rondas jugadas: {n}.", { n: s.round }) },
   ],
@@ -80,7 +80,7 @@ export default {
     switch (s.phase) {
       case "theme":
         return {
-          blocks: [head, { t: "title", text: L("This round's scale", "A escala da vez", "La escala de esta ronda") }, scale(s), {
+          blocks: [head, { t: "title", text: L("This round's scale", "A escala desta rodada", "La escala de esta ronda") }, scale(s), {
             t: "buttons",
             items: [
               { label: L("Deal the numbers", "Distribuir os números", "Repartir los números"), do: { type: "deal" }, kind: "primary" },
@@ -93,8 +93,8 @@ export default {
         return {
           blocks: [
             scale(s),
-            { t: "secret", label: numbers.length > 1 ? L("Your numbers", "Seus números", "Tus números") : L("Your number", "Seu número", "Tu número"), text: numbers.join("  ·  "), huge: true, sub: L("Think of something from the theme that fits. Never say the number.", "Pense em algo do tema que combine. Nunca fale o número.", "Piensa en algo del tema que encaje. Nunca digas el número.") },
-            { t: "buttons", items: [{ label: L("I've got something", "Já sei o que dizer", "Ya sé qué decir"), do: { type: "seen" }, kind: "primary", peek: true }] },
+            { t: "secret", label: numbers.length > 1 ? L("Your numbers", "Seus números", "Tus números") : L("Your number", "Seu número", "Tu número"), text: numbers.join("  ·  "), huge: true, sub: L("Think of something from the theme that fits. Never say the number.", "Pense em algo do tema que combine. Nunca diga o número.", "Piensa en algo del tema que encaje. Nunca digas el número.") },
+            { t: "buttons", items: [{ label: L("I have my answer", "Já sei o que dizer", "Ya sé qué decir"), do: { type: "seen" }, kind: "primary", peek: true }] },
           ],
         };
       }
@@ -102,9 +102,9 @@ export default {
         return {
           blocks: [
             scale(s),
-            { t: "text", text: L("Say your answers out loud, debate, then drag everyone into order.", "Falem as respostas em voz alta, discutam e arrastem todo mundo pra ordem certa.", "Digan sus respuestas en voz alta, discutan y arrastren a cada quien a su lugar.") },
+            { t: "text", text: L("Say your answers out loud, debate, then drag everyone into order.", "Digam as respostas em voz alta, discutam e arrastem cada um para o seu lugar.", "Digan sus respuestas en voz alta, discutan y arrastren a cada quien a su lugar.") },
             { t: "order", do: "order", open: true, low: s.item.low, high: s.item.high, items: s.order.map((id) => { const card = s.cards.find((c) => c.id === id); return { id, seat: card.seat, note: cardNote(s, card) }; }) },
-            { t: "buttons", items: [{ label: L("That's our order", "Essa é a nossa ordem", "Este es nuestro orden"), do: { type: "lock" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("That's our order", "Esta é a nossa ordem", "Este es nuestro orden"), do: { type: "lock" }, kind: "primary" }] },
           ],
         };
       case "flip":
@@ -117,7 +117,7 @@ export default {
             head,
             ...(done
               ? [{ t: "fx", kind: perfect ? "confetti" : s.lives > 0 ? "none" : "boom" },
-                 { t: "title", big: true, text: perfect ? L("Perfect line!", "Fila perfeita!", "¡Fila perfecta!") : s.lives > 0 ? L("So close", "Foi por pouco", "Por poquito") : L("The thread snapped", "O fio arrebentou", "El hilo se rompió") }]
+                 { t: "title", big: true, text: perfect ? L("Perfect line!", "Fila perfeita!", "¡Fila perfecta!") : s.lives > 0 ? L("Almost", "Quase", "Casi") : L("The thread snapped", "O fio arrebentou", "El hilo se rompió") }]
               : [{ t: "title", text: L("Moment of truth", "Hora da verdade", "Hora de la verdad") }]),
             {
               t: "numbers",

@@ -12,7 +12,7 @@ function next(s) {
 export default {
   id: "campfire",
   name: L("Campfire", "Fogueira", "Fogata"),
-  tagline: L("Take turns answering conversation cards, from light to personal. No points, no winner.", "Cada um na sua vez responde uma carta de conversa, das leves às pessoais. Sem pontos, sem vencedor.", "Por turnos, respondan cartas para conversar, de lo ligero a lo personal. Sin puntos, sin ganador."),
+  tagline: L("Take turns answering conversation cards, from light to personal. No points, no winner.", "Um de cada vez, respondam cartas de conversa, das leves às pessoais. Sem pontos e sem vencedor.", "Por turnos, respondan cartas para conversar, de lo ligero a lo personal. Sin puntos, sin ganador."),
   min: 2,
   max: 16,
   best: [2, 8],
@@ -22,8 +22,8 @@ export default {
   content: "campfire.json",
   how: [
     L("Put the phone in the middle and read the card out loud.", "Coloquem o celular no meio e leiam a carta em voz alta.", "Dejen el celular en el centro y lean la carta en voz alta."),
-    L("The person named starts. Everyone else can answer too, or ask a follow-up.", "Quem aparecer na tela começa. O resto também pode responder ou perguntar mais.", "Empieza quien salga en la pantalla. Los demás también pueden responder o preguntar más."),
-    L("Some cards have a second layer. Tap “Go deeper” if you feel like it, or skip anything you want.", "Algumas cartas têm uma segunda camada. Toque em “Ir mais fundo” se der vontade, ou pule o que quiser.", "Algunas cartas tienen una segunda capa. Toca “Ir más a fondo” si tienen ganas, o salten lo que quieran."),
+    L("The person named starts. Everyone else can answer too, or ask a follow-up.", "Quem aparecer na tela começa. Os outros também podem responder ou perguntar mais.", "Empieza quien salga en la pantalla. Los demás también pueden responder o preguntar más."),
+    L("Some cards have a follow-up question. Tap “Go deeper” to see it. You can skip any card.", "Algumas cartas têm uma segunda pergunta. Toque em “Ir mais fundo” para ver. Vocês podem pular qualquer carta.", "Algunas cartas tienen una segunda pregunta. Toca “Ir más a fondo” para verla. Pueden saltar cualquier carta."),
   ],
   options: [{ id: "categories", type: "categories", label: L("Mood", "Clima", "Ambiente"), default: (n) => (n > 2 ? ["warm", "stories", "deep", "silly", "wild", "debate"] : null) }],
 

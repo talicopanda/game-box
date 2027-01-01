@@ -16,6 +16,8 @@ Add an entry when you decide something a later agent might undo by accident.
 | Common Thread counts the fewest misplaced cards | One card in the wrong place shouldn't cost several lives. |
 | Bet and Petty Court keep no score | From the original brief: the argument is the point. |
 | In Going Once, the challenger counts | They want the bidder to fail, so they won't be generous. The host can also press the buttons. |
+| The app's text is plain, the cards are not | The owner found the jokes and slang in rules, buttons and status lines tiring. Humor belongs in `content/`. See [VOICE.md](VOICE.md). |
+| Room screens don't name services or protocols | The owner asked for practical connection tips. Keep the brief privacy notice; technical details are in the README. |
 | Secret cards hide their far side with `visibility` | Chrome flattens 3D inside buttons, which once showed the impostor's colours on a closed card. `npm run cards` checks it. |
 | Difficulty ratings are a judgement | They came from the author, not from play. Change a `level` freely when real groups disagree; ids stay the same. |
 | Fibs refuses lies close to the truth | Otherwise the ballot shows the answer twice. |

@@ -21,8 +21,8 @@ function newRound(s, rng) {
 function card(s, seat) {
   const category = s.cats[s.item.category];
   return seat === s.fake
-    ? { t: "secret", tone: "bad", label: category, text: L("You're the fake", "Só você não sabe", "Solo tú no lo sabes"), sub: L("Everyone else knows what you're drawing. Add a line that looks confident.", "Todo mundo sabe o que é o desenho. Faça um traço com cara de quem também sabe.", "Los demás saben qué es el dibujo. Haz un trazo como si tú también lo supieras.") }
-    : { t: "secret", label: category, text: s.item.word, sub: L("Prove you know it without making it obvious to the fake.", "Mostre que você sabe, sem entregar pra quem está fingindo.", "Demuestra que lo sabes, sin ponérselo fácil a quien está fingiendo.") };
+    ? { t: "secret", tone: "bad", label: category, text: L("You're the fake", "Só você não sabe", "Solo tú no lo sabes"), sub: L("Everyone else knows what you're drawing. Add a line that looks confident.", "Todos os outros sabem o que é o desenho. Faça um traço como se você também soubesse.", "Los demás saben qué es el dibujo. Haz un trazo como si tú también lo supieras.") }
+    : { t: "secret", label: category, text: s.item.word, sub: L("Prove you know it without making it obvious to the fake.", "Mostre que você sabe, sem entregar para quem está fingindo.", "Demuestra que lo sabes, sin ponérselo fácil a quien está fingiendo.") };
 }
 
 function score(s) {
@@ -45,7 +45,7 @@ export default {
   content: "sketch.json",
   how: [
     L("Everyone knows what to draw, except one person, who only knows the category.", "Todo mundo sabe o que desenhar, menos uma pessoa, que só recebe a categoria.", "Todos saben qué dibujar, menos una persona, que solo recibe la categoría."),
-    L("Take turns adding a single line to the same drawing. Lift your finger and your turn is over.", "Um de cada vez, façam um único traço no mesmo desenho. Levantou o dedo, acabou a vez.", "Por turnos, agreguen un solo trazo al mismo dibujo. Si levantas el dedo, se acaba tu turno."),
+    L("Take turns adding a single line to the same drawing. Lift your finger and your turn is over.", "Um de cada vez, façam um único traço no mesmo desenho. Ao levantar o dedo, a vez termina.", "Por turnos, agreguen un solo trazo al mismo dibujo. Si levantas el dedo, se acaba tu turno."),
     L("Vote on who was faking. If you catch them, they can still win by naming the drawing.", "Votem em quem estava fingindo. Se acertarem, essa pessoa ainda ganha se disser o que era o desenho.", "Voten por quien estaba fingiendo. Si aciertan, esa persona aún gana si dice qué era el dibujo."),
   ],
   options: [
@@ -87,7 +87,7 @@ export default {
       case "talk":
         return {
           blocks: [
-            { t: "title", text: L("So. Who had no idea?", "E aí, quem não fazia a menor ideia?", "A ver, ¿quién no tenía ni idea?") },
+            { t: "title", text: L("Who didn't know?", "Quem não sabia?", "¿Quién no lo sabía?") },
             { t: "sketch", strokes: s.lines, players: true },
             { t: "order-line", seats: s.order },
             voteButtons(),
@@ -97,7 +97,7 @@ export default {
         return {
           tone: "color",
           blocks: [
-            { t: "eyebrow", text: L("Caught!", "Pegaram!", "¡Acertaron!") },
+            { t: "eyebrow", text: L("Caught!", "Descobriram!", "¡Lo descubrieron!") },
             { t: "title", big: true, text: L("{who} was faking it", "{who} estava fingindo", "{who} estaba fingiendo", { who: s.players[s.fake].name }) },
             { t: "sketch", strokes: s.lines, players: true, small: true },
             { t: "text", text: L("One last chance: what was everybody drawing? Say it out loud.", "Última chance: o que todo mundo estava desenhando? Fale em voz alta.", "Última oportunidad: ¿qué estaban dibujando los demás? Dilo en voz alta.") },

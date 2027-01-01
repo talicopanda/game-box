@@ -42,7 +42,7 @@ const question = (s, big = true) => ({ t: "card", text: s.item.prompt, big });
 export default {
   id: "ballpark",
   name: L("Ballpark", "Chutômetro", "A ojo"),
-  tagline: L("Guess the answer to a number question nobody knows, then bet on whose guess is closest.", "Chute a resposta de uma pergunta com número e depois aposte em quem chegou mais perto.", "Adivina la respuesta de una pregunta con números y luego apuesta por quién quedó más cerca."),
+  tagline: L("Guess the answer to a number question nobody knows, then bet on whose guess is closest.", "Dê um palpite para uma pergunta com número e depois aposte em quem chegou mais perto.", "Adivina la respuesta de una pregunta con números y luego apuesta por quién quedó más cerca."),
   min: 2,
   max: 12,
   best: [3, 10],
@@ -52,11 +52,11 @@ export default {
   crowd: ["family", "new"],
   content: "ballpark.json",
   how: [
-    L("Everyone secretly guesses the answer to a number question.", "Todo mundo chuta em segredo a resposta de uma pergunta com número.", "Cada quien responde en secreto una pregunta con números, a ojo."),
-    L("See all the guesses, then secretly bet on the one you trust most. It can be your own.", "Vejam todos os chutes e apostem em segredo no que parece melhor. Pode ser o seu.", "Vean todas las respuestas y apuesten en secreto por la que más les convenza. Puede ser la propia."),
-    L("The closest guess scores 2. Everyone who bet on it scores 1.", "O chute mais próximo vale 2. Quem apostou nele ganha 1.", "La respuesta más cercana suma 2. Quien apostó por ella suma 1."),
+    L("Everyone secretly guesses the answer to a number question.", "Cada um dá em segredo um palpite para uma pergunta com número.", "Cada quien da en secreto una respuesta aproximada a una pregunta con números."),
+    L("See all the guesses, then secretly bet on the one you trust most. It can be your own.", "Vejam todos os palpites e apostem em segredo no que parecer melhor. Pode ser o seu.", "Vean todas las respuestas y apuesten en secreto por la que más les convenza. Puede ser la propia."),
+    L("The closest guess scores 2. Everyone who bet on it scores 1.", "O palpite mais próximo vale 2. Quem apostou nele ganha 1.", "La respuesta más cercana suma 2. Quien apostó por ella suma 1."),
   ],
-  options: [aloudOption(L("No typing. Say your numbers, see the answer, tap who came closest.", "Sem escrever. Falem os números, vejam a resposta e toquem em quem chegou mais perto.", "Sin escribir. Digan sus números, vean la respuesta y toquen a quien quedó más cerca.")), { id: "backing", type: "toggle", when: (o) => !o.aloud, label: L("Bet on a guess", "Apostar num chute", "Apostar por una respuesta"), note: L("Turn it off for quicker rounds.", "Desligue pra ter rodadas mais rápidas.", "Desactívalo para tener rondas más rápidas."), default: (n) => n > 2 }],
+  options: [aloudOption(L("No typing. Say your numbers, see the answer, tap who came closest.", "Sem escrever. Falem os números, vejam a resposta e toquem em quem chegou mais perto.", "Sin escribir. Digan sus números, vean la respuesta y toquen a quien quedó más cerca.")), { id: "backing", type: "toggle", when: (o) => !o.aloud, label: L("Bet on a guess", "Apostar em um palpite", "Apostar por una respuesta"), note: L("Turn it off for quicker rounds.", "Desligue para rodadas mais rápidas.", "Desactívalo para tener rondas más rápidas."), default: (n) => n > 2 }],
   aloud: (s) => { if (["guess", "back", "say"].includes(s.phase)) ask(s); },
 
   setup({ players, options, deck }) {
@@ -75,7 +75,7 @@ export default {
           blocks: [
             { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
             question(s),
-            { t: "input", do: "guess", mode: "number", max: 11, placeholder: L("Your best guess", "Seu melhor chute", "Tu mejor intento"), confirm: L("Lock it in", "Confirmar", "Confirmar") },
+            { t: "input", do: "guess", mode: "number", max: 11, placeholder: L("Your best guess", "Seu melhor palpite", "Tu mejor intento"), confirm: L("Lock it in", "Confirmar", "Confirmar") },
           ],
         };
       case "say":
@@ -83,7 +83,7 @@ export default {
           blocks: [
             { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
             question(s),
-            { t: "text", text: L("Everyone picks a number in their head. Ready? Say them one at a time, and no copying.", "Cada um pensa num número. Pensaram? Falem um de cada vez, sem copiar.", "Cada quien piensa un número. ¿Listo? Díganlos por turnos, sin copiar.") },
+            { t: "text", text: L("Everyone thinks of a number. When you're ready, say them one at a time, without copying.", "Cada um pensa em um número. Quando todos estiverem prontos, falem um de cada vez, sem copiar.", "Cada quien piensa un número. Cuando estén listos, díganlos por turnos, sin copiar.") },
             { t: "buttons", items: [{ label: L("Show the answer", "Mostrar a resposta", "Mostrar la respuesta"), do: { type: "reveal" }, kind: "primary" }] },
           ],
         };
@@ -111,7 +111,7 @@ export default {
           blocks: [
             { t: "fx", kind: s.best.some((seat) => s.guesses[seat] === s.item.answer) ? "confetti" : "none" },
             { t: "card", label: s.item.prompt, text: shown(s.item.answer), big: true },
-            { t: "title", text: s.best.some((seat) => s.guesses[seat] === s.item.answer) ? L("{who} nailed it!", "Na mosca, {who}!", "¡Justo en el blanco, {who}!", { who: names(s, s.best) }) : L("{who} came closest", "Mais perto: {who}", "Más cerca: {who}", { who: names(s, s.best) }) },
+            { t: "title", text: s.best.some((seat) => s.guesses[seat] === s.item.answer) ? L("{who} got it exactly right!", "{who} acertou exatamente!", "¡{who} acertó exactamente!", { who: names(s, s.best) }) : L("{who} came closest", "Mais perto: {who}", "Más cerca: {who}", { who: names(s, s.best) }) },
             ...(s.said ? [] : [{ t: "answers", items: everyone(s).sort((a, b) => Math.abs(s.guesses[a] - s.item.answer) - Math.abs(s.guesses[b] - s.item.answer)).map((seat) => ({ seat, text: shown(s.guesses[seat]) })) }]),
             scoreBlock(s),
             { t: "buttons", items: [{ label: L("Next question", "Próxima pergunta", "Siguiente pregunta"), do: { type: "next" }, kind: "primary" }] },

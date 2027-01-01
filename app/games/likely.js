@@ -12,10 +12,10 @@ function newRound(s) {
 
 const FOLLOW_UPS = [
   L("{who}, any comment?", "{who}, alguma declaração?", "{who}, ¿algo que declarar?"),
-  L("{who}, has this already happened? Be honest.", "{who}, isso já aconteceu? Só a verdade.", "{who}, ¿esto ya pasó? La verdad, por favor."),
+  L("{who}, has this already happened? Be honest.", "{who}, isso já aconteceu? Diga a verdade.", "{who}, ¿esto ya pasó? Di la verdad."),
   L("Whoever knows {who} best: tell us why.", "Quem mais conhece {who} explica por quê.", "Quien mejor conozca a {who}, que explique por qué."),
   L("{who}, who deserved this crown more?", "{who}, quem merecia mais essa coroa?", "{who}, ¿quién merecía más esta corona?"),
-  L("{who}, ten seconds for your defense. Go.", "{who}, dez segundos de defesa. Valendo.", "{who}, diez segundos para la defensa. Ya."),
+  L("{who}, you have ten seconds to defend yourself.", "{who}, você tem dez segundos para se defender.", "{who}, tienes diez segundos para defenderte."),
 ];
 
 const prompt = (s) => ({ t: "card", label: L("Who's most likely to…?", "Quem aqui é mais capaz de…?", "¿Quién es más capaz de…?"), text: s.item.prompt, big: true });
@@ -23,7 +23,7 @@ const prompt = (s) => ({ t: "card", label: L("Who's most likely to…?", "Quem a
 export default {
   id: "likely",
   name: L("Most Likely To", "É a Sua Cara", "¿Quién de nosotros?"),
-  tagline: L("“Who's most likely to…?” Everyone points or votes in secret, and the winner explains themselves.", "“Quem aqui é mais capaz de…?” Todo mundo aponta ou vota, e quem ganhar que se explique.", "“¿Quién es más capaz de…?” Todos señalan o votan, y quien gane da explicaciones."),
+  tagline: L("“Who's most likely to…?” Everyone points or votes in secret, and the winner has to explain.", "“Quem aqui é mais capaz de…?” Todos apontam ou votam em segredo, e quem ganhar se explica.", "“¿Quién es más capaz de…?” Todos señalan o votan en secreto, y quien gane da explicaciones."),
   min: 3,
   max: 16,
   best: [4, 16],
@@ -33,14 +33,14 @@ export default {
   content: "likely.json",
   how: [
     L("Read the prompt. Everyone picks the person it fits best.", "Leiam a frase e escolham a pessoa que mais combina com ela.", "Lean la frase y elijan a la persona a la que mejor le queda."),
-    L("Whoever gets the most votes takes the crown and has to answer for it.", "Quem tiver mais votos leva a coroa e tem que se explicar.", "Quien reciba más votos se lleva la corona y tiene que dar explicaciones."),
-    L("Keep going until friendships are tested.", "Continuem até a amizade balançar.", "Sigan hasta poner a prueba la amistad."),
+    L("Whoever gets the most votes takes the crown and has to explain why.", "Quem tiver mais votos leva a coroa e precisa se explicar.", "Quien reciba más votos se lleva la corona y tiene que dar explicaciones."),
+    L("Play as many rounds as you like.", "Joguem quantas rodadas quiserem.", "Jueguen todas las rondas que quieran."),
   ],
   options: [
     {
       id: "mode", label: L("How to vote", "Como votar", "Cómo votar"), default: (n, room) => (room ? "secret" : "point"),
       values: [
-        { value: "point", label: L("Point", "Apontar", "Señalar"), note: L("Fast. Everyone points on three.", "Rápido. No três, todo mundo aponta.", "Rápido. A la cuenta de tres, todos señalan.") },
+        { value: "point", label: L("Point", "Apontar", "Señalar"), note: L("Fast. Everyone points on three.", "Rápido. No três, todos apontam.", "Rápido. A la cuenta de tres, todos señalan.") },
         { value: "secret", label: L("Secret", "Em segredo", "En secreto"), note: L("Everyone votes privately, then you see who picked who.", "Cada um vota em segredo. Depois vocês veem quem votou em quem.", "Cada quien vota en secreto. Después ven quién votó por quién.") },
       ],
     },
@@ -64,9 +64,9 @@ export default {
         return {
           blocks: [
             prompt(s),
-            { t: "text", text: L("3, 2, 1… point! Then tap whoever got the most fingers.", "3, 2, 1… aponta! Depois toquem em quem recebeu mais dedos.", "3, 2, 1… ¡señalen! Luego toquen a quien recibió más dedos.") },
+            { t: "text", text: L("3, 2, 1… point! Then tap whoever got the most fingers.", "3, 2, 1… apontem! Depois toquem em quem recebeu mais dedos.", "3, 2, 1… ¡señalen! Luego toquen a quien recibió más dedos.") },
             { t: "pick", do: "crown", options: seatOptions(s, everyone(s)), confirm: L("Crown them", "Coroar", "Coronar") },
-            { t: "buttons", items: [{ label: L("Skip this one", "Pular essa", "Saltar esta"), do: { type: "next" }, kind: "quiet" }] },
+            { t: "buttons", items: [{ label: L("Skip this one", "Pular esta", "Saltar esta"), do: { type: "next" }, kind: "quiet" }] },
           ],
         };
       case "result":

@@ -47,7 +47,7 @@ function settle(s, yes) {
 export default {
   id: "half",
   name: L("Fifty-Fifty", "Meio a Meio", "Mitad y mitad"),
-  tagline: L("Finish a strange offer so that half the table says yes and half says no. Then hear them argue.", "Complete uma proposta estranha pra metade da mesa topar e a outra metade não. Depois, ouça a discussão.", "Completa una oferta rara para que la mitad diga que sí y la otra que no. Luego escucha la discusión."),
+  tagline: L("Finish a strange offer so that half the table says yes and half says no. Then hear them argue.", "Complete uma proposta estranha para que metade da mesa diga sim e metade diga não. Depois, ouça a discussão.", "Completa una oferta rara para que la mitad diga que sí y la otra que no. Luego escucha la discusión."),
   min: 3,
   max: 12,
   best: [5, 10],
@@ -57,9 +57,9 @@ export default {
   crowd: ["family", "new"],
   content: "half.json",
   how: [
-    L("You get an offer with a gap, like “You can fly, but only ____”. Fill it in.", "Você recebe uma proposta com uma lacuna, tipo “Você pode voar, mas só ____”. Complete.", "Recibes una oferta con un hueco, como “Puedes volar, pero solo ____”. Complétala."),
-    L("Everyone else secretly answers yes or no.", "O resto responde sim ou não em segredo.", "Los demás responden sí o no en secreto."),
-    L("An even split is 3 points, any split at all is 1. If everybody agrees, nothing.", "Dividir a mesa bem no meio vale 3 pontos. Só dividir vale 1. Se todo mundo concordar, nada.", "Dividir la mesa justo a la mitad vale 3 puntos. Dividirla, 1. Si todos están de acuerdo, nada."),
+    L("You get an offer with a gap, like “You can fly, but only ____”. Fill it in.", "Você recebe uma proposta com uma lacuna, como “Você pode voar, mas só ____”. Complete.", "Recibes una oferta con un hueco, como “Puedes volar, pero solo ____”. Complétala."),
+    L("Everyone else secretly answers yes or no.", "Os outros respondem sim ou não em segredo.", "Los demás responden sí o no en secreto."),
+    L("An even split is 3 points, any split at all is 1. If everybody agrees, nothing.", "Dividir a mesa bem no meio vale 3 pontos. Dividir de qualquer outra forma vale 1. Se todos concordarem, nada.", "Dividir la mesa justo a la mitad vale 3 puntos. Dividirla, 1. Si todos están de acuerdo, nada."),
   ],
   options: [
     aloudOption(L("No typing. Say your ending, and everyone votes with their thumbs.", "Sem escrever. Fale o seu final, e todo mundo vota com o polegar.", "Sin escribir. Di tu final, y todos votan con el pulgar.")),
@@ -87,7 +87,7 @@ export default {
       case "write":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Half should say yes, half no", "Metade tem que topar, metade não", "Que la mitad diga sí y la otra no") },
+            { t: "eyebrow", text: L("Half should say yes, half no", "Metade deve dizer sim, metade não", "Que la mitad diga sí y la otra no") },
             { t: "card", text: s.items[seat].prompt, big: true },
             { t: "input", do: "end", max: 60, placeholder: L("What goes in the gap", "O que entra na lacuna", "Lo que va en el hueco"), confirm: L("Ask them", "Perguntar", "Preguntar") },
           ],
@@ -98,8 +98,8 @@ export default {
           blocks: [
             { t: "eyebrow", text: L("{who}, fill the gap out loud", "{who}, complete em voz alta", "{who}, complétala en voz alta", { who: s.players[author(s)].name }) },
             dilemma(s),
-            { t: "text", text: L("Everyone else: on three, thumbs up for yes or down for no.", "O resto: no três, polegar pra cima se sim, pra baixo se não.", "Los demás: a la cuenta de tres, pulgar arriba si es sí, abajo si es no.") },
-            { t: "pick", do: "thumbs", instant: true, hint: L("How many thumbs up?", "Quantos polegares pra cima?", "¿Cuántos pulgares arriba?"), options: range(n + 1).map((i) => ({ value: i, label: L(`${i}`, `${i}`, `${i}`) })) },
+            { t: "text", text: L("Everyone else: on three, thumbs up for yes or down for no.", "Os outros: no três, polegar para cima se for sim, para baixo se for não.", "Los demás: a la cuenta de tres, pulgar arriba si es sí, abajo si es no.") },
+            { t: "pick", do: "thumbs", instant: true, hint: L("How many thumbs up?", "Quantos polegares para cima?", "¿Cuántos pulgares arriba?"), options: range(n + 1).map((i) => ({ value: i, label: L(`${i}`, `${i}`, `${i}`) })) },
           ],
         };
       }
@@ -114,7 +114,7 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.even ? "confetti" : "none" },
-            { t: "title", big: true, text: s.even ? L("Split down the middle!", "Dividiu bem no meio!", "¡Justo a la mitad!") : split ? L("Split, but not evenly", "Dividiu, mas torto", "Dividida, pero chueca") : s.yes ? L("Everybody says yes", "Todo mundo topou", "Todos dijeron que sí") : L("Everybody says no", "Ninguém topou", "Todos dijeron que no") },
+            { t: "title", big: true, text: s.even ? L("Split down the middle!", "Dividiu bem no meio!", "¡Justo a la mitad!") : split ? L("Split, but not evenly", "Dividiu, mas não por igual", "Dividida, pero no por igual") : s.yes ? L("Everybody says yes", "Todos disseram sim", "Todos dijeron que sí") : L("Everybody says no", "Todos disseram não", "Todos dijeron que no") },
             dilemma(s, false),
             ...(s.said ? [{ t: "split", label: L("Thumbs", "Polegares", "Pulgares"), a: s.yes, b: n - s.yes, la: YES, lb: NO }] : [{ t: "sides", a: { label: YES, seats: side("yes"), kind: "good" }, b: { label: NO, seats: side("no"), kind: "bad" } }]),
             ...(split ? [{ t: "text", text: L("The smaller side explains first.", "O lado menor se explica primeiro.", "El lado con menos votos explica primero.") }] : []),

@@ -78,7 +78,7 @@ function App() {
   useEffect(() => { keepAwake(awake); }, [awake]);
   usePaint(`${path.join("/")}${kind}`);
   return html`${screen}${crew && html`<${CrewSheet} onClose=${() => setCrew(false)} />`}${feedback.about && html`<${FeedbackSheet} />`}
-    ${update && page !== "play" && !guest && html`<button class="update" onClick=${update}>${_("There's something new in the box. Tap to refresh.", "Tem novidade na caixa. Toque pra atualizar.", "Hay novedades en la caja. Toca para actualizar.")}</button>`}`;
+    ${update && page !== "play" && !guest && html`<button class="update" onClick=${update}>${_("A new version is available. Tap to update.", "Há uma nova versão disponível. Toque para atualizar.", "Hay una nueva versión disponible. Toca para actualizar.")}</button>`}`;
 }
 
 setPref("lang", prefs.lang);

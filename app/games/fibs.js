@@ -66,7 +66,7 @@ const fact = (s, big = true) => ({ t: "card", text: s.item.fact, big });
 export default {
   id: "fibs",
   name: L("Fibs", "Lorota", "Puras mentiras"),
-  tagline: L("A weird true fact has a blank. Write a fake answer, then find the real one among everyone's lies.", "Um fato real e bizarro tem uma lacuna. Invente uma resposta e ache a verdadeira no meio das mentiras.", "A un dato real y absurdo le falta una parte. Inventa una respuesta y encuentra la verdadera."),
+  tagline: L("A strange true fact has a blank. Write a fake answer, then find the real one among everyone's lies.", "Um fato real e curioso tem uma lacuna. Invente uma resposta e encontre a verdadeira entre as mentiras.", "A un dato real y curioso le falta una parte. Inventa una respuesta y encuentra la verdadera."),
   min: 2,
   max: 10,
   best: [3, 8],
@@ -77,8 +77,8 @@ export default {
   content: "fibs.json",
   how: [
     L("You get a strange but true fact with a piece missing.", "Aparece um fato estranho, mas verdadeiro, com um pedaço faltando.", "Sale un dato raro pero real, con una parte en blanco."),
-    L("Everyone secretly invents an answer that could pass for real.", "Todo mundo inventa em segredo uma resposta que pareça verdade.", "Cada quien inventa en secreto una respuesta que podría ser verdad."),
-    L("Find the truth for 2 points. Win 1 more for everyone who falls for your lie.", "Achar a verdade vale 2 pontos. Cada pessoa que cair na sua mentira vale mais 1.", "Encontrar la verdad vale 2 puntos. Cada persona que crea tu mentira te da 1 más."),
+    L("Everyone secretly invents an answer that could pass for real.", "Cada um inventa em segredo uma resposta que pareça verdadeira.", "Cada quien inventa en secreto una respuesta que podría ser verdad."),
+    L("Find the truth for 2 points. Win 1 more for everyone who falls for your lie.", "Encontrar a verdade vale 2 pontos. Cada pessoa que acreditar na sua mentira vale mais 1.", "Encontrar la verdad vale 2 puntos. Cada persona que crea tu mentira te da 1 más."),
   ],
   options: [aloudOption(L("No typing. One person sees the truth and reads it out, mixed with two lies.", "Sem escrever. Uma pessoa vê a verdade e lê em voz alta, misturada com duas mentiras.", "Sin escribir. Una persona ve la verdad y la lee en voz alta, mezclada con dos mentiras."))],
   aloud: (s) => { if (["write", "vote", "read"].includes(s.phase)) ask(s); },
@@ -105,8 +105,8 @@ export default {
           blocks: [
             { t: "eyebrow", text: L("True story. Fill in the blank with a lie.", "É tudo verdade. Complete com uma mentira.", "Es un dato real. Complétalo con una mentira.") },
             fact(s),
-            ...(again ? [{ t: "note", text: L("Too close to the truth! Keep it to yourself and invent something else.", "Perto demais da verdade! Guarde segredo e invente outra coisa.", "¡Demasiado cerca de la verdad! Guarda el secreto e inventa otra cosa.") }] : []),
-            { t: "input", do: "lie", max: 40, placeholder: L("Something that fits the blank", "Algo que caiba na lacuna", "Algo que quepa en el hueco"), confirm: L("Sounds true to me", "Parece verdade", "Suena a verdad") },
+            ...(again ? [{ t: "note", text: L("That's too close to the truth. Keep it secret and invent something else.", "Está perto demais da verdade. Guarde segredo e invente outra coisa.", "Está demasiado cerca de la verdad. Guarda el secreto e inventa otra cosa.") }] : []),
+            { t: "input", do: "lie", max: 40, placeholder: L("Something that fits the blank", "Algo que caiba na lacuna", "Algo que quepa en el hueco"), confirm: L("Send", "Enviar", "Enviar") },
           ],
         };
       }
@@ -126,7 +126,7 @@ export default {
         return {
           blocks: [
             { t: "card", label: s.item.fact, text: tidyPair(s.item.truth), big: true },
-            { t: "pick", do: "found", atLeast: 1, hint: L("Who picked the truth?", "Quem escolheu a verdade?", "¿Quién eligió la verdad?"), options: seatOptions(s, listeners(s)), confirm: L("2 points each", "2 pontos pra cada", "2 puntos para cada quien") },
+            { t: "pick", do: "found", atLeast: 1, hint: L("Who picked the truth?", "Quem escolheu a verdade?", "¿Quién eligió la verdad?"), options: seatOptions(s, listeners(s)), confirm: L("2 points each", "2 pontos para cada", "2 puntos para cada quien") },
             { t: "buttons", items: [{ label: L("{who} fooled everyone", "{who} enganou todo mundo", "{who} engañó a todos", { who: s.players[s.reader].name }), do: { type: "nobody" }, kind: "quiet" }] },
           ],
         };
@@ -151,7 +151,7 @@ export default {
           blocks: [
             { t: "fx", kind: wise.length ? "confetti" : "boom" },
             { t: "card", label: s.item.fact, text: tidyPair(s.item.truth), big: true },
-            { t: "text", text: wise.length ? L("Spotted by:", "Quem descobriu:", "Quién la descubrió:") : L("Nobody spotted it. Beautiful lying.", "Ninguém descobriu. Vocês mentem lindamente.", "Nadie la descubrió. Qué bonito mienten.") },
+            { t: "text", text: wise.length ? L("Spotted by:", "Quem descobriu:", "Quién la descubrió:") : L("Nobody spotted it.", "Ninguém descobriu.", "Nadie la descubrió.") },
             ...(wise.length ? [{ t: "people", items: wise.map((other) => ({ seat: other })) }] : []),
             ...(s.said ? [] : [{ t: "bars", items: lies.sort((a, b) => b.voters.length - a.voters.length).map((entry) => ({ label: L("{lie} ({who})", "{lie} ({who})", "{lie} ({who})", { lie: entry.label, who: author(entry) }), voters: entry.voters, count: entry.voters.length })) }]),
             scoreBlock(s),

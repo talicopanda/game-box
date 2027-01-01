@@ -22,8 +22,8 @@ export const votePending = (s) => (s.phase === "vote" ? missing(s.votes, s.voter
 
 // On a shared screen with few entries, numbers let people vote with their fingers.
 export const voteBlock = (s, seat, options) => (s.phase === "vote"
-  ? { t: "pick", do: "vote", layout: "list", options: options.filter(({ value }) => s.makers[value] !== seat), confirm: L("This one", "Essa aqui", "Esta") }
-  : { t: "pick", do: "winner", layout: "list", atLeast: 1, options, hint: L("Tap the winner. In a tie, tap them all.", "Toquem em quem ganhou. Se empatar, toquem em todos.", "Toquen a quien ganó. Si hay empate, toquen a todos."), confirm: L("Lock it in", "Confirmar", "Confirmar") });
+  ? { t: "pick", do: "vote", layout: "list", options: options.filter(({ value }) => s.makers[value] !== seat), confirm: L("This one", "Esta", "Esta") }
+  : { t: "pick", do: "winner", layout: "list", atLeast: 1, options, hint: L("Tap the winner. In a tie, tap them all.", "Toquem em quem ganhou. Em caso de empate, toquem em todos.", "Toquen a quien ganó. Si hay empate, toquen a todos."), confirm: L("Lock it in", "Confirmar", "Confirmar") });
 
 // Fills `s.tally[i] = { points, voters }` and calls `done` once the vote is settled.
 export function voteAct(s, action, seat, done) {

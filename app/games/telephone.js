@@ -42,14 +42,14 @@ export default {
   content: "sketch.json",
   how: [
     L("Someone writes a phrase. The next person draws it, seeing only the phrase.", "Alguém escreve uma frase. A próxima pessoa desenha, vendo só a frase.", "Alguien escribe una frase. La siguiente persona la dibuja, viendo solo la frase."),
-    L("The next one sees only the drawing and writes what it is. Then someone draws that, and so on.", "Outra pessoa vê só o desenho e escreve o que acha que é. Aí alguém desenha isso, e por aí vai.", "Otra persona ve solo el dibujo y escribe qué cree que es. Luego alguien dibuja eso, y así siguen."),
-    L("At the end, go through it together and find out who ruined it.", "No fim, vejam tudo juntos e descubram quem estragou a frase.", "Al final, vean todo juntos y descubran quién arruinó la frase."),
+    L("The next one sees only the drawing and writes what it is. Then someone draws that, and so on.", "A seguinte vê só o desenho e escreve o que acha que é. Depois alguém desenha isso, e assim por diante.", "Otra persona ve solo el dibujo y escribe qué cree que es. Luego alguien dibuja eso, y así sucesivamente."),
+    L("At the end, go through it together and find out where it changed.", "No fim, vejam tudo juntos e descubram onde a frase mudou.", "Al final, vean todo juntos y descubran dónde cambió la frase."),
   ],
   options: [{
     id: "style", label: L("How to play", "Como jogar", "Cómo jugar"), default: (n, room) => (room ? "all" : "one"),
     values: [
       { value: "one", label: L("One phrase", "Uma frase", "Una frase"), note: L("It goes around the table once. Best on one phone.", "Dá uma volta na mesa. Ideal com um celular só.", "Da una vuelta a la mesa. Ideal con un solo celular.") },
-      { value: "all", label: L("Everyone at once", "Todo mundo junto", "Todos a la vez"), note: L("Everyone starts their own. Best with a phone each.", "Cada um começa a sua. Ideal com um celular por pessoa.", "Cada quien empieza la suya. Ideal con un celular por persona.") },
+      { value: "all", label: L("Everyone at once", "Todos ao mesmo tempo", "Todos a la vez"), note: L("Everyone starts their own. Best with a phone each.", "Cada um começa a sua. Ideal com um celular por pessoa.", "Cada quien empieza la suya. Ideal con un celular por persona.") },
     ],
   }],
 
@@ -62,13 +62,13 @@ export default {
   pending: (s) => (s.phase === "work" ? missing(s.done, holders(s)) : []),
   aside: (s) => [
     { t: "eyebrow", text: L("Step {a} of {b}", "Etapa {a} de {b}", "Paso {a} de {b}", { a: s.turn + 1, b: s.size }) },
-    { t: "title", text: s.turn === 0 ? L("Somebody is writing something.", "Tem alguém escrevendo.", "Alguien está escribiendo algo.") : s.turn % 2 ? L("Art is happening.", "Arte em andamento.", "Arte en proceso.") : L("Somebody is squinting at a drawing.", "Alguém está tentando decifrar um desenho.", "Alguien intenta descifrar un dibujo.") },
+    { t: "title", text: s.turn === 0 ? L("Somebody is writing something.", "Alguém está escrevendo.", "Alguien está escribiendo.") : s.turn % 2 ? L("Somebody is drawing.", "Alguém está desenhando.", "Alguien está dibujando.") : L("Somebody is describing a drawing.", "Alguém está descrevendo um desenho.", "Alguien está describiendo un dibujo.") },
   ],
 
   finale: (s) => [
     { t: "eyebrow", text: L("From start to finish", "Do começo ao fim", "De principio a fin") },
     { t: "path", items: s.books.filter((book) => book.entries.length === s.size).map((book) => L("{a} → {b}", "{a} → {b}", "{a} → {b}", { a: book.entries[0].text, b: lastText(book) })) },
-    { t: "title", text: L("Nobody is to blame. Everybody is.", "A culpa não é de ninguém. É de todo mundo.", "La culpa no es de nadie. Es de todos.") },
+    { t: "title", text: L("That's how each phrase changed.", "Foi assim que cada frase mudou.", "Así cambió cada frase.") },
   ],
 
   view(s, seat) {
@@ -80,9 +80,9 @@ export default {
         return {
           blocks: [
             eyebrow,
-            { t: "title", text: L("Write something fun to draw", "Escreva algo divertido pra desenhar", "Escribe algo divertido para dibujar") },
-            { t: "text", text: L("The stranger, the better. “A shark on a first date” beats “a shark”.", "Quanto mais estranho, melhor. “Um tubarão no primeiro encontro” ganha de “um tubarão”.", "Cuanto más raro, mejor. “Un tiburón en su primera cita” le gana a “un tiburón”.") },
-            { t: "input", do: "write", max: 60, placeholder: L("A penguin late for work", "Um pinguim atrasado pro trabalho", "Un pingüino que llega tarde al trabajo"), hints: s.ideas[seat], confirm: L("Pass it on", "Passar adiante", "Pasarlo") },
+            { t: "title", text: L("Write something fun to draw", "Escreva algo divertido para desenhar", "Escribe algo divertido para dibujar") },
+            { t: "text", text: L("The stranger, the better. “A shark on a first date” is better than “a shark”.", "Quanto mais estranho, melhor. “Um tubarão no primeiro encontro” é melhor que “um tubarão”.", "Cuanto más raro, mejor. “Un tiburón en su primera cita” es mejor que “un tiburón”.") },
+            { t: "input", do: "write", max: 60, placeholder: L("A penguin late for work", "Um pinguim atrasado para o trabalho", "Un pingüino que llega tarde al trabajo"), hints: s.ideas[seat], confirm: L("Pass it on", "Passar adiante", "Pasarlo") },
           ],
         };
       }
@@ -93,7 +93,7 @@ export default {
         blocks: [
           eyebrow,
           { t: "sketch", strokes: previous.strokes },
-          { t: "input", do: "write", max: 60, placeholder: L("What on earth is this?", "O que é isso, gente?", "¿Qué se supone que es esto?"), confirm: L("Pass it on", "Passar adiante", "Pasarlo") },
+          { t: "input", do: "write", max: 60, placeholder: L("What is this?", "O que é isso?", "¿Qué es esto?"), confirm: L("Pass it on", "Passar adiante", "Pasarlo") },
         ],
       };
     }

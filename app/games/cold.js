@@ -69,7 +69,7 @@ export default {
           blocks: [
             { t: "eyebrow", text: L("Your evidence, {who}", "Suas provas, {who}", "Tus pruebas, {who}", { who: s.players[seat].name }) },
             ...file(s, seat),
-            { t: "note", text: L("Describe it all, but don't show it. You can look again later.", "Conte tudo, mas sem mostrar. Dá pra ver de novo depois.", "Cuéntalo todo, pero sin mostrarlo. Puedes volver a verlo después.") },
+            { t: "note", text: L("Describe it all, but don't show it. You can look again later.", "Conte tudo, mas sem mostrar. Você pode ver de novo depois.", "Cuéntalo todo, pero sin mostrarlo. Puedes volver a verlo después.") },
             { t: "buttons", items: [{ label: L("Got it", "Entendi", "Entendido"), do: { type: "seen" }, kind: "primary" }] },
           ],
         };
@@ -81,7 +81,7 @@ export default {
             ...(s.out.length ? [{ t: "note", text: L("It wasn't **{who}**. Think again.", "Não foi **{who}**. Pensem de novo.", "No fue **{who}**. Piénsenlo otra vez.", { who: item.suspects[s.out.at(-1)].name }) }] : []),
             ...(s.hinted ? [{ t: "note", text: item.hint }] : []),
             { t: "pick", do: "accuse", layout: "list", options: item.suspects.map((one, value) => ({ value, label: one.name, sub: one.about })).filter(({ value }) => !s.out.includes(value)), confirm: L("We accuse", "Acusar", "Acusar") },
-            ...(s.hinted ? [] : [{ t: "buttons", items: [{ label: L("We're stuck, give us a hint", "Travamos, queremos uma dica", "Nos trabamos, danos una pista"), do: { type: "hint" }, kind: "quiet" }] }]),
+            ...(s.hinted ? [] : [{ t: "buttons", items: [{ label: L("Ask for a hint", "Pedir uma dica", "Pedir una pista"), do: { type: "hint" }, kind: "quiet" }] }]),
             { t: "rules", title: L("The case again", "Rever o caso", "Ver el caso otra vez"), items: [item.scene] },
           ],
         };
@@ -90,7 +90,7 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.won ? "confetti" : "boom" },
-            { t: "eyebrow", text: !s.won ? L("They got away with it", "Dessa vez, escapou", "Esta vez se escapó") : s.out.length ? L("Got there in the end", "Demorou, mas foi", "Costó, pero salió") : s.hinted ? L("Solved with a little help", "Resolvido com uma ajudinha", "Resuelto con un poco de ayuda") : L("Flawless detective work", "Trabalho impecável", "Trabajo impecable") },
+            { t: "eyebrow", text: !s.won ? L("They got away with it", "O culpado escapou", "El culpable escapó") : s.out.length ? L("Solved on the second try", "Resolvido na segunda tentativa", "Resuelto al segundo intento") : s.hinted ? L("Solved with a hint", "Resolvido com uma dica", "Resuelto con una pista") : L("Flawless detective work", "Trabalho impecável", "Trabajo impecable") },
             { t: "title", big: true, text: item.suspects[item.culprit].name },
             { t: "card", label: L("What happened", "O que aconteceu", "Qué pasó"), text: item.solution },
             { t: "buttons", items: [{ label: L("Next case", "Próximo caso", "Siguiente caso"), do: { type: "next" }, kind: "primary" }] },

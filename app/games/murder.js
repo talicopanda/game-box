@@ -9,8 +9,8 @@ const murderer = (s) => s.cast.indexOf(s.story.culprit);
 const ACT_NAME = [L("Act one", "Primeiro ato", "Primer acto"), L("Act two", "Segundo ato", "Segundo acto"), L("Act three", "Terceiro ato", "Tercer acto")];
 const TASK = [
   L("Introduce your characters one by one. Say who you are and where you were. Then start asking questions.", "Cada personagem se apresenta: quem é e onde estava. Depois, podem começar as perguntas.", "Cada personaje se presenta: quién es y dónde estaba. Después, empiecen con las preguntas."),
-  L("Read the new evidence out loud. Compare your stories. One of them doesn't add up.", "Leiam as novas provas em voz alta. Comparem as histórias. Tem uma que não bate.", "Lean las pruebas nuevas en voz alta. Comparen las historias. Hay una que no cuadra."),
-  L("That's all the evidence there is. Put it together, then accuse.", "Não tem mais nenhuma prova. Juntem as peças e acusem.", "Ya no hay más pruebas. Junten las piezas y acusen."),
+  L("Read the new evidence out loud. Compare your stories. One of them doesn't add up.", "Leiam as novas provas em voz alta. Comparem as histórias. Uma delas não combina com o resto.", "Lean las pruebas nuevas en voz alta. Comparen las historias. Una de ellas no encaja."),
+  L("That's all the evidence there is. Put it together, then accuse.", "Não há mais provas. Juntem as peças e acusem.", "Ya no hay más pruebas. Junten las piezas y acusen."),
 ];
 
 // Everything this player knows so far.
@@ -28,7 +28,7 @@ function dossier(s, seat, upTo) {
 export default {
   id: "murder",
   name: L("Murder Night", "Noite do Crime", "La noche del crimen"),
-  tagline: L("A murder mystery in three acts. Everyone plays a suspect with secrets, and one of you is guilty.", "Um mistério em três atos. Cada um faz um suspeito cheio de segredos, e alguém aqui é culpado.", "Un misterio en tres actos. Cada quien es un sospechoso con secretos, y alguien aquí es culpable."),
+  tagline: L("A murder mystery in three acts. Everyone plays a suspect with secrets, and one of you is guilty.", "Um mistério em três atos. Cada um faz um suspeito cheio de segredos, e um de vocês é culpado.", "Un misterio en tres actos. Cada quien es un sospechoso con secretos, y uno de ustedes es culpable."),
   min: 4,
   max: 7,
   best: [5, 7],
@@ -40,13 +40,13 @@ export default {
   how: [
     L("Everyone plays a character with a secret. One of you is the murderer, and knows it.", "Cada um faz um personagem com um segredo. Uma pessoa aqui é culpada, e sabe disso.", "Cada quien hace un personaje con un secreto. Una persona aquí es culpable, y lo sabe."),
     L("In three acts, you get private information and new evidence. Talk, trade secrets and accuse.", "Em três atos, cada um recebe informações secretas e surgem novas provas. Conversem, negociem e acusem.", "En tres actos, cada quien recibe información secreta y salen pruebas nuevas. Hablen, negocien y acusen."),
-    L("Only the murderer may lie. Everyone else can dodge a question, but never lie.", "Só quem matou pode mentir. Os outros podem fugir da pergunta, mas nunca mentir.", "Solo quien mató puede mentir. Los demás pueden esquivar una pregunta, pero nunca mentir."),
+    L("Only the murderer may lie. Everyone else can avoid a question, but never lie.", "Só quem matou pode mentir. Os outros podem evitar uma pergunta, mas nunca mentir.", "Solo quien mató puede mentir. Los demás pueden evitar una pregunta, pero nunca mentir."),
   ],
   options: [{
     id: "story", layout: "wrap", label: L("The case", "O caso", "El caso"), default: "murder_001",
     values: [
-      { value: "murder_001", label: L("The Last Toast", "O Último Brinde", "El último brindis"), note: L("New Year's Eve at a vineyard. Good for a first time.", "Réveillon numa vinícola. Bom pra primeira vez.", "Fin de año en un viñedo. Ideal para la primera vez.") },
-      { value: "murder_002", label: L("Curtain Call", "Cai o Pano", "Cae el telón"), note: L("Opening night at a theater. Trickier.", "Noite de estreia num teatro. Mais difícil.", "Noche de estreno en un teatro. Más difícil.") },
+      { value: "murder_001", label: L("The Last Toast", "O Último Brinde", "El último brindis"), note: L("New Year's Eve at a vineyard. Good for a first time.", "Réveillon em uma vinícola. Bom para a primeira vez.", "Fin de año en un viñedo. Ideal para la primera vez.") },
+      { value: "murder_002", label: L("Curtain Call", "Cai o Pano", "Cae el telón"), note: L("Opening night at a theater. Harder.", "Noite de estreia num teatro. Mais difícil.", "Noche de estreno en un teatro. Más difícil.") },
       { value: "murder_003", label: L("The Lighthouse", "O Farol", "El faro"), note: L("A storm, an island and an old sailor.", "Uma tempestade, uma ilha e um velho marinheiro.", "Una tormenta, una isla y un viejo marinero.") },
     ],
   }],
@@ -83,7 +83,7 @@ export default {
           blocks: [
             ...(first ? dossier(s, seat, 0) : [
               { t: "eyebrow", text: L("{act} · You are {who}", "{act} · Você é {who}", "{act} · Eres {who}", { act: ACT_NAME[s.act], who: role(s, seat).name }) },
-              { t: "title", text: L("New information, just for you", "Informação nova, só pra você", "Información nueva, solo para ti") },
+              { t: "title", text: L("New information, just for you", "Informação nova, só para você", "Información nueva, solo para ti") },
               { t: "card", text: role(s, seat).acts[s.act] },
             ]),
             { t: "buttons", items: [{ label: L("I've read it", "Já li", "Ya lo leí"), do: { type: "seen" }, kind: "primary" }] },
@@ -116,13 +116,13 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.caught ? "confetti" : "boom" },
-            { t: "eyebrow", text: s.caught ? L("Justice is served", "Justiça feita", "Se hizo justicia") : L("The murderer walks free", "Crime sem castigo", "Crimen sin castigo") },
+            { t: "eyebrow", text: s.caught ? L("Justice is served", "Justiça feita", "Se hizo justicia") : L("The murderer walks free", "O culpado escapou", "El culpable escapó") },
             { t: "title", big: true, text: L("It was {who}", "Foi {who}", "Fue {who}", { who: s.players[who].name }) },
             { t: "text", text: L("Playing {role}, {job}.", "No papel de {role}, {job}.", "En el papel de {role}, {job}.", { role: role(s, who).name, job: role(s, who).job }) },
-            ...s.story.solution.map((text, i) => ({ t: "card", label: [L("What happened", "O que aconteceu", "Qué pasó"), L("How you could have known", "Como dava pra saber", "Cómo se podía saber")][i], text })),
+            ...s.story.solution.map((text, i) => ({ t: "card", label: [L("What happened", "O que aconteceu", "Qué pasó"), L("How you could have known", "Como era possível saber", "Cómo se podía saber")][i], text })),
             ...ballotBlocks(s),
             scoreBlock(s),
-            { t: "buttons", items: [{ label: L("Take a bow", "Agradecer os aplausos", "Saludar al público"), do: { type: "end" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Finish", "Concluir", "Terminar"), do: { type: "end" }, kind: "primary" }] },
           ],
         };
       }

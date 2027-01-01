@@ -447,8 +447,8 @@ test("fibs: the ballot never says who wrote what, or which one is true", async (
   assert.doesNotMatch(screens(t, [1, 2, 3, null]), /spoons/i);
   assert.ok(t.act(1, "lie", t.state.item.truth.pt.toUpperCase()));
   assert.deepEqual(t.pending(), [1, 2, 3], "the truth isn't accepted as a lie");
-  assert.match(JSON.stringify(t.view(1)), /Too close/);
-  assert.doesNotMatch(screens(t, [2, 3, null]), /Too close/);
+  assert.match(JSON.stringify(t.view(1)), /too close/);
+  assert.doesNotMatch(screens(t, [2, 3, null]), /too close/);
   t.act(1, "lie", "Bag of spoons");
   t.act(2, "lie", "seventeen violins");
   t.act(3, "lie", "warm gravel");

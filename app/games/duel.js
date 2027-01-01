@@ -14,7 +14,7 @@ function newWord(s) {
 }
 
 const givers = (s) => s.teams.map((team) => team[(s.round - 1) % team.length]);
-const word = (s) => ({ t: "secret", label: L("The word for both teams", "A palavra dos dois times", "La palabra de los dos equipos"), text: s.item.word, sub: L("One-word clues only. No rhymes, no parts of the word.", "Só dicas de uma palavra. Não vale rima nem pedaço da palavra.", "Solo pistas de una palabra. No valen rimas ni partes de la palabra.") });
+const word = (s) => ({ t: "secret", label: L("The word for both teams", "A palavra dos dois times", "La palabra de los dos equipos"), text: s.item.word, sub: L("One-word clues only. No rhymes, no parts of the word.", "Só dicas de uma palavra. Sem rimas nem partes da palavra.", "Solo pistas de una palabra. Sin rimas ni partes de la palabra.") });
 const board = (s, win) => ({ t: "teams", items: s.teams.map((seats, i) => ({ name: TEAMS[i], seats, score: s.points[i], tint: i, win: win === i })) });
 
 export default {
@@ -35,7 +35,7 @@ export default {
     L("The word is worth 6 points, minus one for every miss. And the other team hears every clue.", "A palavra vale 6 pontos, menos um a cada erro. E o outro time ouve todas as dicas.", "La palabra vale 6 puntos, uno menos por cada error. Y el otro equipo oye todas las pistas."),
   ],
   options: [
-    { id: "goal", label: L("Play to", "Pontos pra vencer", "Puntos para ganar"), default: 15, values: [10, 15, 25].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
+    { id: "goal", label: L("Play to", "Pontos para vencer", "Puntos para ganar"), default: 15, values: [10, 15, 25].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
     { id: "categories", type: "categories", label: L("Words about", "Palavras sobre", "Palabras sobre"), default: null },
   ],
 
@@ -63,8 +63,8 @@ export default {
       case "teams":
         return {
           blocks: [
-            { t: "title", text: L("Sit across from your team", "Sente de frente pro seu time", "Siéntate frente a tu equipo") }, board(s),
-            { t: "buttons", items: [{ label: L("Let's go", "Vamos lá", "Vamos"), do: { type: "begin" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Mezclar equipos"), do: { type: "mix" }, kind: "quiet" }] },
+            { t: "title", text: L("Sit across from your team", "Sente de frente para o seu time", "Siéntate frente a tu equipo") }, board(s),
+            { t: "buttons", items: [{ label: L("Start", "Começar", "Empezar"), do: { type: "begin" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Mezclar equipos"), do: { type: "mix" }, kind: "quiet" }] },
           ],
         };
       case "peek":
@@ -78,7 +78,7 @@ export default {
             board(s, s.team),
             { t: "buttons", items: [
               { label: L("Got it, +{n}", "Acertou, +{n}", "Acertó, +{n}", { n: s.worth }), do: { type: "got" }, kind: "good" },
-              { label: s.worth > 1 ? L("Missed, other team's up", "Errou, passa a vez", "Falló, pasa el turno") : L("Missed", "Errou", "Falló"), do: { type: "miss" }, kind: "bad" },
+              { label: s.worth > 1 ? L("Missed, other team's turn", "Errou, passa a vez", "Falló, pasa el turno") : L("Missed", "Errou", "Falló"), do: { type: "miss" }, kind: "bad" },
             ] },
           ],
         };

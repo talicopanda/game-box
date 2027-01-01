@@ -89,7 +89,7 @@ const sorted = (hand) => [...hand].sort((a, b) => a.localeCompare(b));
 export default {
   id: "last",
   name: L("Last Card", "Só Falta Uma", "Me queda una"),
-  tagline: L("Match the color or the number, throw nasty cards at your friends, and shout when you're down to one.", "Combine a cor ou o número, jogue carta ruim nos amigos e grite quando só faltar uma.", "Combina el color o el número, lánzales cartas malas a tus amigos y grita cuando te quede una."),
+  tagline: L("Match the color or the number, play penalty cards on the others, and call out when you have one card left.", "Combine a cor ou o número, use cartas de punição contra os outros e avise quando só faltar uma carta.", "Combina el color o el número, usa cartas de castigo contra los demás y avisa cuando te quede una sola."),
   min: 2,
   max: 8,
   best: [2, 6],
@@ -98,11 +98,11 @@ export default {
   vibes: ["couples", "loud"],
   crowd: ["family", "new"],
   how: [
-    L("Play a card with the same color or the same symbol as the top one. Can't? Draw one.", "Jogue uma carta da mesma cor ou com o mesmo símbolo da de cima. Não tem? Compre uma.", "Juega una carta del mismo color o con el mismo símbolo que la de arriba. ¿No tienes? Roba una."),
+    L("Play a card with the same color or symbol as the top one. If you can't, draw one.", "Jogue uma carta da mesma cor ou com o mesmo símbolo da de cima. Se não tiver, compre uma.", "Juega una carta del mismo color o símbolo que la de arriba. Si no tienes, roba una."),
     L("Skip, reverse, make them draw 2, or change the color and make them draw 4.", "Pule a vez, inverta o sentido, faça comprar 2, ou mude a cor e faça comprar 4.", "Salta un turno, invierte el sentido, haz robar 2, o cambia el color y haz robar 4."),
-    L("Down to one card? Shout and tap “Last card!” before somebody catches you, or draw 2.", "Só falta uma? Grite e toque em “Só falta uma!” antes que alguém te pegue, ou compre 2.", "¿Te queda una? Grita y toca “¡Me queda una!” antes de que te atrapen, o roba 2."),
+    L("When you have one card left, call out and tap “Last card!” before somebody else notices, or draw 2.", "Quando só faltar uma carta, avise e toque em “Só falta uma!” antes que alguém perceba, ou compre 2.", "Cuando te quede una carta, avisa y toca “¡Me queda una!” antes de que alguien lo note, o roba 2."),
   ],
-  options: [{ id: "stack", type: "toggle", label: L("Pile up +2 and +4", "Acumular +2 e +4", "Acumular +2 y +4"), note: L("Answer one with another and pass it all on.", "Responda com outro e passe a conta adiante.", "Responde con otro y pasa la cuenta."), default: true }],
+  options: [{ id: "stack", type: "toggle", label: L("Pile up +2 and +4", "Acumular +2 e +4", "Acumular +2 y +4"), note: L("Answer one with another and pass it all on.", "Responda com outro e passe o total adiante.", "Responde con otro y pasa el total."), default: true }],
 
   setup({ players, options, rng }) {
     const s = { players, round: 0, scores: players.map(() => 0), stack: options.stack };
@@ -134,7 +134,7 @@ export default {
     const early = mine && !s.called[seat] && ((myTurn && mine.length === 2 && values.length > 0) || s.risk === seat);
     const buttons = [
       ...(early ? [{ label: L("Last card!", "Só falta uma!", "¡Me queda una!"), do: { type: "call" }, by: seat, kind: "good" }] : []),
-      ...(mine && s.risk != null && s.risk !== seat ? [{ label: L("Catch {who}!", "Pegar {who}!", "¡Atrapar a {who}!", { who: s.players[s.risk].name }), do: { type: "catch", value: s.risk }, by: seat, kind: "bad" }] : []),
+      ...(mine && s.risk != null && s.risk !== seat ? [{ label: L("{who} didn't call it!", "{who} não avisou!", "¡{who} no avisó!", { who: s.players[s.risk].name }), do: { type: "catch", value: s.risk }, by: seat, kind: "bad" }] : []),
       ...(myTurn && !s.wild ? [s.debt ? { label: L("Draw {n}", "Comprar {n}", "Robar {n}", { n: s.debt }), do: { type: "take" }, by: seat, kind: "primary" }
         : s.drew ? { label: L("Keep it", "Ficar com ela", "Quedármela"), do: { type: "keep" }, by: seat, kind: "plain" }
           : { label: L("Draw a card", "Comprar uma carta", "Robar una carta"), do: { type: "draw" }, by: seat, kind: values.length ? "plain" : "primary" }] : []),
@@ -176,7 +176,7 @@ export default {
         s.news = L("{who} drew a card.", "{who} comprou uma carta.", "{who} robó una carta.", { who });
         return advance(s);
       case "take":
-        s.news = L("{who} drew {n}. Ouch.", "{who} comprou {n}. Doeu.", "{who} robó {n}. Auch.", { who, n: s.debt });
+        s.news = L("{who} drew {n}.", "{who} comprou {n}.", "{who} robó {n}.", { who, n: s.debt });
         take(s, seat, s.debt, rng);
         s.debt = 0;
         return advance(s);
@@ -184,7 +184,7 @@ export default {
       // whoever played before it can still be caught.
       case "pass":
         Object.assign(s, { wild: null, debt: 0 });
-        s.news = L("{who} isn't playing, so that's a skip.", "{who} não tá jogando. Pulou a vez.", "{who} no está jugando. Se salta su turno.", { who });
+        s.news = L("{who} isn't playing, so that's a skip.", "{who} não está jogando. A vez foi pulada.", "{who} no está jugando. Se salta su turno.", { who });
         return advance(s);
       case "call":
         s.called[seat] = true;
@@ -192,7 +192,7 @@ export default {
         s.news = L("{who}: last card!", "{who}: só falta uma!", "{who}: ¡me queda una!", { who });
         return;
       case "catch":
-        s.news = L("{a} caught {b}. That's 2 more cards.", "{a} pegou {b} no pulo. Mais 2 cartas.", "{a} atrapó a {b}. Son 2 cartas más.", { a: who, b: s.players[value].name });
+        s.news = L("{b} didn't call it, and {a} noticed. That's 2 more cards.", "{b} não avisou, e {a} percebeu. Mais 2 cartas.", "{b} no avisó y {a} lo notó. Son 2 cartas más.", { a: who, b: s.players[value].name });
         s.risk = null;
         take(s, value, 2, rng);
         return;

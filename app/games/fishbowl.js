@@ -4,9 +4,9 @@ const everyone = (s) => range(s.players.length);
 export const TEAMS = [L("Team Pink", "Time Rosa", "Equipo Rosa"), L("Team Blue", "Time Azul", "Equipo Azul"), L("Team Lime", "Time Limão", "Equipo Lima")];
 
 export const LAPS = [
-  { name: L("Describe it", "Descreva", "Describe"), rule: L("Say anything except the words on the slip.", "Fale qualquer coisa, menos as palavras do papel.", "Di lo que quieras, menos las palabras del papelito.") },
+  { name: L("Describe it", "Descreva", "Describe"), rule: L("Say anything except the words on the slip.", "Diga qualquer coisa, menos as palavras do papel.", "Di lo que quieras, menos las palabras del papelito.") },
   { name: L("One word", "Uma palavra só", "Una sola palabra"), rule: L("Same slips. You get exactly one word.", "Os mesmos papéis. Agora você só pode falar uma palavra.", "Los mismos papelitos. Ahora solo puedes decir una palabra.") },
-  { name: L("Charades", "Mímica", "Mímica"), rule: L("Same slips again. Not a sound.", "Os mesmos papéis de novo. Nem um pio.", "Los mismos papelitos otra vez. Ni un sonido.") },
+  { name: L("Charades", "Mímica", "Mímica"), rule: L("Same slips again, without making a sound.", "Os mesmos papéis de novo, sem fazer nenhum som.", "Los mismos papelitos otra vez, sin hacer ningún sonido.") },
 ];
 
 function makeTeams(s, rng) {
@@ -41,14 +41,14 @@ export default {
   how: [
     L("Everyone drops a few words, names or inside jokes into the bowl.", "Cada um coloca palavras, nomes ou piadas internas no pote.", "Cada quien echa palabras, nombres o chistes internos al tazón."),
     L("Round one: describe them. Round two: one word only. Round three: charades. The slips stay the same.", "Primeira rodada: descrever. Segunda: uma palavra só. Terceira: mímica. Os papéis não mudam.", "Primera ronda: describir. Segunda: una sola palabra. Tercera: mímica. Los papelitos no cambian."),
-    L("Your team guesses as many as it can before the buzzer.", "Seu time adivinha o máximo que der antes do tempo acabar.", "Tu equipo adivina todos los que pueda antes de que se acabe el tiempo."),
+    L("Your team guesses as many as it can before time runs out.", "Seu time adivinha o máximo possível antes que o tempo acabe.", "Tu equipo adivina todos los que pueda antes de que se acabe el tiempo."),
   ],
   options: [
     {
       id: "source", label: L("Words", "Palavras", "Palabras"), default: "ours",
       values: [
-        { value: "ours", label: L("We write them", "A gente escreve", "Las escribimos"), note: L("Better. Inside jokes welcome.", "Melhor. Vale piada interna.", "Mejor. Valen los chistes internos.") },
-        { value: "box", label: L("From the box", "Da caixa", "De la caja"), note: L("Faster. Start right away.", "Mais rápido. É só começar.", "Más rápido. Empiezan de una.") },
+        { value: "ours", label: L("We write them", "Nós escrevemos", "Las escribimos"), note: L("More personal. You can use inside jokes.", "Mais pessoal. Vocês podem usar piadas internas.", "Más personal. Pueden usar chistes internos.") },
+        { value: "box", label: L("From the box", "Da caixa", "De la caja"), note: L("Faster. Start right away.", "Mais rápido. Comecem na hora.", "Más rápido. Empiezan enseguida.") },
       ],
     },
     { id: "each", label: L("Slips per person", "Papéis por pessoa", "Papelitos por persona"), default: (n) => (n >= 8 ? 3 : 4), values: [2, 3, 4, 5].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
@@ -78,7 +78,7 @@ export default {
     const who = s.players[giver(s)].name;
     return [
       { t: "eyebrow", text: LAPS[s.lap].name },
-      { t: "title", big: true, text: s.phase === "live" ? L("{who} is on. Shout it out!", "É a vez de {who}. Gritem!", "Le toca a {who}. ¡Griten!", { who }) : L("{who} is up next", "Agora é com {who}", "Sigue {who}", { who }) },
+      { t: "title", big: true, text: s.phase === "live" ? L("It's {who}'s turn. Shout your guesses!", "É a vez de {who}. Gritem os palpites!", "Es el turno de {who}. ¡Griten sus respuestas!", { who }) : L("{who} is up next", "A próxima vez é de {who}", "Sigue {who}", { who }) },
       ...(s.phase === "live" ? [{ t: "timer", endsAt: s.endsAt, total: s.seconds }] : []),
       teamsBlock(s),
     ];
@@ -101,17 +101,17 @@ export default {
       case "write":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Into the bowl", "Direto pro pote", "Directo al tazón") },
-            { t: "title", text: L("Write {n} things to guess", "Escreva {n} coisas pra adivinhar", "Escribe {n} cosas para adivinar", { n: s.each }) },
-            { t: "text", text: L("People, places, movies, inside jokes. Anything your friends could act out.", "Pessoas, lugares, filmes, piadas internas. Tudo que dê pra fazer em mímica.", "Personas, lugares, películas, chistes internos. Todo lo que se pueda hacer con mímica.") },
-            { t: "input", do: "slips", lines: s.each, max: 40, placeholder: range(s.each).map((i) => L(`Slip ${i + 1}`, `Papel ${i + 1}`, `Papelito ${i + 1}`)), hints: s.hints[seat], confirm: L("Drop them in", "Jogar no pote", "Echarlos al tazón") },
+            { t: "eyebrow", text: L("Into the bowl", "Para o pote", "Para el tazón") },
+            { t: "title", text: L("Write {n} things to guess", "Escreva {n} coisas para adivinhar", "Escribe {n} cosas para adivinar", { n: s.each }) },
+            { t: "text", text: L("People, places, movies, inside jokes. Anything that can be acted out.", "Pessoas, lugares, filmes, piadas internas. Tudo o que puder ser feito em mímica.", "Personas, lugares, películas, chistes internos. Todo lo que se pueda hacer con mímica.") },
+            { t: "input", do: "slips", lines: s.each, max: 40, placeholder: range(s.each).map((i) => L(`Slip ${i + 1}`, `Papel ${i + 1}`, `Papelito ${i + 1}`)), hints: s.hints[seat], confirm: L("Add them", "Colocar no pote", "Poner en el tazón") },
           ],
         };
       case "teams":
         return {
           blocks: [
             { t: "title", text: L("Sit so the teams are mixed up", "Sentem com os times misturados", "Siéntense con los equipos mezclados") }, teamsBlock(s),
-            { t: "buttons", items: [{ label: L("Let's go", "Vamos lá", "Vamos"), do: { type: "ready" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Volver a sortear"), do: { type: "mix" }, kind: "quiet" }] },
+            { t: "buttons", items: [{ label: L("Start", "Começar", "Empezar"), do: { type: "ready" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Volver a sortear"), do: { type: "mix" }, kind: "quiet" }] },
           ],
         };
       case "lap":
@@ -132,7 +132,7 @@ export default {
             { t: "title", big: true, text: L("Ready, {who}?", "Tudo pronto, {who}?", "¿Todo listo, {who}?", { who: s.players[seat].name }) },
             { t: "text", text: LAPS[s.lap].rule },
             { t: "note", text: L("Slips left in the bowl: {n}", "Papéis no pote: {n}", "Papelitos en el tazón: {n}", { n: s.bowl.length }) },
-            { t: "buttons", items: [{ label: L("Start the clock", "Começar", "Empezar"), do: { type: "start" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Start the clock", "Começar", "Iniciar el tiempo"), do: { type: "start" }, kind: "primary" }] },
           ],
         };
       case "live":
@@ -152,9 +152,9 @@ export default {
         return {
           quick: true,
           blocks: [
-            { t: "eyebrow", text: s.bowl.length ? L("Time!", "Tempo!", "¡Tiempo!") : L("Bowl empty!", "Pote vazio!", "¡Tazón vacío!") },
+            { t: "eyebrow", text: s.bowl.length ? L("Time's up!", "Tempo esgotado!", "¡Se acabó el tiempo!") : L("Bowl empty!", "Pote vazio!", "¡Tazón vacío!") },
             { t: "title", big: true, text: s.got.length === 1 ? L("1 slip", "1 papel", "1 papelito") : L("{n} slips", "{n} papéis", "{n} papelitos", { n: s.got.length }) },
-            ...(s.got.length ? [{ t: "chips", items: s.got.map((i) => s.words[i]) }] : [{ t: "text", text: L("We don't talk about that turn.", "Dessa vez, melhor nem falar.", "De este turno, mejor ni hablar.") }]),
+            ...(s.got.length ? [{ t: "chips", items: s.got.map((i) => s.words[i]) }] : [{ t: "text", text: L("No points this turn.", "Nenhum ponto nesta vez.", "Ningún punto en este turno.") }]),
             teamsBlock(s),
             { t: "buttons", items: [{ label: s.bowl.length ? L("Next team", "Próximo time", "Siguiente equipo") : s.lap < 2 ? L("Next round", "Próxima rodada", "Siguiente ronda") : L("Final score", "Placar final", "Marcador final"), do: { type: "next" }, kind: "primary" }] },
           ],

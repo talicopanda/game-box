@@ -3,12 +3,12 @@ import { L, addScore, go, leaders, missing, names, range, sample, scoreBlock, se
 const NOBODY = -1;
 
 export const ROLES = {
-  wolf: { name: L("Werewolf", "Lobisomem", "Hombre lobo"), about: L("Pick a victim every night. By day, act shocked.", "Escolha uma vítima toda noite. De dia, faça cara de susto.", "Elige una víctima cada noche. De día, pon cara de susto.") },
+  wolf: { name: L("Werewolf", "Lobisomem", "Hombre lobo"), about: L("Pick a victim every night. By day, pretend you know nothing.", "Escolha uma vítima toda noite. De dia, finja que não sabe de nada.", "Elige una víctima cada noche. De día, finge que no sabes nada.") },
   seer: { name: L("Seer", "Vidente", "Vidente"), about: L("Each night, pick one person and find out if they're a werewolf.", "Toda noite, escolha uma pessoa e descubra se é lobisomem.", "Cada noche, elige a una persona y descubre si es hombre lobo.") },
   doctor: { name: L("Doctor", "Médico", "Médico"), about: L("Each night, protect one person. Never the same one twice in a row.", "Toda noite, proteja uma pessoa. Nunca a mesma duas vezes seguidas.", "Cada noche, protege a una persona. Nunca a la misma dos veces seguidas.") },
-  hunter: { name: L("Hunter", "Caçador", "Cazador"), about: L("If you die, you take someone with you.", "Se você morrer, leva alguém junto.", "Si mueres, te llevas a alguien contigo.") },
-  jester: { name: L("Jester", "Bobo da corte", "Bufón"), about: L("You win alone if the village votes you out.", "Se a vila te eliminar no voto, a vitória é só sua.", "Si la aldea te elimina por votación, la victoria es solo tuya.") },
-  villager: { name: L("Villager", "Aldeão", "Aldeano"), about: L("No powers. Just a good nose for liars.", "Sem poderes. Só um bom faro pra mentira.", "Sin poderes. Solo buen olfato para las mentiras.") },
+  hunter: { name: L("Hunter", "Caçador", "Cazador"), about: L("If you die, you take someone with you.", "Se você morrer, leva alguém com você.", "Si mueres, te llevas a alguien contigo.") },
+  jester: { name: L("Jester", "Bobo da corte", "Bufón"), about: L("You win alone if the village votes you out.", "Se a vila eliminar você na votação, a vitória é só sua.", "Si la aldea te elimina por votación, la victoria es solo tuya.") },
+  villager: { name: L("Villager", "Aldeão", "Aldeano"), about: L("No powers. Find out who is lying.", "Sem poderes. Descubra quem está mentindo.", "Sin poderes. Descubre quién miente.") },
 };
 
 export const wolfCount = (n) => (n <= 6 ? 1 : n <= 11 ? 2 : 3);
@@ -113,7 +113,7 @@ function nightTask(s, seat) {
     case "doctor":
       return { title: L("Who do you protect tonight?", "Quem você protege essa noite?", "¿A quién proteges esta noche?"), options: seatOptions(s, alive(s).filter((other) => other !== s.saved)) };
     default:
-      return { title: L("Who smells like wet dog?", "Quem está com cheiro de cachorro molhado?", "¿Quién huele a perro mojado?"), options: seatOptions(s, others) };
+      return { title: L("Who do you suspect?", "De quem você suspeita?", "¿De quién sospechas?"), options: seatOptions(s, others) };
   }
 }
 
@@ -144,7 +144,7 @@ const continueButton = (label) => ({ t: "buttons", items: [{ label, do: { type: 
 export default {
   id: "werewolf",
   name: L("Werewolf", "Lobisomem", "Hombres lobo"),
-  tagline: L("At night, secret wolves take someone out. By day, everyone argues and votes. The app narrates.", "De noite, os lobos escolhem uma vítima. De dia, todo mundo discute e vota. O app narra.", "De noche, los lobos eligen una víctima. De día, todos discuten y votan. La app narra."),
+  tagline: L("At night, secret wolves take someone out. By day, everyone argues and votes. The app narrates.", "De noite, os lobos escolhem uma vítima. De dia, todos discutem e votam. O app narra.", "De noche, los lobos eligen una víctima. De día, todos discuten y votan. La app narra."),
   min: 5,
   max: 16,
   best: [7, 16],
@@ -153,9 +153,9 @@ export default {
   vibes: ["bluff"],
   crowd: ["family", "new"],
   how: [
-    L("Everyone gets a secret role. Nobody has to sit out to narrate.", "Cada um recebe um papel secreto. Ninguém precisa ficar de fora pra narrar.", "Cada quien recibe un rol secreto. Nadie tiene que quedarse fuera para narrar."),
-    L("At night every player makes a secret choice, so nobody can tell who has a power.", "De noite, todo mundo faz uma escolha secreta. Assim, ninguém sabe quem tem poderes.", "De noche, todos hacen una elección secreta. Así, nadie sabe quién tiene poderes."),
-    L("By day, argue and vote someone out. No wolves left? The village wins. Wolves match the rest? They win.", "De dia, discutam e votem. Sem lobos, a vila vence. Se os lobos empatarem com o resto, eles vencem.", "De día, discutan y voten. Sin lobos, gana la aldea. Si los lobos igualan al resto, ganan ellos."),
+    L("Everyone gets a secret role. Nobody has to sit out to narrate.", "Cada um recebe um papel secreto. Ninguém precisa ficar de fora para narrar.", "Cada quien recibe un rol secreto. Nadie tiene que quedarse fuera para narrar."),
+    L("At night every player makes a secret choice, so nobody can tell who has a power.", "De noite, todos fazem uma escolha secreta. Assim, ninguém sabe quem tem poderes.", "De noche, todos hacen una elección secreta. Así, nadie sabe quién tiene poderes."),
+    L("By day, discuss and vote someone out. With no wolves left, the village wins. If the wolves equal everyone else, they win.", "De dia, discutam e votem. Sem lobos, a vila vence. Se houver tantos lobos quanto outras pessoas, os lobos vencem.", "De día, discutan y voten. Sin lobos, gana la aldea. Si hay tantos lobos como otras personas, ganan los lobos."),
   ],
   options: [
     {
@@ -195,7 +195,7 @@ export default {
     if (s.phase !== "night") return null;
     return [
       { t: "eyebrow", text: L("Night {n}", "Noite {n}", "Noche {n}", { n: s.night }) },
-      { t: "title", text: seat != null && !s.alive[seat] ? L("You're a ghost. Enjoy the show.", "Você virou fantasma. Aproveite o espetáculo.", "Ahora eres un fantasma. Disfruta el espectáculo.") : L("Shh. The village sleeps.", "Shh. A vila dorme.", "Shh. La aldea duerme.") },
+      { t: "title", text: seat != null && !s.alive[seat] ? L("You're out, but you can keep watching.", "Você saiu, mas pode continuar assistindo.", "Quedaste fuera, pero puedes seguir mirando.") : L("The village is asleep.", "A vila está dormindo.", "La aldea duerme.") },
     ];
   },
 
@@ -217,8 +217,8 @@ export default {
           blocks: [
             { t: "eyebrow", text: L("Morning {n}", "Manhã {n}", "Mañana {n}", { n: s.night }) },
             { t: "title", big: true, text: s.killed == null ? L("Everyone woke up", "Todo mundo acordou", "Todos despertaron") : L("{who} didn't wake up", "{who} não acordou", "{who} no despertó", { who: s.players[s.killed].name }) },
-            { t: "text", text: s.killed == null ? L("The wolves went home hungry.", "Os lobos voltaram pra casa com fome.", "Los lobos volvieron a casa con hambre.") : deathLine(s, s.killed) },
-            ...(s.gossip != null ? [{ t: "note", text: L("Village rumor: people are giving **{who}** funny looks.", "Boato na vila: tem gente olhando torto pra **{who}**.", "Rumor en la aldea: hay gente que mira raro a **{who}**.", { who: s.players[s.gossip].name }) }] : []),
+            { t: "text", text: s.killed == null ? L("Last night's attack failed.", "O ataque não deu certo.", "El ataque no funcionó.") : deathLine(s, s.killed) },
+            ...(s.gossip != null ? [{ t: "note", text: L("Village rumor: people are suspicious of **{who}**.", "Boato na vila: há quem suspeite de **{who}**.", "Rumor en la aldea: hay quien sospecha de **{who}**.", { who: s.players[s.gossip].name }) }] : []),
             continueButton(L("Start the day", "Começar o dia", "Empezar el día")),
           ],
         };
@@ -227,7 +227,7 @@ export default {
           tone: "color",
           blocks: [
             { t: "eyebrow", text: L("The Hunter falls", "O Caçador caiu", "Cae el cazador") },
-            { t: "title", big: true, text: L("{who}, take your last shot", "{who}, seu último tiro", "{who}, tu último disparo", { who: s.players[s.shooter].name }) },
+            { t: "title", big: true, text: L("{who}, take your last shot", "{who}, dê o seu último tiro", "{who}, tu último disparo", { who: s.players[s.shooter].name }) },
             { t: "pick", do: "shoot", by: s.shooter, options: seatOptions(s, alive(s)), confirm: L("Fire", "Atirar", "Disparar") },
           ],
         };
@@ -235,13 +235,13 @@ export default {
         return {
           blocks: [
             { t: "eyebrow", text: L("Day {n}", "Dia {n}", "Día {n}", { n: s.night }) },
-            { t: "title", text: L("Somebody here is lying.", "Tem alguém mentindo aqui.", "Alguien aquí está mintiendo.") },
+            { t: "title", text: L("Somebody here is lying.", "Alguém aqui está mentindo.", "Alguien aquí está mintiendo.") },
             ...(s.minutes ? [{ t: "timer", endsAt: s.endsAt, total: s.minutes * 60 }] : []),
             { t: "people", items: range(s.players.length).map((i) => ({ seat: i, out: !s.alive[i], note: !s.alive[i] && s.reveal ? ROLES[s.roles[i]].name : undefined })) },
             {
               t: "buttons",
               items: [
-                { label: L("3, 2, 1… point!", "3, 2, 1… aponta!", "3, 2, 1… ¡señalen!"), do: { type: "point" }, kind: "primary" },
+                { label: L("3, 2, 1… point!", "3, 2, 1… apontem!", "3, 2, 1… ¡señalen!"), do: { type: "point" }, kind: "primary" },
                 { label: L("Secret ballot", "Voto secreto", "Voto secreto"), do: { type: "ballot" }, kind: "quiet" },
               ],
             },
@@ -251,8 +251,8 @@ export default {
       case "point":
         return {
           blocks: [
-            { t: "eyebrow", text: s.phase === "vote" ? L("Secret ballot", "Voto secreto", "Voto secreto") : L("On three, everyone points", "No três, todo mundo aponta", "A las tres, todos señalan") },
-            { t: "title", text: s.phase === "vote" ? L("Who leaves the village?", "Quem sai da vila?", "¿Quién se va de la aldea?") : L("Who got the most fingers?", "Pra quem mais gente apontou?", "¿A quién señalaron más?") },
+            { t: "eyebrow", text: s.phase === "vote" ? L("Secret ballot", "Voto secreto", "Voto secreto") : L("On three, everyone points", "No três, todos apontam", "A la cuenta de tres, todos señalan") },
+            { t: "title", text: s.phase === "vote" ? L("Who leaves the village?", "Quem sai da vila?", "¿Quién se va de la aldea?") : L("Who got pointed at the most?", "Para quem mais pessoas apontaram?", "¿A quién señalaron más?") },
             {
               t: "pick", do: s.phase === "vote" ? "vote" : "condemn", confirm: L("Lock it in", "Confirmar", "Confirmar"),
               options: [...seatOptions(s, alive(s).filter((other) => s.phase !== "vote" || other !== seat)), { value: NOBODY, label: L("Nobody today", "Ninguém hoje", "Nadie hoy") }],
@@ -265,7 +265,7 @@ export default {
           blocks: [
             { t: "eyebrow", text: L("The village has spoken", "A vila decidiu", "La aldea decidió") },
             { t: "title", big: true, text: s.condemned == null ? L("Nobody leaves today", "Ninguém sai hoje", "Hoy no se va nadie") : L("Goodbye, {who}", "Adeus, {who}", "Adiós, {who}", { who: s.players[s.condemned].name }) },
-            { t: "text", text: s.condemned == null ? L("The wolves are thrilled.", "Os lobos adoraram.", "A los lobos les encantó.") : deathLine(s, s.condemned) },
+            { t: "text", text: s.condemned == null ? L("Good news for the wolves.", "Boa notícia para os lobos.", "Buena noticia para los lobos.") : deathLine(s, s.condemned) },
             ...(s.votes ? [{ t: "bars", items: ballots(s) }] : []),
             continueButton(L("Continue", "Continuar", "Continuar")),
           ],

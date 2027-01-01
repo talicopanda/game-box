@@ -13,16 +13,16 @@ function newRound(s) {
 export const hits = (s, seat) => range(ROUND).filter((i) => s.taps[seat][ROUND + i] === s.taps[1 - seat][i]).length;
 
 const VERDICTS = [
-  [12, L("Get out of each other's heads.", "Vocês leem pensamento. Dá até medo.", "Se leen la mente. Da un poco de miedo.")],
-  [9, L("You've been paying attention.", "Dá pra ver que vocês prestam atenção.", "Se nota que se prestan atención.")],
-  [6, L("Plenty left to find out. Good.", "Ainda tem muito pra descobrir. Que bom.", "Queda mucho por descubrir. Qué bueno.")],
-  [0, L("So… have you two met?", "Então… vocês já se conheciam?", "Entonces… ¿ya se conocían?")],
+  [12, L("You know each other extremely well.", "Vocês se conhecem muito bem.", "Se conocen muy bien.")],
+  [9, L("You know each other well.", "Vocês se conhecem bem.", "Se conocen bien.")],
+  [6, L("There's plenty left to find out.", "Ainda há muito para descobrir.", "Todavía queda mucho por descubrir.")],
+  [0, L("There's a lot to talk about.", "Há muito assunto para conversar.", "Tienen mucho de qué conversar.")],
 ];
 
 export default {
   id: "peas",
   name: L("Two Peas", "Unha e Carne", "Uña y carne"),
-  tagline: L("This or that, twelve times each. Then guess what the other one picked and see how well you know them.", "Isso ou aquilo, doze vezes cada um. Depois, chute o que a outra pessoa escolheu.", "Esto o aquello, doce veces cada quien. Después adivina qué eligió la otra persona."),
+  tagline: L("This or that, twelve times each. Then guess what the other one picked and see how well you know them.", "Isso ou aquilo, doze vezes cada um. Depois, tente adivinhar o que a outra pessoa escolheu.", "Esto o aquello, doce veces cada quien. Después adivina qué eligió la otra persona."),
   min: 2,
   max: 2,
   best: [2, 2],
@@ -34,7 +34,7 @@ export default {
   how: [
     L("Six either-or questions. Tap your honest answer.", "Seis perguntas de isso ou aquilo. Toque na sua resposta sincera.", "Seis preguntas de esto o aquello. Toca tu respuesta sincera."),
     L("Then the same six again, answering as the other person.", "Depois, as mesmas seis, respondendo como a outra pessoa.", "Luego, las mismas seis, respondiendo como la otra persona."),
-    L("Compare, and start explaining yourselves.", "Comparem e comecem a se explicar.", "Comparen y empiecen a dar explicaciones."),
+    L("Compare your answers and talk about them.", "Comparem as respostas e conversem sobre elas.", "Comparen las respuestas y conversen sobre ellas."),
   ],
   options: [{ id: "categories", type: "categories", label: L("Questions", "Perguntas", "Preguntas"), default: null }],
 
@@ -47,7 +47,7 @@ export default {
   pending: (s) => (s.phase === "answer" ? [0, 1].filter((seat) => s.taps[seat].length < steps) : []),
 
   finale: (s) => [
-    { t: "eyebrow", text: L("That's a wrap", "Fim de jogo", "Fin del juego") },
+    { t: "eyebrow", text: L("Game over", "Fim de jogo", "Fin del juego") },
     { t: "title", big: true, text: L("You read each other right {n} times", "Palpites certos: {n}", "Respuestas acertadas: {n}", { n: s.total }) },
   ],
 

@@ -28,17 +28,17 @@ function nextLeader(s) {
 function card(s, seat) {
   const others = s.moles.filter((other) => other !== seat);
   return isMole(s, seat)
-    ? { t: "secret", tone: "bad", label: L("You are", "Você é", "Eres"), text: L("A mole", "Sabotador", "Un topo"), sub: others.length ? L("Working with you: {who}. Ruin three missions without getting noticed.", "Do seu lado: {who}. Estraguem três missões sem dar na cara.", "De tu lado: {who}. Arruinen tres misiones sin que se note.", { who: names(s, others) }) : L("You're on your own. Ruin three missions without getting noticed.", "Você age por conta própria. Estrague três missões sem dar na cara.", "Actúas por tu cuenta. Arruina tres misiones sin que se note.") }
-    : { t: "secret", label: L("You are", "Você é", "Eres"), text: L("Loyal", "Leal", "Leal"), sub: L("Get three missions done, and work out who's ruining the others.", "Façam três missões darem certo e descubram quem está estragando o resto.", "Logren tres misiones y descubran quién está arruinando las demás.") };
+    ? { t: "secret", tone: "bad", label: L("You are", "Você é", "Eres"), text: L("A mole", "Sabotador", "Un topo"), sub: others.length ? L("Working with you: {who}. Ruin three missions without getting noticed.", "Do seu lado: {who}. Estraguem três missões sem que percebam.", "De tu lado: {who}. Arruinen tres misiones sin que se note.", { who: names(s, others) }) : L("You're on your own. Ruin three missions without getting noticed.", "Você age por conta própria. Estrague três missões sem que percebam.", "Actúas por tu cuenta. Arruina tres misiones sin que se note.") }
+    : { t: "secret", label: L("You are", "Você é", "Eres"), text: L("Loyal", "Leal", "Leal"), sub: L("Get three missions done, and work out who's ruining the others.", "Façam três missões darem certo e descubram quem está estragando as outras.", "Logren tres misiones y descubran quién está arruinando las demás.") };
 }
 
-const track = (s) => ({ t: "eyebrow", text: L("Mission {n} of 5 · {a} done, {b} ruined", "Missão {n} de 5 · {a} no papo, {b} no brejo", "Misión {n} de 5 · {a} logradas, {b} arruinadas", { n: s.log.length + 1, a: count(s, true), b: count(s, false) }) });
-const warning = (s) => (needed(s) > 1 ? [{ t: "note", text: L("This one is sturdy: it takes **two** sabotages to ruin it.", "Essa missão é firme: só dá errado com **duas** sabotagens.", "Esta misión es resistente: hacen falta **dos** sabotajes para arruinarla.") }] : []);
+const track = (s) => ({ t: "eyebrow", text: L("Mission {n} of 5 · {a} done, {b} ruined", "Missão {n} de 5 · {a} cumpridas, {b} fracassadas", "Misión {n} de 5 · {a} logradas, {b} arruinadas", { n: s.log.length + 1, a: count(s, true), b: count(s, false) }) });
+const warning = (s) => (needed(s) > 1 ? [{ t: "note", text: L("This one is harder to ruin: it takes **two** sabotages.", "Esta missão é resistente: só fracassa com **duas** sabotagens.", "Esta misión es resistente: hacen falta **dos** sabotajes para arruinarla.") }] : []);
 
 export default {
   id: "mole",
   name: L("Who's the Mole?", "Sabotador", "El topo"),
-  tagline: L("Send crews on five ridiculous missions. Secret moles keep ruining them. Work out who before it's too late.", "Mandem equipes em cinco missões ridículas. Alguém está sabotando tudo. Descubram quem a tempo.", "Manden equipos a cinco misiones ridículas. Alguien las sabotea en secreto. Descubran quién a tiempo."),
+  tagline: L("Send crews on five ridiculous missions. Secret moles keep ruining them. Work out who before it's too late.", "Mandem equipes em cinco missões ridículas. Alguém sabota em segredo. Descubram quem antes que seja tarde.", "Manden equipos a cinco misiones ridículas. Alguien las sabotea en secreto. Descubran quién antes de que sea tarde."),
   min: 4,
   max: 10,
   best: [5, 8],
@@ -50,7 +50,7 @@ export default {
   how: [
     L("Everyone gets a secret side: loyal or mole. Each mission, a leader picks who goes.", "Cada um recebe um lado secreto: leal ou sabotador. A cada missão, alguém escolhe quem vai.", "Cada quien recibe un bando secreto: leal o topo. En cada misión, alguien elige quién va."),
     L("Vote on the crew with your thumbs. Whoever goes secretly helps or sabotages.", "Aprovem a equipe com o polegar. Quem vai escolhe em segredo: ajudar ou sabotar.", "Aprueben el equipo con el pulgar. Quien va elige en secreto: ayudar o sabotear."),
-    L("Three missions done and the loyal win. Three ruined and the moles do.", "Três missões cumpridas: vitória dos leais. Três estragadas: vitória dos sabotadores.", "Tres misiones logradas y ganan los leales. Tres arruinadas y ganan los topos."),
+    L("Three missions done and the loyal win. Three ruined and the moles do.", "Três missões cumpridas: vitória dos leais. Três fracassadas: vitória dos sabotadores.", "Tres misiones logradas y ganan los leales. Tres arruinadas y ganan los topos."),
   ],
   options: [],
 
@@ -78,20 +78,20 @@ export default {
             { t: "card", text: s.item.plan },
             ...warning(s),
             { t: "title", text: L("{who} picks {n} people", "{who} escolhe {n} pessoas", "{who} elige a {n} personas", { who: leader, n: size(s) }) },
-            { t: "pick", do: "crew", by: s.leader, many: size(s), hint: L("Argue first. Going yourself is fine.", "Antes, discutam. Vale se escolher.", "Primero discutan. Se vale elegirse."), options: seatOptions(s, everyone(s)), confirm: L("This is the crew", "Essa é a equipe", "Este es el equipo") },
+            { t: "pick", do: "crew", by: s.leader, many: size(s), hint: L("Discuss it first. The leader can go too.", "Discutam antes. Quem escolhe também pode ir.", "Primero discutan. Quien elige también puede ir."), options: seatOptions(s, everyone(s)), confirm: L("This is the crew", "Esta é a equipe", "Este es el equipo") },
           ],
         };
       case "vote":
         return {
           blocks: [
             track(s),
-            { t: "title", big: true, text: L("Thumbs up or down?", "Polegar pra cima ou pra baixo?", "¿Pulgar arriba o abajo?") },
+            { t: "title", big: true, text: L("Thumbs up or down?", "Polegar para cima ou para baixo?", "¿Pulgar arriba o abajo?") },
             { t: "people", items: s.crew.map((one) => ({ seat: one })) },
-            { t: "text", text: L("On three, everyone shows a thumb. Majority decides, and a tie means no.", "No três, todo mundo mostra o polegar. A maioria decide, e empate é não.", "A la cuenta de tres, todos muestran el pulgar. Decide la mayoría, y un empate es no.") },
-            ...(s.vetoes === 0 ? [{ t: "note", text: L("You've turned down two crews. This one goes no matter what.", "Vocês já recusaram duas equipes. Essa vai de qualquer jeito.", "Ya rechazaron dos equipos. Este va sí o sí.") }] : []),
+            { t: "text", text: L("On three, everyone shows a thumb. Majority decides, and a tie means no.", "No três, todos mostram o polegar. A maioria decide, e empate é não.", "A la cuenta de tres, todos muestran el pulgar. Decide la mayoría, y un empate es no.") },
+            ...(s.vetoes === 0 ? [{ t: "note", text: L("You've turned down two crews, so this one goes automatically.", "Vocês já recusaram duas equipes. Esta vai automaticamente.", "Ya rechazaron dos equipos. Este va automáticamente.") }] : []),
             { t: "buttons", items: [
-              { label: L("Send them", "Pode ir", "Que vayan"), do: { type: "send" }, kind: "good" },
-              ...(s.vetoes ? [{ label: L("Not this crew", "Essa equipe não", "Este equipo no"), do: { type: "veto" }, kind: "bad" }] : []),
+              { label: L("Approve the crew", "Aprovar a equipe", "Aprobar el equipo"), do: { type: "send" }, kind: "good" },
+              ...(s.vetoes ? [{ label: L("Reject the crew", "Recusar a equipe", "Rechazar el equipo"), do: { type: "veto" }, kind: "bad" }] : []),
             ] },
           ],
         };
@@ -118,10 +118,10 @@ export default {
           blocks: [
             { t: "fx", kind: ok ? "confetti" : "boom" },
             { t: "eyebrow", text: L("{who} are back", "{who} voltaram", "{who} ya volvieron", { who: names(s, s.crew) }) },
-            { t: "title", big: true, text: ok ? L("Mission done", "Missão cumprida", "Misión cumplida") : L("Mission ruined", "Deu tudo errado", "Misión arruinada") },
+            { t: "title", big: true, text: ok ? L("Mission done", "Missão cumprida", "Misión cumplida") : L("Mission ruined", "Missão fracassada", "Misión arruinada") },
             { t: "card", text: ok ? s.item.win : s.item.fail },
-            { t: "note", text: s.ruined === 0 ? L("Nobody sabotaged it. This time.", "Ninguém sabotou. Dessa vez.", "Nadie saboteó. Esta vez.") : s.ruined === 1 ? L("**1 sabotage** on that crew.", "**1 sabotagem** nessa equipe.", "**1 sabotaje** en ese equipo.") : L("**{n} sabotages** on that crew.", "**{n} sabotagens** nessa equipe.", "**{n} sabotajes** en ese equipo.", { n: s.ruined }) },
-            { t: "text", text: L("Done: {a}. Ruined: {b}.", "Cumpridas: {a}. Estragadas: {b}.", "Logradas: {a}. Arruinadas: {b}.", { a: count(s, true), b: count(s, false) }) },
+            { t: "note", text: s.ruined === 0 ? L("Nobody sabotaged it.", "Ninguém sabotou.", "Nadie saboteó.") : s.ruined === 1 ? L("**1 sabotage** on that crew.", "**1 sabotagem** nessa equipe.", "**1 sabotaje** en ese equipo.") : L("**{n} sabotages** on that crew.", "**{n} sabotagens** nessa equipe.", "**{n} sabotajes** en ese equipo.", { n: s.ruined }) },
+            { t: "text", text: L("Done: {a}. Ruined: {b}.", "Cumpridas: {a}. Fracassadas: {b}.", "Logradas: {a}. Arruinadas: {b}.", { a: count(s, true), b: count(s, false) }) },
             { t: "buttons", items: [{ label: count(s, ok) === 3 ? L("Reveal the moles", "Revelar os sabotadores", "Revelar a los topos") : L("Next mission", "Próxima missão", "Siguiente misión"), do: { type: "next" }, kind: "primary" }] },
           ],
         };

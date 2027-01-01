@@ -65,7 +65,7 @@ const menu = (tray) => tray.map((id) => (kindOf(id).startsWith("skewer") ? `🍢
 export default {
   id: "plate",
   name: L("Pass the Plate", "Passa o Prato", "Pasa el plato"),
-  tagline: L("Take one snack, pass the rest along. Collect the right combos before your neighbors grab them.", "Pegue um petisco e passe o resto adiante. Junte as combinações antes que alguém pegue o que você quer.", "Toma un antojito y pasa el resto. Junta las combinaciones antes de que alguien te gane lo que quieres."),
+  tagline: L("Take one snack and pass the rest along. Collect the right combinations before your neighbors do.", "Pegue um petisco e passe o resto adiante. Junte as combinações antes que alguém pegue o que você quer.", "Toma un antojito y pasa el resto. Junta las combinaciones antes de que alguien tome lo que quieres."),
   min: 2,
   max: 6,
   best: [3, 5],
@@ -74,8 +74,8 @@ export default {
   vibes: ["couples", "brain"],
   crowd: ["family"],
   how: [
-    L("Everyone picks one snack at the same time and passes the rest to the next person.", "Todo mundo escolhe um petisco ao mesmo tempo e passa o resto pra próxima pessoa.", "Todos eligen un antojito a la vez y pasan el resto a la siguiente persona."),
-    L("Each snack scores its own way: tacos in pairs, pizza in threes, lemonade for whoever has most.", "Cada petisco pontua de um jeito: taco em dupla, pizza em trio, limonada pra quem tiver mais.", "Cada antojito suma a su manera: tacos en pares, pizza en tríos, limonada para quien tenga más."),
+    L("Everyone picks one snack at the same time and passes the rest to the next person.", "Todos escolhem um petisco ao mesmo tempo e passam o resto para a próxima pessoa.", "Todos eligen un antojito a la vez y pasan el resto a la siguiente persona."),
+    L("Each snack scores its own way: tacos in pairs, pizza in threes, lemonade for whoever has most.", "Cada petisco pontua de um jeito: taco em dupla, pizza em trio, limonada para quem tiver mais.", "Cada antojito suma a su manera: tacos en pares, pizza en tríos, limonada para quien tenga más."),
     L("Three rounds. Ice cream only counts at the very end: most gets 6, fewest loses 3.", "São três rodadas. Sorvete só conta no fim: quem tiver mais ganha 6, quem tiver menos perde 3.", "Son tres rondas. El helado solo cuenta al final: quien tenga más gana 6, quien tenga menos pierde 3."),
   ],
   options: [],
@@ -110,7 +110,7 @@ export default {
           { t: "eyebrow", text: L("Round {a} of {b}", "Rodada {a} de {b}", "Ronda {a} de {b}", { a: s.round, b: ROUNDS }) },
           { t: "title", text: L("What everyone put together", "O que cada um montou", "Lo que armó cada quien") },
           { t: "answers", items: everyone(s).map((one) => ({ seat: one, text: L("+{p} · {m}", "+{p} · {m}", "+{p} · {m}", { m: menu(s.trays[one]), p: platePoints(s.trays, one) }) })) },
-          ...(last ? [{ t: "note", text: L("Ice cream, all night: {x}", "Sorvetes na noite toda: {x}", "Helados de toda la noche: {x}", { x: everyone(s).map((one) => `${s.players[one].name} ${s.desserts[one]}`).join(", ") }) }] : []),
+          ...(last ? [{ t: "note", text: L("Ice cream, all rounds: {x}", "Sorvetes em todas as rodadas: {x}", "Helados en todas las rondas: {x}", { x: everyone(s).map((one) => `${s.players[one].name} ${s.desserts[one]}`).join(", ") }) }] : []),
           scoreBlock(s),
           { t: "buttons", items: [{ label: last ? L("Final score", "Placar final", "Marcador final") : L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, open: true, kind: "primary" }] },
         ],
@@ -122,9 +122,9 @@ export default {
     return {
       steady: true,
       blocks: [
-        { t: "eyebrow", text: L("Round {a} of {b} · the rest goes to {who}", "Rodada {a} de {b} · o resto vai pra {who}", "Ronda {a} de {b} · el resto va para {who}", { a: s.round, b: ROUNDS, who: s.players[toward(s, seat)].name }) },
+        { t: "eyebrow", text: L("Round {a} of {b} · the rest goes to {who}", "Rodada {a} de {b} · o resto vai para {who}", "Ronda {a} de {b} · el resto va para {who}", { a: s.round, b: ROUNDS, who: s.players[toward(s, seat)].name }) },
         { t: "tiles", do: "pick", by: seat, values: s.hands[seat], items: s.hands[seat].map((id) => tile(id, { on: s.picks[seat] === id })) },
-        { t: "note", text: !s.picks[seat] ? L("Pick one.", "Escolha um.", "Elige uno.") : L("Waiting for {who}. You can still change your mind.", "Esperando {who}. Ainda dá pra trocar.", "Esperando a {who}. Todavía puedes cambiar.", { who: names(s, waiting) }) },
+        { t: "note", text: !s.picks[seat] ? L("Pick one.", "Escolha um.", "Elige uno.") : L("Waiting for {who}. You can still change your mind.", "Esperando {who}. Você ainda pode trocar.", "Esperando a {who}. Todavía puedes cambiar.", { who: names(s, waiting) }) },
         ...(s.trays[seat].length ? [{ t: "tiles", size: "s", label: L("Your plate · {p} points", "Seu prato · {p} pontos", "Tu plato · {p} puntos", { p: platePoints(s.trays, seat) }), items: s.trays[seat].map((id) => tile(id, { name: undefined, note: undefined, corner: kindOf(id).startsWith("skewer") ? kindOf(id).at(-1) : undefined })) }] : []),
         plates,
       ],

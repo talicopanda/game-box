@@ -13,12 +13,12 @@ function newRound(s) {
   go(s, "brief");
 }
 
-const card = (s, seat) => ({ t: "secret", label: L("Get this into the plan", "Ponha isso no plano", "Mete esto en el plan"), text: s.agendas[seat].prompt, sub: L("Nobody can know it matters to you.", "Ninguém pode notar que você faz questão.", "Nadie debe notar que te importa.") });
+const card = (s, seat) => ({ t: "secret", label: L("Get this into the plan", "Inclua isto no plano", "Incluye esto en el plan"), text: s.agendas[seat].prompt, sub: L("Nobody can know it matters to you.", "Ninguém pode notar que você faz questão.", "Nadie debe notar que te importa.") });
 
 export default {
   id: "agenda",
   name: L("Hidden Agenda", "Segundas Intenções", "Segundas intenciones"),
-  tagline: L("Plan a trip or a party together while everyone secretly tries to sneak something absurd into the plan.", "Planejem uma viagem ou festa enquanto cada um tenta enfiar uma coisa absurda no plano sem dar na cara.", "Planeen un viaje o una fiesta mientras cada quien intenta colar algo absurdo sin que se note."),
+  tagline: L("Plan a trip or a party together while everyone secretly tries to sneak something absurd into the plan.", "Planejem uma viagem ou festa enquanto cada um tenta incluir algo absurdo no plano sem ser notado.", "Planeen un viaje o una fiesta mientras cada quien intenta incluir algo absurdo sin que se note."),
   min: 3,
   max: 7,
   best: [3, 6],
@@ -28,11 +28,11 @@ export default {
   crowd: ["family"],
   content: "agenda.json",
   how: [
-    L("You have one thing to plan together. Everyone also gets a secret, ridiculous goal.", "Vocês têm uma coisa pra planejar juntos. E cada um tem um objetivo secreto e ridículo.", "Tienen algo que planear entre todos. Y cada quien tiene un objetivo secreto y ridículo."),
-    L("Talk it through and agree on everything. Get your thing in without looking desperate.", "Conversem e decidam tudo. Coloque o seu no plano sem parecer que faz questão.", "Conversen y decidan todo. Mete lo tuyo en el plan sin que se vea tu interés."),
-    L("In the plan and nobody noticed: 3 points. In the plan, but they knew: 1.", "Entrou no plano e ninguém notou: 3 pontos. Entrou, mas todo mundo sacou: 1.", "Entró en el plan y nadie lo notó: 3 puntos. Entró, pero se dieron cuenta: 1."),
+    L("You have one thing to plan together. Everyone also gets a secret, ridiculous goal.", "Vocês têm algo para planejar juntos. E cada um tem um objetivo secreto e ridículo.", "Tienen algo que planear entre todos. Y cada quien tiene un objetivo secreto y ridículo."),
+    L("Talk it through and agree on everything. Get your goal into the plan without drawing attention.", "Conversem e decidam tudo. Inclua o seu objetivo no plano sem chamar atenção.", "Conversen y decidan todo. Incluye tu objetivo en el plan sin llamar la atención."),
+    L("In the plan and nobody noticed: 3 points. In the plan, but somebody noticed: 1.", "Entrou no plano e ninguém notou: 3 pontos. Entrou, mas perceberam: 1.", "Entró en el plan y nadie lo notó: 3 puntos. Entró, pero se dieron cuenta: 1."),
   ],
-  options: [{ id: "minutes", label: L("Time to plan", "Tempo pra planejar", "Tiempo para planear"), default: 4, values: [3, 4, 6].map((n) => ({ value: n, label: L(`${n} min`, `${n} min`, `${n} min`) })) }],
+  options: [{ id: "minutes", label: L("Time to plan", "Tempo para planejar", "Tiempo para planear"), default: 4, values: [3, 4, 6].map((n) => ({ value: n, label: L(`${n} min`, `${n} min`, `${n} min`) })) }],
 
   setup({ players, options, content, deck, rng }) {
     const s = { players, deck, pos: 0, round: 0, scores: players.map(() => 0), minutes: options.minutes, plans: shuffle(content.plans, rng) };
@@ -74,7 +74,7 @@ export default {
             { t: "timer", endsAt: s.endsAt, total: s.minutes * 60 },
             { t: "title", text: s.plan.title },
             { t: "path", items: s.plan.questions },
-            { t: "text", text: L("**{who}** keeps track and has the last word when you can't agree.", "**{who}** guarda as decisões e desempata quando não tiver acordo.", "**{who}** lleva la cuenta de lo decidido y desempata si no hay acuerdo.", { who }) },
+            { t: "text", text: L("**{who}** keeps track and has the last word when you can't agree.", "**{who}** guarda as decisões e desempata quando não houver acordo.", "**{who}** lleva la cuenta de lo decidido y desempata si no hay acuerdo.", { who }) },
             { t: "buttons", items: [{ label: L("We have a plan", "Temos um plano", "Tenemos un plan"), do: { type: "recap" }, kind: "primary" }] },
           ],
         };
@@ -93,8 +93,8 @@ export default {
         return {
           blocks: [
             { t: "crown", seats: [one], plain: true },
-            { t: "title", big: true, text: L("What was {who} up to?", "O que {who} queria?", "¿Qué tramaba {who}?", { who: s.players[one].name }) },
-            { t: "text", text: L("Everyone else gets one guess, out loud. Then look.", "O resto dá um palpite em voz alta. Depois, revelem.", "Los demás dan una respuesta en voz alta. Luego, revelen.") },
+            { t: "title", big: true, text: L("What was {who}'s goal?", "Qual era o objetivo de {who}?", "¿Cuál era el objetivo de {who}?", { who: s.players[one].name }) },
+            { t: "text", text: L("Everyone else makes one guess out loud. Then reveal it.", "Os outros dão um palpite em voz alta. Depois, revelem.", "Los demás dan una respuesta en voz alta. Luego, revelen.") },
             { t: "buttons", items: [{ label: L("Reveal it", "Revelar", "Revelar"), do: { type: "show" }, kind: "primary" }] },
           ],
         };
@@ -107,7 +107,7 @@ export default {
             { t: "card", text: s.agendas[one].prompt, big: true },
             { t: "buttons", items: [
               { label: L("It got in, nobody knew · 3", "Entrou, ninguém notou · 3", "Entró, nadie lo notó · 3"), do: { type: "mark", value: 3 }, kind: "good" },
-              { label: L("It got in, but we knew · 1", "Entrou, deu na cara · 1", "Entró, pero se notó · 1"), do: { type: "mark", value: 1 }, kind: "primary" },
+              { label: L("It got in, but we noticed · 1", "Entrou, mas perceberam · 1", "Entró, pero se notó · 1"), do: { type: "mark", value: 1 }, kind: "primary" },
               { label: L("It didn't get in", "Não entrou", "No entró"), do: { type: "mark", value: 0 }, kind: "bad" },
             ] },
           ],
@@ -119,7 +119,7 @@ export default {
           blocks: [
             { t: "fx", kind: s.marks.some(Boolean) ? "confetti" : "boom" },
             { t: "eyebrow", text: s.plan.title },
-            { t: "title", big: true, text: s.marks.some((mark) => mark === 3) ? L("What a perfectly normal plan", "Que plano mais normal", "Qué plan tan normal") : L("You're terrible at this", "Ninguém aqui sabe disfarçar", "Aquí nadie sabe disimular") },
+            { t: "title", big: true, text: s.marks.some((mark) => mark === 3) ? L("Well hidden", "Bem disfarçado", "Bien disimulado") : L("Easy to notice", "Fácil de perceber", "Fácil de notar") },
             { t: "answers", items: everyone(s).map((one) => ({ seat: one, text: s.agendas[one].prompt })) },
             scoreBlock(s),
             { t: "buttons", items: [{ label: L("Plan something else", "Planejar outra coisa", "Planear otra cosa"), do: { type: "next" }, kind: "primary" }] },

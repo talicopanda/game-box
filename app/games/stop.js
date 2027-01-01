@@ -45,24 +45,24 @@ const topCard = (s) => ({ t: "card", text: s.topics[s.at].prompt, big: true });
 export default {
   id: "stop",
   name: L("Stop!", "Stop", "¡Basta!"),
-  tagline: L("One letter, a handful of odd categories. Fill them all in before someone yells stop. Unique answers score double.", "Uma letra e várias categorias esquisitas. Preencha tudo antes que alguém grite stop. Resposta única vale o dobro.", "Una letra y varias categorías raras. Llena todo antes de que alguien grite basta. Lo único vale el doble."),
+  tagline: L("One letter, a handful of odd categories. Fill them all in before someone yells stop. Unique answers score double.", "Uma letra e várias categorias curiosas. Preencha tudo antes que alguém grite stop. Resposta única vale o dobro.", "Una letra y varias categorías curiosas. Completa todo antes de que alguien grite basta. Lo único vale el doble."),
   min: 2,
   max: 10,
   best: [3, 8],
   minutes: 15,
   phones: "best",
-  onePhone: L("On one phone, you shout your answers. With one each, everyone types a full sheet against the clock.", "Num celular só, vocês gritam as respostas. Com um por pessoa, cada um preenche a sua folha contra o relógio.", "En un solo celular, gritan las respuestas. Con uno por persona, cada quien llena su hoja contra el reloj."),
+  onePhone: L("On one phone, you shout your answers. With one each, everyone types a full sheet against the clock.", "Em um só celular, vocês gritam as respostas. Com um por pessoa, cada um preenche a sua folha contra o relógio.", "En un solo celular, gritan las respuestas. Con uno por persona, cada quien llena su hoja contra el reloj."),
   vibes: ["loud", "brain", "couples"],
   crowd: ["family", "new"],
   content: "stop.json",
   how: [
-    L("A letter comes up. Write something that starts with it for every category.", "Sai uma letra. Escreva algo que comece com ela pra cada categoria.", "Sale una letra. Escribe algo que empiece con ella para cada categoría."),
-    L("Finished? Hit stop. Everyone else gets 10 more seconds.", "Terminou? Aperte stop. O resto tem só mais 10 segundos.", "¿Terminaste? Grita basta. Los demás tienen solo 10 segundos más."),
-    L("Go through the answers and argue. 10 points if it's yours alone, 5 if somebody else had it too.", "Confiram as respostas e discutam. São 10 pontos se só você pensou nela, 5 se alguém repetiu.", "Revisen las respuestas y discutan. Son 10 puntos si solo tú la pensaste, 5 si alguien la repitió."),
+    L("A letter comes up. Write something that starts with it for every category.", "Sai uma letra. Escreva algo que comece com ela para cada categoria.", "Sale una letra. Escribe algo que empiece con ella para cada categoría."),
+    L("When you finish, tap stop. Everyone else gets 10 more seconds.", "Quando terminar, toque em stop. Os outros têm só mais 10 segundos.", "Cuando termines, toca basta. Los demás tienen solo 10 segundos más."),
+    L("Check the answers together. 10 points if it's yours alone, 5 if somebody else had it too.", "Confiram as respostas juntos. São 10 pontos se só você pensou nela, 5 se alguém repetiu.", "Revisen las respuestas juntos. Son 10 puntos si solo tú la pensaste, 5 si alguien la repitió."),
   ],
   aloud: (s, { rng, now }) => { if (s.phase !== "check" && s.phase !== "result") start(s, rng, now); },
   options: [
-    { ...aloudOption(L("No typing: one category at a time, and the first to shout a good answer scores. Off with one phone? Write on paper.", "Sem escrever: uma categoria por vez, e pontua quem gritar primeiro. Só um celular e quer escrever? Usem papel.", "Sin escribir: una categoría a la vez, y suma quien grite primero. ¿Un solo celular y quieren escribir? Usen papel.")), default: (_n, room) => !room },
+    { ...aloudOption(L("No typing: one category at a time, and the first to shout a valid answer scores. If you'd rather write but have only one phone, turn this off and use paper.", "Sem escrever: uma categoria por vez, e pontua quem gritar primeiro. Se preferirem escrever com um só celular, desliguem esta opção e usem papel.", "Sin escribir: una categoría a la vez, y suma quien grite primero. Si prefieren escribir con un solo celular, apaguen esta opción y usen papel.")), default: (_n, room) => !room },
     { id: "size", label: L("Categories at a time", "Categorias por vez", "Categorías a la vez"), default: 5, when: (o) => !o.aloud, values: [4, 5, 6].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
     { id: "limit", label: L("Time limit", "Tempo máximo", "Tiempo máximo"), default: 120, when: (o) => !o.aloud, values: [60, 120, 180].map((n) => ({ value: n, label: L(`${n / 60} min`, `${n / 60} min`, `${n / 60} min`) })) },
     { id: "rounds", label: L("Letters", "Letras", "Letras"), default: 4, when: (o) => !o.aloud, values: [2, 4, 6].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) },
@@ -84,18 +84,18 @@ export default {
           blocks: [
             letter(s),
             topCard(s),
-            { t: "pick", do: "first", instant: true, hint: L("Tap whoever said a good one first.", "Toque em quem falou uma boa primeiro.", "Toca a quien dijo primero una buena."), options: seatOptions(s, everyone(s)) },
-            { t: "buttons", items: [{ label: L("Nobody has one, skip it", "Ninguém sabe, pular", "Nadie sabe, saltar"), do: { type: "skip" }, kind: "quiet" }] },
+            { t: "pick", do: "first", instant: true, hint: L("Tap whoever gave a valid answer first.", "Toque em quem deu uma resposta válida primeiro.", "Toca a quien dio primero una respuesta válida."), options: seatOptions(s, everyone(s)) },
+            { t: "buttons", items: [{ label: L("Nobody has one, skip it", "Ninguém respondeu, pular", "Nadie respondió, saltar"), do: { type: "skip" }, kind: "quiet" }] },
             ...(s.scores.some(Boolean) ? [scoreBlock(s)] : []),
           ],
         };
       case "write": {
         const status = s.stopper == null
-          ? L("Everything has to start with it", "Tudo tem que começar com ela", "Todo tiene que empezar con ella")
-          : L("{who} said stop! Finish up.", "{who} gritou stop! Termine logo.", "¡{who} gritó basta! Termina ya.", { who: s.players[s.stopper].name });
+          ? L("Everything has to start with it", "Tudo precisa começar com ela", "Todo tiene que empezar con ella")
+          : L("{who} said stop! Finish now.", "{who} gritou stop! Termine agora.", "¡{who} gritó basta! Termina ahora.", { who: s.players[s.stopper].name });
         const clock = { t: "timer", endsAt: s.endsAt, total: s.stopper == null ? s.limit : GRACE / 1000, do: "timeup", open: true };
         // One phone on the table: it shows the letter, and everybody writes on paper.
-        if (seat == null) return { steady: true, blocks: [letter(s), { t: "chips", items: s.topics.map((topic) => topic.prompt) }, clock, { t: "buttons", items: [{ label: L("Somebody yelled stop", "Alguém gritou stop", "Alguien gritó basta"), do: { type: "paper" }, kind: "primary" }] }] };
+        if (seat == null) return { steady: true, blocks: [letter(s), { t: "chips", items: s.topics.map((topic) => topic.prompt) }, clock, { t: "buttons", items: [{ label: L("Somebody said stop", "Alguém gritou stop", "Alguien gritó basta"), do: { type: "paper" }, kind: "primary" }] }] };
         return {
           steady: true,
           blocks: [
@@ -111,7 +111,7 @@ export default {
         return {
           blocks: [
             letter(s),
-            { t: "title", big: true, text: L("Pens down", "Larguem a caneta", "Suelten el lápiz") },
+            { t: "title", big: true, text: L("Time's up", "Tempo esgotado", "Se acabó el tiempo") },
             { t: "text", text: L("Read your answers out. 10 points if nobody else has it, 5 if somebody does, 0 for a blank.", "Leiam as respostas. São 10 pontos se ninguém repetiu, 5 se alguém repetiu e 0 em branco.", "Lean sus respuestas. Son 10 puntos si nadie la repitió, 5 si alguien la repitió y 0 en blanco.") },
             { t: "chips", items: s.topics.map((topic) => topic.prompt) },
             { t: "buttons", items: [{ label: L("Next letter", "Próxima letra", "Siguiente letra"), do: { type: "next" }, kind: "primary" }] },
@@ -126,7 +126,7 @@ export default {
             { t: "eyebrow", text: L("Letter {x} · {a} of {b}", "Letra {x} · {a} de {b}", "Letra {x} · {a} de {b}", { x: s.letter, a: s.at + 1, b: s.topics.length }) },
             topCard(s),
             ...(wrote.length ? [{
-              t: "pick", do: "strike", open: true, instant: true, hint: L("Tap an answer to cross it out or bring it back.", "Toque numa resposta pra riscar ou trazer de volta.", "Toca una respuesta para tacharla o recuperarla."),
+              t: "pick", do: "strike", open: true, instant: true, hint: L("Tap an answer to cross it out or bring it back.", "Toque em uma resposta para riscar ou recuperar.", "Toca una respuesta para tacharla o recuperarla."),
               options: wrote.map((one) => { const out = s.struck[s.at].includes(one); return { value: `${one}:${out ? 0 : 1}`, seat: one, note: said(s, one, s.at), sub: out ? L("Doesn't count", "Não vale", "No cuenta") : L("+{n}", "+{n}", "+{n}", { n: pointsFor(s, one, s.at) }), ...(out ? { kind: "struck" } : {}) }; }),
             }] : []),
             ...(blank.length ? [{ t: "note", text: L("Blank: {who}", "Em branco: {who}", "En blanco: {who}", { who: blank.map((one) => s.players[one].name).join(", ") }) }] : []),
@@ -140,7 +140,7 @@ export default {
           blocks: [
             { t: "fx", kind: "win" },
             { t: "eyebrow", text: L("Letter {a} of {b}", "Letra {a} de {b}", "Letra {a} de {b}", { a: s.round, b: s.rounds }) },
-            { t: "title", big: true, text: L("That was {x}", "Essa foi a letra {x}", "Esa fue la letra {x}", { x: s.letter }) },
+            { t: "title", big: true, text: L("That was {x}", "Esta foi a letra {x}", "Esa fue la letra {x}", { x: s.letter }) },
             scoreBlock(s),
             { t: "buttons", items: [{ label: s.round < s.rounds ? L("Next letter", "Próxima letra", "Siguiente letra") : L("Final score", "Placar final", "Marcador final"), do: { type: "next" }, kind: "primary" }] },
           ],

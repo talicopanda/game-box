@@ -41,14 +41,14 @@ const guesserName = (s) => s.players[s.guesser].name;
 const progress = (s) => ({ t: "eyebrow", text: L("{a} right · words left: {b}", "Acertos: {a} · palavras restantes: {b}", "Aciertos: {a} · palabras restantes: {b}", { a: s.won, b: s.total - s.used }) });
 const written = (s) => ({ t: "rules", open: true, title: L("The clues", "As dicas", "Las pistas"), items: s.clues.map(({ seat: one, text }, i) => (s.out.includes(i) ? L("✕ {t} ({who})", "✕ {t} ({who})", "✕ {t} ({who})", { t: text, who: s.players[one].name }) : L("✓ {t} ({who})", "✓ {t} ({who})", "✓ {t} ({who})", { t: text, who: s.players[one].name }))) });
 const crossable = (s) => ({
-  t: "pick", instant: true, do: "strike", hint: L("Same idea twice? Tap both to cross them out.", "Mesma ideia duas vezes? Toque nas duas pra riscar.", "¿La misma idea dos veces? Toca las dos para tacharlas."),
+  t: "pick", instant: true, do: "strike", hint: L("If two clues are the same idea, tap both to cross them out.", "Se duas dicas tiverem a mesma ideia, toque nas duas para riscar.", "Si dos pistas son la misma idea, toca las dos para tacharlas."),
   options: s.clues.map(({ seat, text }, i) => { const out = s.out.includes(i); return { value: `${i}:${out ? 0 : 1}`, seat, note: text, sub: out ? L("Crossed out", "Riscada", "Tachada") : L("Counts", "Vale", "Cuenta"), ...(out ? { kind: "struck" } : {}) }; }),
 });
 
 export default {
   id: "echo",
   name: L("No Echo", "Sem Eco", "Sin eco"),
-  tagline: L("Everyone writes one secret clue for the guesser. Matching clues cancel out, so be helpful but not obvious.", "Todo mundo escreve uma dica secreta pra quem vai adivinhar. Dicas iguais se anulam, então fuja do óbvio.", "Todos escriben una pista secreta para quien adivina. Las pistas iguales se anulan, así que evita lo obvio."),
+  tagline: L("Everyone writes one secret clue for the guesser. Matching clues cancel out, so be helpful but not obvious.", "Todos escrevem uma dica secreta para quem vai adivinhar. Dicas iguais se anulam, então evite o óbvio.", "Todos escriben una pista secreta para quien adivina. Las pistas iguales se anulan, así que evita lo obvio."),
   min: 3,
   max: 10,
   best: [4, 7],
@@ -58,9 +58,9 @@ export default {
   crowd: ["family", "new"],
   content: "field.json",
   how: [
-    L("One person guesses. Everyone else sees the word and secretly writes a one-word clue.", "Uma pessoa adivinha. O resto vê a palavra e escreve em segredo uma dica de uma palavra só.", "Una persona adivina. Los demás ven la palabra y escriben en secreto una pista de una sola palabra."),
-    L("Identical clues disappear before the guesser sees them. Too obvious, and yours is gone.", "Dicas iguais somem antes de quem adivinha ver. Se for óbvia demais, a sua já era.", "Las pistas iguales desaparecen antes de que las vea quien adivina. Si es muy obvia, adiós a la tuya."),
-    L("Right is a point for everybody. Wrong costs you an extra word, so passing is fine.", "Acertou, ponto pra todo mundo. Errou, vocês perdem mais uma palavra. Então, vale passar.", "Si acierta, es un punto para todos. Si falla, pierden una palabra más. Así que se vale pasar."),
+    L("One person guesses. Everyone else sees the word and secretly writes a one-word clue.", "Uma pessoa adivinha. Os outros veem a palavra e escrevem em segredo uma dica de uma palavra só.", "Una persona adivina. Los demás ven la palabra y escriben en secreto una pista de una sola palabra."),
+    L("Identical clues are removed before the guesser sees them, so avoid the obvious ones.", "Dicas iguais são eliminadas antes que quem adivinha as veja. Por isso, evite as óbvias.", "Las pistas iguales se eliminan antes de que las vea quien adivina. Por eso, evita las obvias."),
+    L("Right is a point for everybody. Wrong costs you an extra word, so passing is fine.", "Se acertar, é um ponto para todos. Se errar, vocês perdem mais uma palavra. Por isso, é permitido passar.", "Si acierta, es un punto para todos. Si falla, pierden una palabra más. Por eso, se permite pasar."),
   ],
   aloud: (s) => { if (["write", "check", "see", "paper"].includes(s.phase)) ask(s); },
   options: [
@@ -84,7 +84,7 @@ export default {
         progress(s),
         { t: "crown", seats: [s.guesser], plain: true },
         { t: "title", big: true, text: L("{who} is guessing", "{who} vai adivinhar", "Adivina {who}", { who: guesserName(s) }) },
-        { t: "text", text: s.phase === "check" ? L("The clues are being compared. No peeking.", "As dicas estão sendo comparadas. Sem espiar.", "Están comparando las pistas. Sin espiar.") : L("Everyone else is thinking of a clue. No peeking.", "O resto está pensando numa dica. Sem espiar.", "Los demás están pensando en una pista. Sin espiar.") },
+        { t: "text", text: s.phase === "check" ? L("The clues are being compared. Don't look.", "As dicas estão sendo comparadas. Não olhe.", "Están comparando las pistas. No mires.") : L("Everyone else is thinking of a clue. Don't look.", "Os outros estão pensando em uma dica. Não olhe.", "Los demás están pensando en una pista. No mires.") },
       ];
     }
     return [progress(s), word(s), ...(s.phase === "check" ? [written(s)] : [])];
@@ -95,7 +95,7 @@ export default {
     const share = s.won / s.used;
     return [
       { t: "fx", kind: share >= 0.5 ? "confetti" : "win" },
-      { t: "eyebrow", text: share === 1 ? L("Not a single miss", "Nenhum erro", "Ni un solo error") : share >= 0.7 ? L("Impressive", "Mandaram bem", "Muy bien jugado") : share >= 0.4 ? L("Not bad at all", "Nada mal", "Nada mal") : L("There was an echo in here", "Tinha eco aqui dentro", "Aquí había eco") },
+      { t: "eyebrow", text: share === 1 ? L("Not a single miss", "Nenhum erro", "Ni un solo error") : share >= 0.7 ? L("Very good", "Muito bom", "Muy bien") : share >= 0.4 ? L("Good", "Bom", "Bien") : L("Keep trying", "Continuem tentando", "Sigan intentando") },
       { t: "title", big: true, text: L("{a} out of {b}", "{a} de {b}", "{a} de {b}", { a: s.won, b: s.used }) },
     ];
   },
@@ -125,7 +125,7 @@ export default {
           blocks: [
             word(s),
             crossable(s),
-            { t: "buttons", items: [{ label: L("Show {who} the rest", "Mostrar o resto pra {who}", "Mostrarle el resto a {who}", { who }), do: { type: "show" }, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("Show {who} the rest", "Mostrar o resto para {who}", "Mostrarle el resto a {who}", { who }), do: { type: "show" }, kind: "primary" }] },
           ],
         };
       case "paper":
@@ -140,8 +140,8 @@ export default {
             progress(s),
             { t: "title", big: true, text: L("{who}, what's the word?", "{who}, qual é a palavra?", "{who}, ¿cuál es la palabra?", { who }) },
             ...(s.phase === "paper"
-              ? [{ t: "text", text: L("First, {who} looks away. Compare your clues, put the matching ones aside, and show the rest.", "Antes, {who} olha pro outro lado. Comparem as dicas, tirem as iguais e mostrem o resto.", "Primero, {who} mira a otro lado. Comparen las pistas, quiten las iguales y muestren el resto.", { who }) }]
-              : clues.length ? [{ t: "chips", big: true, items: clues.map(({ text }) => text) }] : [{ t: "text", text: L("Every clue canceled out. Take a wild guess, or pass.", "Todas as dicas se anularam. Chute qualquer coisa ou passe.", "Todas las pistas se anularon. Intenta lo que sea, o pasa.") }]),
+              ? [{ t: "text", text: L("First, {who} looks away. Compare your clues, put the matching ones aside, and show the rest.", "Primeiro, {who} olha para o outro lado. Comparem as dicas, tirem as iguais e mostrem as que sobrarem.", "Primero, {who} mira a otro lado. Comparen las pistas, quiten las iguales y muestren el resto.", { who }) }]
+              : clues.length ? [{ t: "chips", big: true, items: clues.map(({ text }) => text) }] : [{ t: "text", text: L("Every clue canceled out. Take a guess, or pass.", "Todas as dicas se anularam. Arrisque um palpite ou passe.", "Todas las pistas se anularon. Arriesga una respuesta o pasa.") }]),
             ...(s.out.length && clues.length ? [{ t: "note", text: L("Crossed out: {n}", "Riscadas: {n}", "Tachadas: {n}", { n: s.out.length }) }] : []),
             { t: "text", text: L("Say it out loud. One guess only.", "Fale em voz alta. É um palpite só.", "Dilo en voz alta. Solo hay un intento.") },
             { t: "buttons", items: judge ? [
@@ -162,7 +162,7 @@ export default {
             word(s),
             ...(s.clues.length ? [written(s)] : []),
             progress(s),
-            { t: "buttons", items: [{ label: s.used < s.total ? L("Next word", "Próxima palavra", "Siguiente palabra") : L("How did we do?", "Como a gente foi?", "¿Cómo nos fue?"), do: { type: "next" }, open: true, kind: "primary" }] },
+            { t: "buttons", items: [{ label: s.used < s.total ? L("Next word", "Próxima palavra", "Siguiente palabra") : L("See the result", "Ver o resultado", "Ver el resultado"), do: { type: "next" }, open: true, kind: "primary" }] },
           ],
         };
       }
