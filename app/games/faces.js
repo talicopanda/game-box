@@ -111,7 +111,7 @@ function challenge(s, by, rng) {
     s.claim.proven = true;
     return lose(s, by, MOVES[s.claim.move].stops ? "stoppable" : "resolve");
   }
-  s.news = L("{b} caught {a}: no {f} there.", "{b} pegou {a} na mentira. Não tinha {f}.", "{b} descubrió a {a}. No tenía {f}.", { a: nameOf(s, seat), b: nameOf(s, by), f: face(role) });
+  s.news = L("{b} was right: {a} didn't have {f}.", "{b} acertou: {a} não tinha {f}.", "{b} acertó: {a} no tenía {f}.", { a: nameOf(s, seat), b: nameOf(s, by), f: face(role) });
   if (blocking) return lose(s, seat, "resolve");
   s.coins[seat] += MOVES[s.claim.move].cost ?? 0;
   lose(s, seat, "end");
@@ -124,7 +124,7 @@ const guide = { t: "rules", title: L("What each face does", "O que cada cara faz
 export default {
   id: "faces",
   name: L("Two Faces", "Duas Caras", "Dos caras"),
-  tagline: L("You hold two secret animals but can claim any power. Get caught lying and you lose one. Last one in wins.", "Você tem dois bichos secretos, mas pode dizer que tem qualquer poder. Se te pegarem na mentira, perde um.", "Tienes dos animales secretos, pero puedes decir que tienes cualquier poder. Si te descubren, pierdes uno."),
+  tagline: L("You hold two secret animals but can claim any power. Get caught lying and you lose one. Last one in wins.", "Você tem dois animais secretos, mas pode dizer que tem qualquer poder. Se descobrirem a mentira, você perde um.", "Tienes dos animales secretos, pero puedes decir que tienes cualquier poder. Si te descubren, pierdes uno."),
   min: 2,
   max: 6,
   best: [3, 6],
@@ -133,9 +133,9 @@ export default {
   vibes: ["bluff", "brain"],
   crowd: [],
   how: [
-    L("You have two hidden faces. On your turn, use the power of any animal, whether you have it or not.", "Você tem duas caras escondidas. Na sua vez, use o poder de qualquer bicho, tendo ele ou não.", "Tienes dos caras ocultas. En tu turno, usa el poder de cualquier animal, lo tengas o no."),
-    L("Anyone can say “that's a lie!”. Whoever's wrong turns one of their faces up and loses it.", "Qualquer pessoa pode dizer “mentira!”. Quem errar abre uma das suas caras e perde ela.", "Cualquiera puede decir “¡mentira!”. Quien se equivoque voltea una de sus caras y la pierde."),
-    L("Pay 7 coins to take a face from anybody. Lose both and you're out. The last one left wins.", "Pague 7 moedas pra tirar uma cara de alguém. Sem nenhuma, você sai. Vence quem sobrar.", "Paga 7 monedas para quitarle una cara a alguien. Sin ninguna, quedas fuera. Gana quien quede al final."),
+    L("You have two hidden faces. On your turn, use the power of any animal, whether you have it or not.", "Você tem duas caras escondidas. Na sua vez, use o poder de qualquer animal, mesmo que não o tenha.", "Tienes dos caras ocultas. En tu turno, usa el poder de cualquier animal, lo tengas o no."),
+    L("Anyone can say “that's a lie!”. Whoever's wrong turns one of their faces up and loses it.", "Qualquer pessoa pode dizer “mentira!”. Quem errar abre uma das suas caras e a perde.", "Cualquiera puede decir “¡mentira!”. Quien se equivoque voltea una de sus caras y la pierde."),
+    L("Pay 7 coins to take a face from anybody. Lose both and you're out. The last one left wins.", "Pague 7 moedas para tirar uma cara de alguém. Quem ficar sem nenhuma sai. Vence quem sobrar.", "Paga 7 monedas para quitarle una cara a alguien. Sin ninguna, quedas fuera. Gana quien quede al final."),
   ],
   options: [],
 
@@ -244,7 +244,7 @@ export default {
           blocks: [
             { t: "fx", kind: "confetti" },
             { t: "crown", seats: [s.winner] },
-            { t: "title", big: true, text: L("{who} is the last face standing", "Só sobrou a cara de {who}", "Solo quedó en pie {who}", { who: nameOf(s, s.winner) }) },
+            { t: "title", big: true, text: L("{who} wins", "{who} venceu", "Ganó {who}", { who: nameOf(s, s.winner) }) },
             { t: "text", text: L("Still hidden: {x}.", "Ainda escondido: {x}.", "Seguía oculto: {x}.", { x: s.hands[s.winner].map((card) => FACES[kindOf(card)].big).join(" ") }) },
             scoreBlock(s),
             { t: "buttons", items: [{ label: L("Deal again", "Dar as cartas de novo", "Repartir de nuevo"), do: { type: "next" }, open: true, kind: "primary" }] },
@@ -274,7 +274,7 @@ export default {
         Object.assign(s, { draft: null, news: null, claim: { move, seat, target: value, proven: false } });
         s.coins[seat] -= MOVES[move].cost ?? 0;
         if (move !== "unmask") return ask(s, "react");
-        s.news = L("{a} paid 7 coins to unmask {b}.", "{a} pagou 7 moedas pra desmascarar {b}.", "{a} pagó 7 monedas para desenmascarar a {b}.", { a: nameOf(s, seat), b: nameOf(s, value) });
+        s.news = L("{a} paid 7 coins to unmask {b}.", "{a} pagou 7 moedas para desmascarar {b}.", "{a} pagó 7 monedas para desenmascarar a {b}.", { a: nameOf(s, seat), b: nameOf(s, value) });
         return lose(s, value, "end");
       }
       // No go() here: several people answer at once, and every answer should count.
@@ -282,7 +282,7 @@ export default {
         s.passed[seat] = true;
         if (judges(s).some((one) => !s.passed[one])) return;
         if (s.phase === "react") {
-          s.news = L("{x}. Nobody objected.", "{x}. Ninguém reclamou.", "{x}. Nadie protestó.", { x: L("{a} {y}", "{a} {y}", "{a} {y}", { a: nameOf(s, s.claim.seat), y: L(MOVES[s.claim.move].says.en, MOVES[s.claim.move].says.pt, MOVES[s.claim.move].says.es, { b: s.claim.target == null ? "" : nameOf(s, s.claim.target) }) }) });
+          s.news = L("{x}. Nobody objected.", "{x}. Ninguém contestou.", "{x}. Nadie protestó.", { x: L("{a} {y}", "{a} {y}", "{a} {y}", { a: nameOf(s, s.claim.seat), y: L(MOVES[s.claim.move].says.en, MOVES[s.claim.move].says.pt, MOVES[s.claim.move].says.es, { b: s.claim.target == null ? "" : nameOf(s, s.claim.target) }) }) });
           return resolve(s);
         }
         s.news = L("{a} stopped {b}.", "{a} impediu {b}.", "{a} detuvo a {b}.", { a: nameOf(s, s.block.seat), b: nameOf(s, s.claim.seat) });

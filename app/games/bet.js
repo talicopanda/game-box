@@ -13,7 +13,7 @@ function newRound(s) {
 export default {
   id: "bet",
   name: L("Bet You Think I'll Say", "Eu Já Sabia", "Ya lo sabía"),
-  tagline: L("One person answers a question in secret. Everyone else guesses what they said.", "Uma pessoa responde uma pergunta em segredo. O resto tenta adivinhar o que ela respondeu.", "Una persona responde una pregunta en secreto. Los demás intentan adivinar qué respondió."),
+  tagline: L("One person answers a question in secret. Everyone else guesses what they said.", "Uma pessoa responde uma pergunta em segredo. Os outros tentam adivinhar o que ela respondeu.", "Una persona responde una pregunta en secreto. Los demás intentan adivinar qué respondió."),
   min: 2,
   max: 8,
   best: [2, 4],
@@ -28,7 +28,7 @@ export default {
     L("Reveal it all. No official score: you decide who really knows who.", "Revelem tudo. Sem placar oficial: vocês decidem quem conhece quem.", "Se revela todo. Sin marcador oficial: ustedes deciden quién conoce a quién."),
   ],
   options: [
-    aloudOption(L("No typing. Everyone guesses out loud, then the hot seat tells the truth.", "Sem escrever. Todo mundo chuta em voz alta e depois vem a verdade.", "Sin escribir. Todos adivinan en voz alta y luego llega la verdad.")),
+    aloudOption(L("No typing. Everyone guesses out loud, then the hot seat tells the truth.", "Sem escrever. Todos dão um palpite em voz alta e depois vem a resposta.", "Sin escribir. Todos adivinan en voz alta y luego llega la verdad.")),
     {
       id: "categories", type: "categories", label: L("Questions", "Perguntas", "Preguntas"),
       default: (n) => (n > 2 ? ["know_me", "hypothetical", "ridiculous"] : null),
@@ -60,7 +60,7 @@ export default {
             ...(s.aloud ? [] : [{ t: "crown", seats: [s.subject], plain: true }]),
             { t: "title", text: L("{who} is in the hot seat", "{who} está na berlinda", "{who} está en el banquillo", { who }) },
             { t: "card", text: s.item.prompt, big: true },
-            ...(s.aloud ? [{ t: "text", text: L("{who}, think of your answer and keep it to yourself. Everyone else, guess it out loud. Then {who} tells the truth.", "{who}, pense na resposta e guarde pra você. O resto chuta em voz alta. Depois, {who} conta a verdade.", "{who}, piensa tu respuesta y guárdatela. Los demás, adivinen en voz alta. Luego {who} dice la verdad.", { who }) }] : []),
+            ...(s.aloud ? [{ t: "text", text: L("{who}, think of your answer and keep it to yourself. Everyone else, guess it out loud. Then {who} tells the truth.", "{who}, pense na resposta e não diga ainda. Os outros dão um palpite em voz alta. Depois, {who} conta a verdade.", "{who}, piensa tu respuesta y guárdatela. Los demás, adivinen en voz alta. Luego {who} dice la verdad.", { who }) }] : []),
             { t: "buttons", items: [s.aloud ? { label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary" } : { label: L("Answer in secret", "Responder em segredo", "Responder en secreto"), do: { type: "begin" }, kind: "primary" }, { label: L("Different question", "Outra pergunta", "Otra pregunta"), do: { type: "swap" }, kind: "quiet" }] },
           ],
         };

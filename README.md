@@ -108,7 +108,7 @@ Each is off until `config.json` has an address for it. No stamp needed; that fil
 
 ## Rooms and the optional server
 
-Rooms need the public [PeerJS](https://peerjs.com) server: it introduces the phones, which then talk directly (WebRTC, encrypted). To find a direct route they also ask STUN servers run by Google and Cloudflare. All three see the phones' IP addresses, and so does the phone at the other end, but none of them see the game. The room screens tell players this.
+Rooms need the public [PeerJS](https://peerjs.com) server: it introduces the phones, which then talk directly (WebRTC, encrypted). To find a direct route they also ask STUN servers run by Google and Cloudflare. All three see the phones' IP addresses, and so does the phone at the other end, but none of them see the game.
 
 This works on most home Wi-Fi. It can fail on guest networks that isolate devices, or when some phones are on mobile data. For those cases, run the small relay in `server/` on any machine. It serves the site and passes messages along; the host's phone still runs the game, and nothing is stored. **If the relay can't be reached, rooms quietly fall back to PeerJS,** so a relay alone doesn't keep phones away from it.
 

@@ -46,9 +46,9 @@ export default {
   crowd: [],
   content: "double.json",
   how: [
-    L("You each get a cover to play and a secret identity with three topics.", "Cada um recebe um disfarce pra interpretar e uma identidade secreta com três assuntos.", "Cada quien recibe una fachada y una identidad secreta con tres temas."),
+    L("You each get a cover to play and a secret identity with three topics.", "Cada um recebe um disfarce para interpretar e uma identidade secreta com três assuntos.", "Cada quien recibe una fachada y una identidad secreta con tres temas."),
     L("Chat in character. Get the other person to say something about each of your topics.", "Conversem no personagem. Faça a outra pessoa falar alguma coisa de cada assunto seu.", "Conversen en personaje. Haz que la otra persona diga algo de cada uno de tus temas."),
-    L("Done? Stop the dinner. Worked out who they are first? Stop it too. But one mistake loses.", "Conseguiu? Pare o jantar. Descobriu antes quem é a outra pessoa? Pare também. Errou, perdeu.", "¿Lo lograste? Detén la cena. ¿Descubriste antes quién es? Detenla también. Si fallas, pierdes."),
+    L("When you're done, or if you work out who they are first, stop the dinner. Whoever makes a mistake loses.", "Quando conseguir, ou se descobrir antes quem é a outra pessoa, pare o jantar. Quem errar perde.", "Cuando lo logres, o si descubres antes quién es, detén la cena. Quien se equivoque pierde."),
   ],
   options: [{ id: "minutes", label: L("Dinner lasts", "Duração do jantar", "Duración de la cena"), default: 8, values: [5, 8, 12].map((n) => ({ value: n, label: L(`${n} min`, `${n} min`, `${n} min`) })) }],
 
@@ -60,7 +60,7 @@ export default {
 
   pending: (s) => (s.phase === "deal" ? missing(s.seen, BOTH) : []),
   secret: (s, seat) => (s.phase === "dinner" ? card(s, seat) : null),
-  aside: (s) => [{ t: "card", text: s.item.prompt }, { t: "text", text: L("Practice your innocent face.", "Vá treinando a cara de inocente.", "Ve practicando tu cara de inocencia.") }],
+  aside: (s) => [{ t: "card", text: s.item.prompt }, { t: "text", text: L("Everyone is reading their identity.", "Cada um está lendo a sua identidade.", "Cada quien está leyendo su identidad.") }],
 
   view(s, seat) {
     const name = (one) => s.players[one].name;
@@ -101,7 +101,7 @@ export default {
             { t: "buttons", items: [
               { label: L("My mission is done", "Cumpri minha missão", "Cumplí mi misión"), do: { type: "claim", value: "done" }, by: s.stopper, kind: "primary" },
               { label: L("I know who you are", "Já sei quem você é", "Ya sé quién eres"), do: { type: "claim", value: "caught" }, by: s.stopper, kind: "good" },
-              { label: L("Never mind, keep eating", "Deixa pra lá, sigam comendo", "Olvídenlo, sigan comiendo"), do: { type: "claim", value: "back" }, by: s.stopper, kind: "quiet" },
+              { label: L("Cancel and continue", "Cancelar e continuar", "Cancelar y continuar"), do: { type: "claim", value: "back" }, by: s.stopper, kind: "quiet" },
             ] },
           ],
         };
@@ -113,7 +113,7 @@ export default {
             { t: "text", text: L("{who}, did you say something about all three?", "{who}, você falou alguma coisa sobre os três?", "{who}, ¿dijiste algo sobre los tres?", { who: name(other(s.stopper)) }) },
             { t: "chips", items: mine(s, s.stopper).topics },
             { t: "buttons", items: [
-              { label: L("I did. Well played", "Falei. Mandou bem", "Sí. Bien jugado"), do: { type: "judge", value: true }, by: other(s.stopper), kind: "good" },
+              { label: L("Yes, all three", "Sim, sobre os três", "Sí, sobre los tres"), do: { type: "judge", value: true }, by: other(s.stopper), kind: "good" },
               { label: L("No, not all of them", "Não, faltou algum", "No, faltó alguno"), do: { type: "judge", value: false }, by: other(s.stopper), kind: "bad" },
             ] },
           ],
@@ -130,8 +130,8 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: s.winner == null ? "none" : "confetti" },
-            { t: "eyebrow", text: s.winner == null ? L("The check, please", "A conta, por favor", "La cuenta, por favor")
-              : s.claim === "done" ? s.winner === s.stopper ? L("Mission accomplished", "Missão cumprida", "Misión cumplida") : L("Not so fast", "Calma lá", "No tan rápido")
+            { t: "eyebrow", text: s.winner == null ? L("End of the dinner", "Fim do jantar", "Fin de la cena")
+              : s.claim === "done" ? s.winner === s.stopper ? L("Mission accomplished", "Missão cumprida", "Misión cumplida") : L("Mission incomplete", "Missão incompleta", "Misión incompleta")
                 : s.winner === s.stopper ? L("Cover blown", "Disfarce descoberto", "Fachada descubierta") : L("Wrong spy", "Espião errado", "Espía equivocado") },
             { t: "title", big: true, text: s.winner == null ? L("Nobody found out a thing", "Ninguém descobriu nada", "Nadie descubrió nada") : L("{who} wins the night", "{who} venceu a noite", "{who} ganó la noche", { who: name(s.winner) }) },
             { t: "answers", items: BOTH.map((one) => ({ seat: one, text: list(mine(s, one)) })) },

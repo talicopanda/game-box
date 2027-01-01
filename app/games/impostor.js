@@ -29,13 +29,13 @@ function card(s, seat) {
       sub: L("Someone has a slightly different word. It could be you.", "Alguém recebeu uma palavra um pouco diferente. Pode ser você.", "Alguien tiene una palabra un poco distinta. Podrías ser tú."),
     };
   }
-  if (!bad) return { t: "secret", label: category, text: s.item.word, sub: L("Prove you know it without giving it away.", "Prove que você sabe, sem entregar.", "Demuestra que la sabes, sin delatarla.") };
+  if (!bad) return { t: "secret", label: category, text: s.item.word, sub: L("Prove you know it without giving it away.", "Mostre que você sabe, sem entregar a palavra.", "Demuestra que la sabes, sin revelarla.") };
   return {
     t: "secret",
     tone: "bad",
     label: L("You are the", "Você é o", "Eres el"),
     text: L("Impostor", "Impostor", "Impostor"),
-    sub: s.hint ? L("Your only hint: {c}", "Sua única dica: {c}", "Tu única pista: {c}", { c: category }) : L("No hints. Blend in.", "Sem dicas. Disfarce.", "Sin pistas. Disimula."),
+    sub: s.hint ? L("Your only hint: {c}", "Sua única dica: {c}", "Tu única pista: {c}", { c: category }) : L("No hints. Try not to be noticed.", "Sem dicas. Tente não ser notado.", "Sin pistas. Intenta que no se note."),
   };
 }
 
@@ -69,8 +69,8 @@ export default {
   content: "impostor.json",
   how: [
     L("Everyone secretly sees the same word, except the impostor.", "Todo mundo vê a mesma palavra em segredo, menos o impostor.", "Todos ven la misma palabra en secreto, menos el impostor."),
-    L("Take turns giving a one-word clue. Be clear enough to be trusted, vague enough to keep the word safe.", "Cada um dá uma dica de uma palavra só: clara pra ganhar confiança, vaga pra não entregar.", "Cada persona da una pista de una palabra: clara para generar confianza, vaga para no delatarla."),
-    L("Argue, then vote. A caught impostor can still steal the round by naming the word.", "Discutam e votem. Mesmo descoberto, o impostor rouba a rodada se acertar a palavra.", "Discutan y voten. Aunque lo descubran, el impostor se roba la ronda si adivina la palabra."),
+    L("Take turns giving a one-word clue. Be clear enough to be trusted, vague enough to keep the word safe.", "Cada um dá uma dica de uma palavra só: clara para ganhar confiança, vaga para não revelar a palavra.", "Cada persona da una pista de una palabra: clara para generar confianza, vaga para no revelarla."),
+    L("Discuss, then vote. An impostor who is caught can still win the round by naming the word.", "Discutam e votem. Mesmo descoberto, o impostor vence a rodada se acertar a palavra.", "Discutan y voten. Aunque lo descubran, el impostor gana la ronda si adivina la palabra."),
   ],
   options: [
     {
@@ -79,7 +79,7 @@ export default {
       default: "classic",
       values: [
         { value: "classic", label: L("Classic", "Clássico", "Clásico"), note: L("The impostor knows who they are.", "O impostor sabe que é o impostor.", "El impostor sabe que lo es.") },
-        { value: "undercover", label: L("Undercover", "Às escuras", "A ciegas"), note: L("The impostor gets a similar word and isn't told.", "O impostor recebe uma palavra parecida e nem fica sabendo.", "El impostor recibe una palabra parecida y ni se entera.") },
+        { value: "undercover", label: L("Undercover", "Às escuras", "A ciegas"), note: L("The impostor gets a similar word and isn't told.", "O impostor recebe uma palavra parecida e não é avisado.", "El impostor recibe una palabra parecida y no se le avisa.") },
       ],
     },
     {
@@ -88,7 +88,7 @@ export default {
       default: (n) => (n >= 9 ? 2 : 1),
       values: (n) => range(Math.min(3, Math.max(1, Math.floor((n - 1) / 2)))).map((i) => ({ value: i + 1, label: L(`${i + 1}`, `${i + 1}`, `${i + 1}`) })),
     },
-    { id: "hint", type: "toggle", label: L("Tell the impostor the category", "Contar a categoria pro impostor", "Decirle la categoría al impostor"), default: true, when: (o) => o.mode === "classic" },
+    { id: "hint", type: "toggle", label: L("Tell the impostor the category", "Contar a categoria para o impostor", "Decirle la categoría al impostor"), default: true, when: (o) => o.mode === "classic" },
     { id: "categories", type: "categories", label: L("Words about", "Palavras sobre", "Palabras sobre"), default: null },
   ],
 
@@ -120,7 +120,7 @@ export default {
             {
               t: "text",
               text: s.count > 1
-                ? L("Go around twice. There are **{n} impostors** at this table.", "Duas dicas por pessoa. Tem **{n} impostores** nessa mesa.", "Dos pistas por persona. Hay **{n} impostores** en esta mesa.", { n: s.count })
+                ? L("Go around twice. There are **{n} impostors** at this table.", "Duas dicas por pessoa. Há **{n} impostores** nesta mesa.", "Dos pistas por persona. Hay **{n} impostores** en esta mesa.", { n: s.count })
                 : L("Go around twice, then start accusing.", "Duas dicas por pessoa, depois comecem as acusações.", "Dos pistas por persona y luego empiecen a acusar."),
             },
             voteButtons(),
@@ -130,12 +130,12 @@ export default {
         return {
           tone: "color",
           blocks: [
-            { t: "eyebrow", text: L("Busted", "Caiu a máscara", "Se cayó la máscara") },
-            { t: "title", big: true, text: L("Nice try, {who}", "Boa tentativa, {who}", "Buen intento, {who}", { who: names(s, s.imps.filter((i) => s.accused.includes(i))) }) },
-            { t: "text", text: L("One last shot: say the secret word out loud. Everyone else, poker face.", "Última chance de acertar a palavra, em voz alta. O resto, cara de paisagem.", "Última oportunidad de adivinar la palabra, en voz alta. El resto, cara de póker.") },
+            { t: "eyebrow", text: L("The impostor was found", "O impostor foi descoberto", "Descubrieron al impostor") },
+            { t: "title", big: true, text: L("Last chance for {who}", "Última chance para {who}", "Última oportunidad para {who}", { who: names(s, s.imps.filter((i) => s.accused.includes(i))) }) },
+            { t: "text", text: L("Say the secret word out loud. Everyone else, don't react.", "Diga a palavra secreta em voz alta. Os outros não devem reagir.", "Di la palabra secreta en voz alta. Los demás no deben reaccionar.") },
             { t: "buttons", items: [
               { label: L("They guessed it", "Acertou", "Acertó"), do: { type: "steal", value: true }, kind: "good" },
-              { label: L("Not even close", "Passou longe", "Ni cerca"), do: { type: "steal", value: false }, kind: "bad" },
+              { label: L("Wrong", "Errou", "Falló"), do: { type: "steal", value: false }, kind: "bad" },
             ] },
           ],
         };
@@ -146,7 +146,7 @@ export default {
           blocks: [
             { t: "fx", kind: crew ? "confetti" : "boom" },
             { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
-            { t: "title", big: true, text: s.stolen ? L("Word stolen!", "Palavra roubada!", "¡Palabra robada!") : crew ? L("Caught!", "Pegaram no flagra!", "¡Qué buen ojo!") : L("The impostor walks free", "O impostor escapou", "El impostor se salió con la suya") },
+            { t: "title", big: true, text: s.stolen ? L("Word stolen!", "Palavra roubada!", "¡Palabra robada!") : crew ? L("Caught!", "Descobriram!", "¡Lo descubrieron!") : L("The impostor wasn't caught", "O impostor escapou", "El impostor escapó") },
             { t: "text", text: s.imps.length > 1 ? L("It was {who}.", "Eram {who}.", "Eran {who}.", { who: names(s, s.imps) }) : L("It was {who}.", "Era {who}.", "Era {who}.", { who: names(s, s.imps) }) },
             {
               t: "card", label: L("The word", "A palavra", "La palabra"), text: s.item.word, big: true,

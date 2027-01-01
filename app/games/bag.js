@@ -37,7 +37,7 @@ const pens = (s) => ({
 export default {
   id: "bag",
   name: L("Cat in the Bag", "Gato por Lebre", "Gato por liebre"),
-  tagline: L("Slide a card face down and say what it is. True or a lie? Whoever's wrong keeps the animal.", "Passe uma carta virada e diga que bicho é. Verdade ou mentira? Quem errar fica com ele.", "Pasa una carta boca abajo y di qué animal es. ¿Verdad o mentira? Quien se equivoque se lo queda."),
+  tagline: L("Pass a card face down and say what it is. True or a lie? Whoever's wrong keeps the animal.", "Passe uma carta virada e diga que animal é. Verdade ou mentira? Quem errar fica com ele.", "Pasa una carta boca abajo y di qué animal es. ¿Verdad o mentira? Quien se equivoque se lo queda."),
   min: 2,
   max: 7,
   best: [3, 6],
@@ -46,9 +46,9 @@ export default {
   vibes: ["bluff", "loud"],
   crowd: ["family", "new"],
   how: [
-    L("Pick a card from your hand, pass it to someone and name an animal. The truth is optional.", "Escolha uma carta da mão, passe pra alguém e diga um bicho. A verdade é opcional.", "Elige una carta de tu mano, pásasela a alguien y di un animal. La verdad es opcional."),
-    L("They say “true” or “lie”. Or they peek, and pass it on to someone who hasn't had it.", "A pessoa diz “verdade” ou “mentira”. Ou espia e passa pra quem ainda não recebeu.", "Esa persona dice “verdad” o “mentira”. O la mira y la pasa a quien todavía no la tuvo."),
-    L("Whoever's wrong keeps it face up. Four of the same animal and you lose. There's only one loser.", "Quem errar fica com ela aberta na frente. Quatro bichos iguais e você perde. Só uma pessoa perde.", "Quien se equivoque se la queda a la vista. Con cuatro animales iguales pierdes. Solo pierde una persona."),
+    L("Pick a card from your hand, pass it to someone and name an animal. The truth is optional.", "Escolha uma carta da mão, passe para alguém e diga um animal. A verdade é opcional.", "Elige una carta de tu mano, pásasela a alguien y di un animal. La verdad es opcional."),
+    L("They say “true” or “lie”. Or they peek, and pass it on to someone who hasn't had it.", "A pessoa diz “verdade” ou “mentira”. Ou espia e passa para quem ainda não recebeu.", "Esa persona dice “verdad” o “mentira”. O la mira y la pasa a quien todavía no la tuvo."),
+    L("Whoever's wrong keeps it face up. Four of the same animal and you lose. There's only one loser.", "Quem errar fica com ela aberta na frente. Com quatro animais iguais, você perde. Só uma pessoa perde.", "Quien se equivoque se la queda a la vista. Con cuatro animales iguales pierdes. Solo pierde una persona."),
   ],
   options: [],
 
@@ -65,8 +65,8 @@ export default {
 
   finale: (s) => (s.loser == null ? [{ t: "title", big: true, text: L("Everyone got away with it", "Todo mundo escapou", "Todos se salvaron") }, pens(s)] : [
     { t: "fx", kind: "boom" },
-    { t: "eyebrow", text: s.empty ? L("No cards left to pass", "Sem cartas pra passar", "Sin cartas para pasar") : L("Four of a kind, and not in a good way", "Quatro iguais, e isso não é bom", "Cuatro iguales, y no es buena noticia") },
-    { t: "title", big: true, text: L("{who} loses. Everyone else wins.", "{who} perdeu. O resto venceu.", "{who} perdió. Los demás ganaron.", { who: s.players[s.loser].name }) },
+    { t: "eyebrow", text: s.empty ? L("No cards left to pass", "Sem cartas para passar", "Sin cartas para pasar") : L("Four of a kind", "Quatro iguais", "Cuatro iguales") },
+    { t: "title", big: true, text: L("{who} loses. Everyone else wins.", "{who} perdeu. Os outros venceram.", "{who} perdió. Los demás ganaron.", { who: s.players[s.loser].name }) },
     pens(s),
   ]),
 
@@ -82,16 +82,16 @@ export default {
         if (s.card == null) return { steady: true, sub: "card", blocks: [turnBlock, { t: "title", text: L("Which one are you passing?", "Qual você vai passar?", "¿Cuál vas a pasar?") }, { t: "tiles", do: "card", by: seat, values: mine, items: mine.map((card) => tile(kindOf(card), { value: card })) }, around] };
         const really = { t: "tiles", items: [tile(kindOf(s.card), { on: true })], label: L("What it really is", "O que é de verdade", "Lo que es en realidad") };
         const undo = s.seen.length === 1 ? [{ t: "buttons", items: [{ label: L("Pick another card", "Escolher outra carta", "Elegir otra carta"), do: { type: "undo" }, by: seat, kind: "quiet" }] }] : [];
-        if (s.to == null) return { steady: true, sub: "to", blocks: [turnBlock, really, { t: "title", text: L("Who gets it?", "Pra quem?", "¿Para quién?") }, { t: "pick", do: "to", by: seat, instant: true, options: everyone(s).filter((one) => !s.seen.includes(one)).map((one) => ({ value: one, seat: one })) }, ...undo, around] };
+        if (s.to == null) return { steady: true, sub: "to", blocks: [turnBlock, really, { t: "title", text: L("Who gets it?", "Para quem?", "¿Para quién?") }, { t: "pick", do: "to", by: seat, instant: true, options: everyone(s).filter((one) => !s.seen.includes(one)).map((one) => ({ value: one, seat: one })) }, ...undo, around] };
         return { steady: true, sub: "claim", blocks: [turnBlock, really, { t: "title", text: L("{who}, this is…", "{who}, isso é…", "{who}, esto es…", { who: s.players[s.to].name }) }, { t: "tiles", do: "claim", by: seat, values: range(ANIMALS.length), items: ANIMALS.map((_a, kind) => tile(kind)) }, ...undo] };
       }
       case "answer": {
         const claim = [
-          { t: "starter", seat: s.giver, text: L("{a} tells {b}:", "{a} diz pra {b}:", "{a} le dice a {b}:", { a: giver, b: s.players[s.to].name }) },
+          { t: "starter", seat: s.giver, text: L("{a} tells {b}:", "{a} diz para {b}:", "{a} le dice a {b}:", { a: giver, b: s.players[s.to].name }) },
           { t: "tiles", size: "l", items: [{ value: "?", big: "?", color: "#fff3dc" }] },
           { t: "title", big: true, text: L("“It's {x}.”", "“É {x}.”", "“Es {x}”.", { x: ANIMALS[s.claim].name }) },
         ];
-        if (seat !== s.to) return { steady: true, blocks: [...claim, { t: "text", text: L("What's it going to be, {who}?", "E aí, {who}?", "¿Y bien, {who}?", { who: s.players[s.to].name }) }, around, ...hand] };
+        if (seat !== s.to) return { steady: true, blocks: [...claim, { t: "text", text: L("{who}, true or a lie?", "{who}, verdade ou mentira?", "{who}, ¿verdad o mentira?", { who: s.players[s.to].name }) }, around, ...hand] };
         const rest = everyone(s).some((one) => !s.seen.includes(one) && one !== seat);
         return {
           steady: true,
@@ -117,7 +117,7 @@ export default {
             { t: "tiles", size: "l", items: [tile(kindOf(s.card), { name: undefined })] },
             { t: "title", big: true, text: L("{who} keeps {x}", "{who} fica com {x}", "{who} se queda con {x}", { who: s.players[s.victim].name, x: ANIMALS[kindOf(s.card)].name }) },
             pens(s),
-            { t: "buttons", items: [{ label: L("{who} goes next", "Agora é com {who}", "Sigue {who}", { who: s.players[s.victim].name }), do: { type: "next" }, open: true, kind: "primary" }] },
+            { t: "buttons", items: [{ label: L("{who} goes next", "A vez é de {who}", "Sigue {who}", { who: s.players[s.victim].name }), do: { type: "next" }, open: true, kind: "primary" }] },
           ],
         };
       }

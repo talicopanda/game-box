@@ -17,17 +17,17 @@ function newRound(s, rng) {
 }
 
 const RATINGS = [
-  [0.85, L("Are you all the same person?", "Vocês são a mesma pessoa?", "¿Seguro que no son la misma persona?")],
-  [0.65, L("Totally in sync.", "Sintonia de verdade.", "Sintonía de verdad.")],
-  [0.45, L("You've clearly met before.", "Dá pra ver que vocês já se conheciam.", "Se nota que ya se conocían.")],
-  [0.2, L("Same table, different planets.", "Mesma mesa, planetas diferentes.", "Misma mesa, distintos planetas.")],
-  [0, L("Have you considered talking more?", "Já pensaram em conversar mais?", "¿Han pensado en hablar más?")],
+  [0.85, L("Almost perfect.", "Quase perfeito.", "Casi perfecto.")],
+  [0.65, L("Very much in tune.", "Muita sintonia.", "Mucha sintonía.")],
+  [0.45, L("A good result.", "Um bom resultado.", "Un buen resultado.")],
+  [0.2, L("There's room to improve.", "Ainda dá para melhorar.", "Todavía se puede mejorar.")],
+  [0, L("Not in tune yet.", "Ainda falta sintonia.", "Todavía falta sintonía.")],
 ];
 
 export default {
   id: "dial",
   name: L("On the Dial", "Sintonia", "En sintonía"),
-  tagline: L("One person sees a target between two extremes and gives one clue. Everyone else turns the dial to find it.", "Uma pessoa vê o alvo entre dois extremos e dá uma dica. O resto gira o ponteiro pra achar.", "Una persona ve el objetivo entre dos extremos y da una pista. Los demás giran la aguja para encontrarlo."),
+  tagline: L("One person sees a target between two extremes and gives one clue. Everyone else turns the dial to find it.", "Uma pessoa vê o alvo entre dois extremos e dá uma dica. Os outros giram o ponteiro para encontrá-lo.", "Una persona ve el objetivo entre dos extremos y da una pista. Los demás giran la aguja para encontrarlo."),
   min: 2,
   max: 12,
   best: [2, 8],
@@ -37,8 +37,8 @@ export default {
   content: "dial.json",
   how: [
     L("One person sees a hidden target between two opposites, like “cold” and “hot”.", "Uma pessoa vê um alvo escondido entre dois opostos, como “frio” e “quente”.", "Una persona ve un objetivo oculto entre dos opuestos, como “frío” y “caliente”."),
-    L("They give one clue that lands right there: “coffee you forgot about”.", "Ela dá uma dica que cai bem ali: “café que você esqueceu na mesa”.", "Da una pista que caiga justo ahí: “el café que olvidaste en la mesa”."),
-    L("Everyone else argues and turns the dial. The closer you get, the more the team scores.", "O resto discute e gira o ponteiro. Quanto mais perto, mais pontos pro time.", "Los demás discuten y giran la aguja. Cuanto más cerca, más puntos para el equipo."),
+    L("They give one clue that matches that point: “coffee you forgot about”.", "Ela dá uma dica que corresponde a esse ponto: “café que você esqueceu na mesa”.", "Da una pista que corresponda a ese punto: “el café que olvidaste en la mesa”."),
+    L("Everyone else argues and turns the dial. The closer you get, the more the team scores.", "Os outros discutem e giram o ponteiro. Quanto mais perto, mais pontos para o time.", "Los demás discuten y giran la aguja. Cuanto más cerca, más puntos para el equipo."),
   ],
   options: [aloudOption(L("No typing. See the target, then say your clue.", "Sem escrever. Veja o alvo e fale a dica.", "Sin escribir. Mira el objetivo y di tu pista."))],
   aloud: (s) => { if (s.phase === "clue") go(s, "clue"); },
@@ -77,7 +77,7 @@ export default {
         return {
           blocks: [
             eyebrow,
-            { t: "title", text: L("Give a clue that lands on the target.", "Dê uma dica que caia bem no alvo.", "Da una pista que caiga justo en el objetivo.") },
+            { t: "title", text: L("Give a clue that matches the target.", "Dê uma dica que corresponda ao alvo.", "Da una pista que corresponda al objetivo.") },
             { t: "dial", left, right, value: null, target: s.target },
             ...(s.aloud ? [] : [{ t: "input", do: "clue", max: 60, placeholder: L("Your clue", "Sua dica", "Tu pista"), confirm: L("That's my clue", "Essa é a minha dica", "Esa es mi pista") }]),
             { t: "buttons", items: [...(s.aloud ? [{ label: L("I've got my clue", "Já tenho a dica", "Ya tengo mi pista"), do: { type: "said" }, kind: "primary" }] : []), { label: L("Different card", "Outra carta", "Otra carta"), do: { type: "swap" }, kind: "quiet" }] },
@@ -92,7 +92,7 @@ export default {
               ? { t: "card", text: L("{who}, say your clue out loud", "{who}, fale sua dica em voz alta", "{who}, di tu pista en voz alta", { who: psychic }), big: true }
               : { t: "card", label: L("{who} says", "{who} diz", "{who} dice", { who: psychic }), text: s.clue, big: true },
             { t: "dial", left, right, value: s.guess, ...(mine ? {} : { do: "turn", open: true }) },
-            { t: "text", text: mine ? L("Not a word. Not even an eyebrow.", "Nem um pio. Nem uma sobrancelha.", "Ni una palabra. Ni una ceja.") : L("Drag the dial. {who} stays silent.", "Arrastem o ponteiro. {who} fica em silêncio.", "Arrastren la aguja. {who} guarda silencio.", { who: psychic }) },
+            { t: "text", text: mine ? L("Stay silent and don't react.", "Fique em silêncio e não reaja.", "Guarda silencio y no reacciones.") : L("Drag the dial. {who} stays silent.", "Arrastem o ponteiro. {who} fica em silêncio.", "Arrastren la aguja. {who} guarda silencio.", { who: psychic }) },
             ...(mine ? [] : [{ t: "buttons", items: [{ label: L("Lock it in", "Confirmar", "Confirmar"), do: { type: "lock" }, kind: "primary", open: true }] }]),
           ],
         };
@@ -103,9 +103,9 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: points === 4 ? "confetti" : points ? "none" : "boom" },
-            { t: "title", big: true, text: { 4: L("Bullseye! +4", "Na mosca! +4", "¡En el blanco! +4"), 3: L("So close. +3", "Quase. +3", "Por poquito. +3"), 2: L("In the area. +2", "Por ali. +2", "Por ahí. +2"), 0: L("Way off", "Passou longe", "Ni cerca") }[points] },
+            { t: "title", big: true, text: { 4: L("Bullseye! +4", "No alvo! +4", "¡En el blanco! +4"), 3: L("Very close. +3", "Muito perto. +3", "Muy cerca. +3"), 2: L("Close. +2", "Perto. +2", "Cerca. +2"), 0: L("Far off", "Longe", "Lejos") }[points] },
             { t: "dial", left, right, value: s.guess, target: s.target, reveal: true },
-            { t: "text", text: s.clue == null ? L("{who}, explain yourself.", "Explica essa, {who}.", "A ver, {who}, explica eso.", { who: psychic }) : L("The clue was “{c}”. {who}, explain yourself.", "A dica era “{c}”. Explica essa, {who}.", "La pista era “{c}”. A ver, {who}, explica eso.", { c: s.clue, who: psychic }) },
+            { t: "text", text: s.clue == null ? L("{who}, explain your clue.", "{who}, explique a sua dica.", "{who}, explica tu pista.", { who: psychic }) : L("The clue was “{c}”. {who}, explain it.", "A dica era “{c}”. {who}, explique.", "La pista era “{c}”. {who}, explícala.", { c: s.clue, who: psychic }) },
             { t: "buttons", items: [{ label: s.round < s.rounds ? L("Next round", "Próxima rodada", "Siguiente ronda") : L("Final score", "Placar final", "Marcador final"), do: { type: "next" }, kind: "primary" }] },
           ],
         };

@@ -9,7 +9,7 @@ const suspects = (state) => everyone(state).filter((seat) => !state.cleared?.inc
 export const voteButtons = () => ({
   t: "buttons",
   items: [
-    { label: L("3, 2, 1… point!", "3, 2, 1… aponta!", "3, 2, 1… ¡señalen!"), do: { type: "point" }, kind: "primary" },
+    { label: L("3, 2, 1… point!", "3, 2, 1… apontem!", "3, 2, 1… ¡señalen!"), do: { type: "point" }, kind: "primary" },
     { label: L("Secret ballot", "Voto secreto", "Voto secreto"), do: { type: "ballot" }, kind: "quiet" },
   ],
 });
@@ -30,14 +30,14 @@ export function voteView(state, seat, title) {
   const tie = state.candidates.length < suspects(state).length;
   return {
     blocks: [
-      { t: "eyebrow", text: tie ? L("It's a tie", "Deu empate", "Hay empate") : L("On three, everyone points", "No três, todo mundo aponta", "A la cuenta de tres, todos señalan") },
+      { t: "eyebrow", text: tie ? L("It's a tie", "Houve empate", "Hay empate") : L("On three, everyone points", "No três, todos apontam", "A la cuenta de tres, todos señalan") },
       {
         t: "title",
         text: tie
-          ? L("{who} are tied. Argue it out, then decide together.", "{who} empataram. Discutam e decidam juntos.", "{who} empataron. Discutan y decidan entre todos.", { who: names(state, state.candidates) })
+          ? L("{who} are tied. Discuss it, then decide together.", "{who} empataram. Discutam e decidam juntos.", "{who} empataron. Discutan y decidan entre todos.", { who: names(state, state.candidates) })
           : state.need > 1
-            ? L("Who got pointed at the most? Pick {n}.", "Pra quem mais gente apontou? Escolham {n}.", "¿A quiénes señalaron más? Elijan {n}.", { n: state.need })
-            : L("Who got pointed at the most?", "Pra quem mais gente apontou?", "¿A quién señalaron más?"),
+            ? L("Who got pointed at the most? Pick {n}.", "Para quem mais pessoas apontaram? Escolham {n}.", "¿A quiénes señalaron más? Elijan {n}.", { n: state.need })
+            : L("Who got pointed at the most?", "Para quem mais pessoas apontaram?", "¿A quién señalaron más?"),
       },
       { t: "pick", do: "accuse", many: state.need > 1 ? state.need : undefined, options: seatOptions(state, state.candidates), confirm: L("Lock it in", "Confirmar", "Confirmar") },
     ],

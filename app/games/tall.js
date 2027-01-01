@@ -13,14 +13,14 @@ function newRound(s, rng) {
 }
 
 const order = (s) => (s.honest
-  ? { t: "secret", label: L("Your orders", "Suas ordens", "Tus órdenes"), text: L("Tell the truth", "Conte a verdade", "Di la verdad"), sub: L("A real story. Feel free to make it sound fishy.", "Uma história real. Se quiser, faça parecer suspeita.", "Una historia real. Si quieres, haz que suene sospechosa.") }
-  : { t: "secret", tone: "bad", label: L("Your orders", "Suas ordens", "Tus órdenes"), text: L("Make it up", "Invente tudo", "Invéntalo todo"), sub: L("Completely invented. Details are your friend.", "Totalmente inventada. Detalhes ajudam.", "Totalmente inventada. Los detalles ayudan.") });
+  ? { t: "secret", label: L("Your orders", "Suas ordens", "Tus órdenes"), text: L("Tell the truth", "Conte a verdade", "Di la verdad"), sub: L("A real story. You can make it sound suspicious.", "Uma história real. Se quiser, faça parecer suspeita.", "Una historia real. Si quieres, haz que suene sospechosa.") }
+  : { t: "secret", tone: "bad", label: L("Your orders", "Suas ordens", "Tus órdenes"), text: L("Make it up", "Invente tudo", "Invéntalo todo"), sub: L("Completely invented. Details help.", "Totalmente inventada. Detalhes ajudam.", "Totalmente inventada. Los detalles ayudan.") });
 const topic = (s) => ({ t: "card", label: L("Tell us about", "Conte sobre", "Cuéntanos sobre"), text: s.item.prompt, big: true });
 
 export default {
   id: "tall",
   name: L("Tall Tales", "História de Pescador", "Puro cuento"),
-  tagline: L("The app decides if you tell a true story or make one up. Everyone else votes: real or invented?", "O app decide se você conta uma história real ou inventada. O resto vota: verdade ou mentira?", "La app decide si cuentas una historia real o inventada. Los demás votan: ¿verdad o mentira?"),
+  tagline: L("The app decides if you tell a true story or make one up. Everyone else votes: real or invented?", "O app decide se você conta uma história real ou inventada. Os outros votam: verdade ou mentira?", "La app decide si cuentas una historia real o inventada. Los demás votan: ¿verdad o mentira?"),
   min: 2,
   max: 6,
   best: [2, 5],
@@ -30,7 +30,7 @@ export default {
   content: "tall.json",
   how: [
     L("The storyteller gets a topic and a secret order: tell the truth, or make it all up.", "Quem conta recebe um tema e uma ordem secreta: contar a verdade ou inventar tudo.", "Quien cuenta recibe un tema y una orden secreta: decir la verdad o inventarlo todo."),
-    L("Tell the story. Everyone else gets three questions to poke holes in it.", "Conte a história. O resto da mesa tem três perguntas pra achar furos.", "Cuenta la historia. Los demás tienen tres preguntas para encontrarle fallas."),
+    L("Tell the story. Everyone else gets three questions to test it.", "Conte a história. Os outros podem fazer três perguntas para testá-la.", "Cuenta la historia. Los demás pueden hacer tres preguntas para ponerla a prueba."),
     L("True or false? Call it right for a point. The storyteller gets one for everyone they fool.", "Verdade ou mentira? Quem acerta ganha 1 ponto. Quem conta ganha 1 por pessoa enganada.", "¿Verdad o mentira? Quien acierta gana 1 punto. Quien cuenta gana 1 por cada persona que engañe."),
   ],
   options: [{ id: "categories", type: "categories", label: L("Stories about", "Histórias sobre", "Historias sobre"), default: null }],
@@ -44,8 +44,8 @@ export default {
   pending: (s) => (s.phase === "prep" ? [s.teller] : s.phase === "vote" ? missing(s.votes, listeners(s)) : []),
   secret: (s, seat) => (s.phase === "tell" && seat === s.teller ? [order(s)] : null),
   aside: (s) => (s.phase === "prep"
-    ? [{ t: "title", text: L("{who} is getting a story straight.", "{who} está preparando a história.", "{who} está preparando su historia.", { who: s.players[s.teller].name }) }]
-    : [topic(s), { t: "text", text: L("Keep a straight face.", "Faça cara de paisagem.", "Pon cara de nada.") }]),
+    ? [{ t: "title", text: L("{who} is preparing a story.", "{who} está preparando a história.", "{who} está preparando su historia.", { who: s.players[s.teller].name }) }]
+    : [topic(s), { t: "text", text: L("Don't give anything away.", "Não demonstre nada.", "No demuestres nada.") }]),
 
   view(s) {
     const who = s.players[s.teller].name;
@@ -83,9 +83,9 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: fooled.length ? "boom" : "confetti" },
-            { t: "eyebrow", text: fooled.length ? L("{who} got away with it", "{who} enganou direitinho", "{who} se salió con la suya", { who }) : L("Nobody was fooled", "Ninguém se enganou", "Nadie se dejó engañar") },
-            { t: "title", big: true, text: s.honest ? L("It was true!", "Era verdade!", "¡Era verdad!") : L("All made up!", "Tudo mentira!", "¡Puro cuento!") },
-            { t: "answers", items: listeners(s).map((seat) => ({ seat, text: s.votes[seat] ? L("Believed it", "Acreditou", "Lo creyó") : L("Didn't buy it", "Não acreditou", "No lo creyó") })) },
+            { t: "eyebrow", text: fooled.length ? L("{who} fooled you", "{who} enganou vocês", "{who} los engañó", { who }) : L("Nobody was fooled", "Ninguém foi enganado", "A nadie lo engañaron") },
+            { t: "title", big: true, text: s.honest ? L("It was true!", "Era verdade!", "¡Era verdad!") : L("All made up!", "Tudo inventado!", "¡Todo inventado!") },
+            { t: "answers", items: listeners(s).map((seat) => ({ seat, text: s.votes[seat] ? L("Believed it", "Acreditou", "Lo creyó") : L("Didn't believe it", "Não acreditou", "No lo creyó") })) },
             scoreBlock(s),
             { t: "buttons", items: [{ label: L("Next storyteller", "Próxima história", "Siguiente historia"), do: { type: "next" }, kind: "primary" }] },
           ],

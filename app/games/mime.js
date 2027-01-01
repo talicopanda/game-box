@@ -40,7 +40,7 @@ function finish(s) {
 export default {
   id: "mime",
   name: L("Charades", "Mímica", "Mímica"),
-  tagline: L("Act out words without a sound while people shout guesses. Harder words are worth more. Mind the clock.", "Faça mímica sem dar um pio enquanto o pessoal chuta. Palavra difícil vale mais. E o tempo tá correndo.", "Actúa palabras sin hacer ruido mientras los demás adivinan. Las difíciles valen más. Y el tiempo corre."),
+  tagline: L("Act out words without making a sound while people shout guesses before time runs out. Harder words are worth more.", "Faça mímica em silêncio enquanto os outros tentam adivinhar antes que o tempo acabe. Palavra difícil vale mais.", "Actúa palabras en silencio mientras los demás intentan adivinar antes de que acabe el tiempo. Las difíciles valen más."),
   min: 2,
   max: 16,
   best: [4, 12],
@@ -50,8 +50,8 @@ export default {
   content: "mime.json",
   how: [
     L("On your turn, choose how hard you want your words. Easy is 1 point, medium 2, hard 3.", "Na sua vez, escolha a dificuldade das palavras. Fácil vale 1 ponto, média 2, difícil 3.", "En tu turno, elige qué tan difíciles serán tus palabras. Fácil vale 1 punto, media 2, difícil 3."),
-    L("Peek at the word, turn it face down and act. No sounds, no letters, no pointing at things.", "Espie a palavra, vire a carta e faça a mímica. Não vale som, letra nem apontar pras coisas.", "Mira la palabra, voltea la carta y actúa. No se vale hacer sonidos ni letras, ni señalar cosas."),
-    L("Got it? Tap and go on to the next. As many as you can before the time runs out.", "Acertaram? Toque e parta pra próxima. Quantas der antes do tempo acabar.", "¿Acertaron? Toca y sigue con la próxima. Todas las que puedas antes de que se acabe el tiempo."),
+    L("Peek at the word, turn it face down and act. No sounds, no letters, no pointing at things.", "Veja a palavra, vire a carta e faça a mímica. Não use sons nem letras, e não aponte para objetos.", "Mira la palabra, voltea la carta y actúa. No uses sonidos ni letras, y no señales objetos."),
+    L("When somebody gets it, tap and go on to the next. Do as many as you can before time runs out.", "Quando alguém acertar, toque e passe para a próxima. Faça quantas puder antes que o tempo acabe.", "Cuando alguien acierte, toca y sigue con la próxima. Haz todas las que puedas antes de que se acabe el tiempo."),
   ],
   options: [
     {
@@ -59,7 +59,7 @@ export default {
       values: (n) => [
         ...(n >= 4 ? [{ value: "teams", label: L("In teams", "Em times", "En equipos"), note: L("Only your own team guesses.", "Só o seu time adivinha.", "Solo tu equipo adivina.") }] : []),
         ...(n >= 3 ? [{ value: "all", label: L("Everyone guesses", "Todos adivinham", "Todos adivinan"), note: L("Whoever gets it scores, and so does the actor.", "Pontua quem acertar, e quem fez a mímica também.", "Suma quien acierte, y también quien actuó.") }] : []),
-        ...(n < 4 ? [{ value: "together", label: L("Together", "Juntos", "Juntos"), note: L("One shared score. Beat it next time.", "Um placar só, de todo mundo. Da próxima, superem.", "Un solo marcador para todos. La próxima, supérenlo.") }] : []),
+        ...(n < 4 ? [{ value: "together", label: L("Together", "Juntos", "Juntos"), note: L("One shared score.", "Um placar só, para todos.", "Un solo marcador para todos.") }] : []),
       ],
     },
     { id: "teams", label: L("Teams", "Times", "Equipos"), default: 2, when: (o) => o.mode === "teams", values: (n) => (n >= 6 ? [2, 3] : [2]).map((t) => ({ value: t, label: L(`${t}`, `${t}`, `${t}`) })) },
@@ -84,14 +84,14 @@ export default {
   aside: (s) => (s.phase === "live"
     ? [
       { t: "timer", endsAt: s.endsAt, total: s.seconds },
-      { t: "eyebrow", text: s.mode === "teams" ? L("{who} is acting for {t}", "{who} faz a mímica pro {t}", "{who} actúa para el {t}", { who: actorName(s), t: TEAMS[s.team] }) : L("{who} is acting", "{who} tá fazendo a mímica", "{who} está actuando", { who: actorName(s) }) },
+      { t: "eyebrow", text: s.mode === "teams" ? L("{who} is acting for {t}", "{who} faz a mímica para o {t}", "{who} actúa para el {t}", { who: actorName(s), t: TEAMS[s.team] }) : L("{who} is acting", "{who} está fazendo a mímica", "{who} está actuando", { who: actorName(s) }) },
       { t: "title", big: true, text: s.kinds[s.item.category] },
       board(s),
     ]
     : [
       turnOf(s),
       { t: "crown", seats: [actor(s)], plain: true },
-      { t: "title", big: true, text: L("{who} is up", "Agora é com {who}", "Le toca a {who}", { who: actorName(s) }) },
+      { t: "title", big: true, text: L("It's {who}'s turn", "É a vez de {who}", "Es el turno de {who}", { who: actorName(s) }) },
       board(s),
     ]),
 
@@ -100,7 +100,7 @@ export default {
       const top = Math.max(...s.scores);
       return [
         { t: "fx", kind: "confetti" },
-        { t: "title", big: true, text: top ? L("{who} wins!", "{who} venceu!", "¡Ganó {who}!", { who: names(s, everyone(s).filter((seat) => s.scores[seat] === top)) }) : L("Not a single one", "Nem unzinha", "Ni una sola") },
+        { t: "title", big: true, text: top ? L("{who} wins!", "{who} venceu!", "¡Ganó {who}!", { who: names(s, everyone(s).filter((seat) => s.scores[seat] === top)) }) : L("No words guessed", "Nenhuma palavra acertada", "Ninguna palabra acertada") },
         { t: "podium", items: everyone(s).map((seat) => ({ seat, score: s.scores[seat] })).sort((a, b) => b.score - a.score) },
       ];
     }
@@ -108,7 +108,7 @@ export default {
     const winners = range(s.points.length).filter((i) => s.points[i] === top);
     return [
       { t: "fx", kind: "confetti" },
-      { t: "eyebrow", text: L("You can talk again", "Já pode falar", "Ya pueden hablar") },
+      { t: "eyebrow", text: L("You can talk again", "Vocês já podem falar", "Ya pueden hablar") },
       { t: "title", big: true, text: s.mode === "together" ? (top === 1 ? L("1 point, together", "1 ponto, juntos", "1 punto, juntos") : L("{n} points, together", "{n} pontos, juntos", "{n} puntos, juntos", { n: top })) : winners.length > 1 ? L("It's a tie!", "Empate!", "¡Empate!") : L("{t} wins!", "{t} venceu!", "¡Ganó el {t}!", { t: TEAMS[winners[0]] }) },
       ...(s.mode === "teams" ? [board(s, winners.length > 1 ? [] : winners)] : []),
     ];
@@ -121,15 +121,15 @@ export default {
           blocks: [
             { t: "title", text: L("Sit with your team", "Sente com o seu time", "Siéntate con tu equipo") },
             board(s),
-            { t: "buttons", items: [{ label: L("Let's go", "Vamos lá", "Vamos"), do: { type: "begin" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Mezclar equipos"), do: { type: "mix" }, kind: "quiet" }] },
+            { t: "buttons", items: [{ label: L("Start", "Começar", "Empezar"), do: { type: "begin" }, kind: "primary" }, { label: L("Shuffle teams", "Sortear de novo", "Mezclar equipos"), do: { type: "mix" }, kind: "quiet" }] },
           ],
         };
       case "up":
         return {
           blocks: [
             turnOf(s),
-            { t: "title", big: true, text: L("How brave are you, {who}?", "Vai encarar o quê, {who}?", "¿A qué te animas, {who}?", { who: actorName(s) }) },
-            { t: "text", text: L("Pick one and the clock starts. No sounds, no letters, no pointing.", "Escolheu, o tempo começa. Não vale som, letra nem apontar.", "Eliges y el tiempo empieza. Sin sonidos, sin letras y sin señalar.") },
+            { t: "title", big: true, text: L("{who}, choose a difficulty", "{who}, escolha a dificuldade", "{who}, elige la dificultad", { who: actorName(s) }) },
+            { t: "text", text: L("The clock starts when you choose. No sounds, no letters, no pointing.", "O tempo começa quando você escolher. Sem sons, sem letras e sem apontar.", "El tiempo empieza cuando elijas. Sin sonidos, sin letras y sin señalar.") },
             { t: "pick", do: "level", instant: true, layout: "list", options: [1, 2, 3].map((level) => ({ value: level, label: levelName({ level }), sub: level === 1 ? L("1 point per word", "1 ponto por palavra", "1 punto por palabra") : L("{n} points per word", "{n} pontos por palavra", "{n} puntos por palabra", { n: level }) })) },
           ],
         };
@@ -139,11 +139,11 @@ export default {
           blocks: [
             { t: "timer", endsAt: s.endsAt, total: s.seconds, do: "timeup" },
             { t: "eyebrow", text: s.kinds[s.item.category] },
-            { t: "secret", label: s.kinds[s.item.category], text: s.item.word, sub: L("Tap to hide it, then act.", "Toque pra esconder e faça a mímica.", "Toca para taparla y actúa.") },
+            { t: "secret", label: s.kinds[s.item.category], text: s.item.word, sub: L("Tap to hide it, then act.", "Toque para esconder e faça a mímica.", "Toca para taparla y actúa.") },
             ...(s.mode === "all"
               ? [
                 { t: "pick", do: "by", instant: true, hint: L("Tap whoever got it.", "Toque em quem acertou.", "Toca a quien acertó."), options: seatOptions(s, everyone(s).filter((seat) => seat !== actor(s))) },
-                { t: "buttons", items: [{ label: L("Skip this word", "Pular essa palavra", "Saltar esta palabra"), do: { type: "skip" }, kind: "quiet" }] },
+                { t: "buttons", items: [{ label: L("Skip this word", "Pular esta palavra", "Saltar esta palabra"), do: { type: "skip" }, kind: "quiet" }] },
               ]
               : [{ t: "buttons", row: true, items: [
                 { label: L("Skip", "Pular", "Pasar"), do: { type: "skip" }, kind: "plain" },
@@ -157,8 +157,8 @@ export default {
           quick: true,
           blocks: [
             { t: "fx", kind: n ? "win" : "none" },
-            { t: "eyebrow", text: L("Time!", "Tempo!", "¡Tiempo!") },
-            { t: "title", big: true, text: n ? L("{who}: +{p}", "{who}: +{p}", "{who}: +{p}", { who: actorName(s), p: n * s.level }) : L("Tough crowd", "Plateia difícil", "Público difícil") },
+            { t: "eyebrow", text: L("Time's up!", "Tempo esgotado!", "¡Se acabó el tiempo!") },
+            { t: "title", big: true, text: n ? L("{who}: +{p}", "{who}: +{p}", "{who}: +{p}", { who: actorName(s), p: n * s.level }) : L("No words this turn", "Nenhuma palavra nesta vez", "Ninguna palabra en este turno") },
             { t: "chips", items: s.got.length ? s.got : ["–"] },
             { t: "note", text: L("The last one was “{w}”.", "A última era “{w}”.", "La última era “{w}”.", { w: s.item.word }) },
             board(s),

@@ -38,7 +38,7 @@ export default {
   vibes: ["bluff", "brain"],
   crowd: ["new"],
   how: [
-    L("Everyone rolls in secret. Bid how many of one number there are at the whole table: “four fives”.", "Cada um rola em segredo. Aposte quantos dados iguais tem na mesa inteira: “quatro cincos”.", "Cada quien tira en secreto. Apuesta cuántos dados iguales hay en toda la mesa: “cuatro cincos”."),
+    L("Everyone rolls in secret. Bid how many of one number there are at the whole table: “four fives”.", "Cada um rola em segredo. Aposte quantos dados iguais há na mesa inteira: “quatro cincos”.", "Cada quien tira en secreto. Apuesta cuántos dados iguales hay en toda la mesa: “cuatro cincos”."),
     L("The next person bids higher, or says “liar!” and everyone shows their dice.", "A próxima pessoa aumenta ou diz “mentira!”, e todo mundo mostra os dados.", "La siguiente persona sube la apuesta o dice “¡mentira!”, y todos muestran sus dados."),
     L("If the bid holds, the doubter loses a die. If not, the bidder does. Last one with dice wins.", "Se a aposta valer, quem duvidou perde um dado. Se não, perde quem apostou. Vence quem sobrar.", "Si la apuesta se cumple, quien dudó pierde un dado. Si no, quien apostó. Gana quien quede al final."),
   ],
@@ -59,7 +59,7 @@ export default {
   finale: (s) => [
     { t: "fx", kind: "confetti" },
     { t: "crown", seats: alive(s).length === 1 ? alive(s) : [], plain: alive(s).length !== 1 },
-    { t: "title", big: true, text: alive(s).length === 1 ? L("{who} is the best liar here", "{who} mente melhor que todo mundo", "{who} miente mejor que nadie", { who: s.players[alive(s)[0]].name }) : L("Nobody ran out of lies", "Ninguém ficou sem mentiras", "A nadie se le acabaron las mentiras") },
+    { t: "title", big: true, text: alive(s).length === 1 ? L("{who} is the best liar here", "{who} mente melhor que todo mundo", "{who} miente mejor que nadie", { who: s.players[alive(s)[0]].name }) : L("No winner this time", "Sem vencedor desta vez", "Sin ganador esta vez") },
   ],
 
   view(s, seat) {
@@ -75,7 +75,7 @@ export default {
         blocks: [
           { t: "turn", seat: s.turn },
           ...current,
-          ...(mine.length ? [{ t: "dice", items: [{ label: s.wild ? L("Your dice · ones are wild", "Seus dados · o 1 é curinga", "Tus dados · el 1 es comodín") : L("Your dice", "Seus dados", "Tus dados"), faces: mine }] }] : seat == null ? [] : [{ t: "note", text: L("You're out of dice. Enjoy the lies.", "Seus dados acabaram. Aproveite as mentiras.", "Se te acabaron los dados. Disfruta las mentiras.") }]),
+          ...(mine.length ? [{ t: "dice", items: [{ label: s.wild ? L("Your dice · ones are wild", "Seus dados · o 1 é curinga", "Tus dados · el 1 es comodín") : L("Your dice", "Seus dados", "Tus dados"), faces: mine }] }] : seat == null ? [] : [{ t: "note", text: L("You're out of dice. You can keep watching.", "Seus dados acabaram. Você pode continuar assistindo.", "Se te acabaron los dados. Puedes seguir mirando.") }]),
           ...(myTurn ? [
             ...(bids(s).length ? [{ t: "bid", do: "bid", by: seat, values: bids(s), confirm: L("Bid", "Apostar", "Apostar") }] : []),
             ...(s.bid ? [{ t: "buttons", items: [{ label: L("Liar!", "Mentira!", "¡Mentira!"), do: { type: "liar" }, by: seat, kind: "bad" }] }] : []),
@@ -90,7 +90,7 @@ export default {
       blocks: [
         { t: "fx", kind: n >= s.bid.n ? "win" : "boom" },
         { t: "eyebrow", text: L("{who} said at least {n}", "{who} disse pelo menos {n}", "{who} dijo al menos {n}", { who: bidder, n: s.bid.n }) },
-        { t: "title", big: true, text: n >= s.bid.n ? n === 1 ? L("There is 1", "Tem 1", "Hay 1") : L("There are {n}", "Tem {n}", "Hay {n}", { n }) : n === 1 ? L("There's only 1", "Só tem 1", "Solo hay 1") : n ? L("There are only {n}", "Só tem {n}", "Solo hay {n}", { n }) : L("There are none at all", "Não tem nenhum", "No hay ninguno") },
+        { t: "title", big: true, text: n >= s.bid.n ? n === 1 ? L("There is 1", "Há 1", "Hay 1") : L("There are {n}", "Há {n}", "Hay {n}", { n }) : n === 1 ? L("There's only 1", "Só há 1", "Solo hay 1") : n ? L("There are only {n}", "Só há {n}", "Solo hay {n}", { n }) : L("There are none at all", "Não há nenhum", "No hay ninguno") },
         { t: "dice", mark: s.bid.face, wild: s.wild, items: everyone(s).filter((one) => s.dice[one].length).map((one) => ({ seat: one, faces: s.dice[one] })) },
         { t: "note", text: s.left[s.loser] ? L("**{who}** loses a die.", "**{who}** perde um dado.", "**{who}** pierde un dado.", { who: s.players[s.loser].name }) : L("**{who}** loses the last die and is out.", "**{who}** perde o último dado e sai do jogo.", "**{who}** pierde el último dado y queda fuera.", { who: s.players[s.loser].name }) },
         { t: "buttons", items: [{ label: alive(s).length > 1 ? L("Roll again", "Rolar de novo", "Tirar otra vez") : L("We have a winner", "Temos um vencedor", "Tenemos ganador"), do: { type: "next" }, open: true, kind: "primary" }] },

@@ -24,7 +24,7 @@ const post = (s, one, big) => [
 export default {
   id: "twist",
   name: L("Out of Context", "Fora de Contexto", "Fuera de contexto"),
-  tagline: L("Answer an innocent question. Somebody else invents a new question that makes your answer sound awful.", "Responda uma pergunta inocente. Outra pessoa inventa uma nova pergunta que deixa sua resposta péssima.", "Responde una pregunta inocente. Otra persona inventa una nueva que hace quedar fatal tu respuesta."),
+  tagline: L("Answer an innocent question. Somebody else invents a new question that makes your answer sound awful.", "Responda a uma pergunta inocente. Outra pessoa inventa uma nova que faz a sua resposta soar muito mal.", "Responde una pregunta inocente. Otra persona inventa una nueva que hace sonar muy mal tu respuesta."),
   min: 3,
   max: 10,
   best: [4, 8],
@@ -34,9 +34,9 @@ export default {
   crowd: ["new"],
   content: "twist.json",
   how: [
-    L("Everyone answers a harmless question in a few words.", "Todo mundo responde uma pergunta inofensiva em poucas palavras.", "Todos responden una pregunta inofensiva en pocas palabras."),
-    L("Your answer goes to somebody else, who writes what a judge, a doctor or a mother-in-law had asked you.", "Sua resposta vai pra outra pessoa, que escreve o que o juiz, o médico ou a sogra tinha perguntado.", "Tu respuesta le llega a otra persona, que escribe qué te había preguntado un juez, un doctor o tu suegra."),
-    L("Read them out loud and vote. Each vote is a point for whoever twisted it, and the best one's victim gets 1 too.", "Leiam em voz alta e votem. Cada voto vale um ponto pra quem distorceu, e a vítima da melhor também ganha 1.", "Léanlas en voz alta y voten. Cada voto es un punto para quien la torció, y la víctima de la mejor también gana 1."),
+    L("Everyone answers a harmless question in a few words.", "Todos respondem a uma pergunta inofensiva em poucas palavras.", "Todos responden una pregunta inofensiva en pocas palabras."),
+    L("Your answer goes to somebody else, who writes what a judge, a doctor or a mother-in-law had asked you.", "Sua resposta vai para outra pessoa, que escreve o que um juiz, um médico ou a sogra tinha perguntado a você.", "Tu respuesta le llega a otra persona, que escribe qué te había preguntado un juez, un doctor o tu suegra."),
+    L("Read them out loud and vote. Each vote is a point for whoever twisted it, and the best one's victim gets 1 too.", "Leiam em voz alta e votem. Cada voto vale um ponto para quem distorceu, e a vítima da melhor também ganha 1.", "Léanlas en voz alta y voten. Cada voto es un punto para quien la torció, y la víctima de la mejor también gana 1."),
   ],
   options: [voteOption],
 
@@ -51,14 +51,14 @@ export default {
     if (s.phase === "twist") return everyone(s).filter((seat) => byWriter(s, seat).question == null);
     return votePending(s);
   },
-  aside: (s) => [{ t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) }, { t: "title", text: s.phase === "answer" ? L("Innocent answers, for now.", "Respostas inocentes, por enquanto.", "Respuestas inocentes, por ahora.") : s.phase === "twist" ? L("Somebody's words are being twisted.", "Tem alguém distorcendo as suas palavras.", "Alguien está torciendo tus palabras.") : L("The votes are coming in.", "Os votos estão chegando.", "Van llegando los votos.") }],
+  aside: (s) => [{ t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) }, { t: "title", text: s.phase === "answer" ? L("Everyone is answering.", "As perguntas estão sendo respondidas.", "Están respondiendo las preguntas.") : s.phase === "twist" ? L("Everyone is writing a new question.", "As novas perguntas estão sendo escritas.", "Están escribiendo las nuevas preguntas.") : L("The votes are coming in.", "Os votos estão chegando.", "Van llegando los votos.") }],
 
   view(s, seat) {
     if (isVoting(s)) {
       return {
         blocks: [
           { t: "title", text: L("Which one was worst?", "Qual foi a pior?", "¿Cuál fue la peor?") },
-          ...(s.phase === "hands" ? [{ t: "text", text: L("On three, everyone points at whoever came out worst.", "No três, todo mundo aponta pra quem se deu pior.", "A la cuenta de tres, todos señalan a quien quedó peor.") }] : []),
+          ...(s.phase === "hands" ? [{ t: "text", text: L("On three, everyone points at whoever came out worst.", "No três, todos apontam para quem ficou pior.", "A la cuenta de tres, todos señalan a quien quedó peor.") }] : []),
           voteBlock(s, seat, s.posts.map((one, value) => ({ value, label: `${s.players[one.victim].name}: ${quote(one)}`, sub: one.question }))),
         ],
       };
@@ -67,19 +67,19 @@ export default {
       case "answer":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Just answer. It's harmless.", "É só responder. Não tem perigo.", "Solo responde. No pasa nada.") },
+            { t: "eyebrow", text: L("Just answer normally.", "Responda normalmente.", "Responde normalmente.") },
             { t: "card", text: byVictim(s, seat).item.ask, big: true },
-            { t: "input", do: "answer", max: 60, placeholder: L("A few words", "Em poucas palavras", "En pocas palabras"), confirm: L("Send it", "Mandar", "Enviar") },
+            { t: "input", do: "answer", max: 60, placeholder: L("A few words", "Em poucas palavras", "En pocas palabras"), confirm: L("Send", "Enviar", "Enviar") },
           ],
         };
       case "twist": {
         const one = byWriter(s, seat);
         return {
           blocks: [
-            { t: "eyebrow", text: L("Invent the question that makes {who} look bad", "Invente a pergunta que faz {who} passar vergonha", "Inventa la pregunta que haga quedar mal a {who}", { who: s.players[one.victim].name }) },
+            { t: "eyebrow", text: L("Invent the question that makes {who} look bad", "Invente uma pergunta que deixe {who} em maus lençóis", "Inventa una pregunta que haga quedar mal a {who}", { who: s.players[one.victim].name }) },
             { t: "card", label: L("{who} answered", "{who} respondeu", "{who} respondió", { who: s.players[one.victim].name }), text: quote(one), big: true },
             { t: "note", text: L("{asker}…", "{asker}…", "{asker}…", { asker: one.item.who }) },
-            { t: "input", do: "twist", max: 80, placeholder: L("The worst possible question", "A pior pergunta possível", "La peor pregunta posible"), confirm: L("Twist it", "Distorcer", "Torcerla") },
+            { t: "input", do: "twist", max: 80, placeholder: L("The worst possible question", "A pior pergunta possível", "La peor pregunta posible"), confirm: L("Send", "Enviar", "Enviar") },
           ],
         };
       }

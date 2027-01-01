@@ -78,6 +78,16 @@ test("the copy is American, Brazilian and Latin American", async () => {
   for (const game of GAMES) check(game, game.id);
 });
 
+// The app's own text is plain; only the cards in content/ may be casual. See docs/VOICE.md.
+test("buttons, rules and status lines stay out of slang and technology", async () => {
+  const files = (await Promise.all(["app", "app/games", "app/ui"].map(async (dir) => (await readdir(new URL(`${dir}/`, root))).filter((name) => name.endsWith(".js")).map((name) => `${dir}/${name}`)))).flat();
+  for (const file of files) {
+    const one = "(?:\"(?:[^\"\\\\]|\\\\.)*\"|`[^`]*`)";
+    const text = [...(await read(file)).matchAll(new RegExp(`(?<![\\w$.])(?:L|_)\\(${one}, ${one}, ${one}`, "g"))].map(([all]) => all).join("\n");
+    assert.doesNotMatch(text, /(?<!\p{L})(pra|pras|pro|pros|tá|tô|galera|PeerJS|WebRTC|Cloudflare|Google)(?!\p{L})/iu, file);
+  }
+});
+
 test("the page may talk to everything config.json points to, and runs nothing from elsewhere", async () => {
   const [, policy] = (await read("index.html")).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
   const rules = Object.fromEntries(policy.split(";").map((rule) => rule.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));

@@ -37,7 +37,7 @@ const ring = (s, open) => ({
 export default {
   id: "regift",
   name: L("Regifted", "Amigo da Onça", "Regalo reciclado"),
-  tagline: L("Wrapped gifts keep moving around the table. Say what you're giving away, even if you've forgotten.", "Presentes embrulhados não param de circular. Diga o que você está dando, mesmo que já tenha esquecido.", "Los regalos envueltos no dejan de circular. Di qué estás regalando, aunque ya no te acuerdes."),
+  tagline: L("Wrapped gifts keep moving around the table. Say what you're giving away, even if you've forgotten.", "Presentes embrulhados circulam pela mesa. Diga o que você está dando, mesmo que já tenha esquecido.", "Los regalos envueltos circulan por la mesa. Di qué estás regalando, aunque ya no te acuerdes."),
   min: 3,
   max: 8,
   best: [4, 6],
@@ -46,11 +46,11 @@ export default {
   crowd: ["family", "new"],
   content: "regift.json",
   how: [
-    L("Everyone has a wrapped gift you've all seen once. The arrow shows which way it goes next.", "Cada um tem um presente embrulhado que todo mundo viu uma vez. A seta mostra pra que lado ele vai.", "Cada quien tiene un regalo envuelto que todos vieron una vez. La flecha muestra hacia dónde va."),
-    L("Give away the one you've had longest and say what it is. Take it, or say “that's not it!”.", "Dê o que está com você há mais tempo e diga o que é. Quem recebe agradece ou diz “não é, não!”.", "Regala el que tienes hace más tiempo y di qué es. Quien lo recibe agradece o dice “¡no es eso!”."),
-    L("Doubt it and it gets unwrapped. Whoever was wrong keeps it as a penalty. Too many and you lose.", "Se duvidar, abre. Quem errou fica com ele de castigo. Com castigos demais, perdeu.", "Si dudas, se abre. Quien se equivocó se lo queda de castigo. Con demasiados, pierdes."),
+    L("Everyone has a wrapped gift you've all seen once. The arrow shows which way it goes next.", "Cada um tem um presente embrulhado que todos viram uma vez. A seta mostra para que lado ele vai.", "Cada quien tiene un regalo envuelto que todos vieron una vez. La flecha muestra hacia dónde va."),
+    L("Give away the one you've had longest and say what it is. The other person accepts it or says “that's not it!”.", "Dê o que está com você há mais tempo e diga o que é. Quem recebe aceita ou diz “não é isso!”.", "Regala el que tienes hace más tiempo y di qué es. Quien lo recibe acepta o dice “¡no es eso!”."),
+    L("If you doubt it, the gift is opened. Whoever was wrong keeps it as a penalty. With too many penalties, you lose.", "Em caso de dúvida, o presente é aberto. Quem errou fica com ele como castigo. Quem juntar castigos demais perde.", "Si hay duda, el regalo se abre. Quien se equivocó se lo queda como castigo. Quien junte demasiados pierde."),
   ],
-  options: [{ id: "limit", label: L("Penalties to lose", "Castigos pra perder", "Castigos para perder"), default: 3, values: [2, 3, 5].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) }],
+  options: [{ id: "limit", label: L("Penalties to lose", "Castigos para perder", "Castigos para perder"), default: 3, values: [2, 3, 5].map((n) => ({ value: n, label: L(`${n}`, `${n}`, `${n}`) })) }],
 
   setup({ players, options, deck, rng }) {
     const s = { players, deck, pos: 0, uid: 0, limit: options.limit, marks: players.map(() => 0), piles: players.map(() => []), calm: 0, giver: Math.floor(rng() * players.length) };
@@ -77,7 +77,7 @@ export default {
       case "look":
         return {
           blocks: [
-            { t: "title", text: L("Take a good look at everything", "Olhem bem pra tudo", "Miren todo muy bien") },
+            { t: "title", text: L("Take a good look at everything", "Olhem tudo com atenção", "Miren todo con atención") },
             ring(s, () => true),
             { t: "buttons", items: [{ label: L("Wrap them up", "Embrulhar tudo", "Envolver todo"), do: { type: "hide" }, open: true, kind: "primary" }] },
           ],
@@ -89,7 +89,7 @@ export default {
           blocks: [
             { t: "title", text: L("{who} just got {gift}", "{who} acabou de ganhar {gift}", "{who} acaba de recibir {gift}", { who: giver, gift: s.piles[s.giver][last].name }) },
             ring(s, (seat, i) => seat === s.giver && i === last),
-            { t: "text", text: L("Everybody seen it?", "Todo mundo viu?", "¿Lo vieron todos?") },
+            { t: "text", text: L("Has everyone seen it?", "Todos viram?", "¿Lo vieron todos?") },
             { t: "buttons", items: [{ label: L("Wrap it up", "Embrulhar", "Envolverlo"), do: { type: "wrap" }, open: true, kind: "primary" }] },
           ],
         };
@@ -99,11 +99,11 @@ export default {
         return {
           steady: true,
           blocks: [
-            { t: "title", text: L("{a}, tell {b} what's inside", "{a}, diga pra {b} o que tem dentro", "{a}, dile a {b} qué hay adentro", { a: giver, b: to }) },
+            { t: "title", text: L("{a}, tell {b} what's inside", "{a}, diga para {b} o que tem dentro", "{a}, dile a {b} qué hay adentro", { a: giver, b: to }) },
             ring(s, () => false),
             { t: "buttons", row: "even", items: [
-              { label: L("How lovely, thanks!", "Que lindo, amei!", "¡Qué lindo, gracias!"), do: { type: "take" }, by: s.to, kind: "good" },
-              { label: L("That's not it!", "Não é, não!", "¡No es eso!"), do: { type: "doubt" }, by: s.to, kind: "bad" },
+              { label: L("Accept it", "Aceitar", "Aceptar"), do: { type: "take" }, by: s.to, kind: "good" },
+              { label: L("That's not it!", "Não é isso!", "¡No es eso!"), do: { type: "doubt" }, by: s.to, kind: "bad" },
             ] },
           ],
         };
@@ -118,8 +118,8 @@ export default {
             { t: "title", big: true, text: gift.name },
             { t: "text", text: L("Is that what {who} said?", "Foi isso que {who} disse?", "¿Eso fue lo que dijo {who}?", { who: giver }) },
             { t: "buttons", items: [
-              { label: L("Yes: {who} gets a penalty", "Foi: castigo pra {who}", "Sí: castigo para {who}", { who: s.players[s.to].name }), do: { type: "blame", value: s.to }, open: true, kind: "good" },
-              { label: L("No: {who} gets a penalty", "Não: castigo pra {who}", "No: castigo para {who}", { who: giver }), do: { type: "blame", value: s.giver }, open: true, kind: "bad" },
+              { label: L("Yes: {who} gets a penalty", "Sim: castigo para {who}", "Sí: castigo para {who}", { who: s.players[s.to].name }), do: { type: "blame", value: s.to }, open: true, kind: "good" },
+              { label: L("No: {who} gets a penalty", "Não: castigo para {who}", "No: castigo para {who}", { who: giver }), do: { type: "blame", value: s.giver }, open: true, kind: "bad" },
             ] },
           ],
         };

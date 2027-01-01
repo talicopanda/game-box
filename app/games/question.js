@@ -26,7 +26,7 @@ const question = (s, seat) => (seat === s.odd ? s.item.fake : s.item.real);
 export default {
   id: "question",
   name: L("Wrong Question", "Pergunta Trocada", "Pregunta cambiada"),
-  tagline: L("Everyone answers a secret question, but one person got a different one. Compare answers and find them.", "Todo mundo responde uma pergunta secreta, mas alguém recebeu outra. Comparem as respostas e descubram quem.", "Todos responden una pregunta secreta, pero alguien recibió otra. Comparen respuestas y descubran quién."),
+  tagline: L("Everyone answers a secret question, but one person got a different one. Compare answers and find them.", "Todos respondem a uma pergunta secreta, mas alguém recebeu outra. Comparem as respostas e descubram quem.", "Todos responden una pregunta secreta, pero alguien recibió otra. Comparen respuestas y descubran quién."),
   min: 3,
   max: 12,
   best: [4, 10],
@@ -36,8 +36,8 @@ export default {
   crowd: ["new"],
   content: "question.json",
   how: [
-    L("Everyone privately answers a question. One person gets a different one and isn't told.", "Todo mundo responde uma pergunta em segredo. Uma pessoa recebe outra e nem fica sabendo.", "Todos responden una pregunta en secreto. A una persona le toca otra y ni se entera."),
-    L("All the answers go on the table, then the real question appears. Someone starts sweating.", "As respostas vão pra mesa e aí aparece a pergunta verdadeira. Alguém começa a suar.", "Las respuestas van a la mesa y aparece la pregunta verdadera. Alguien empieza a sudar."),
+    L("Everyone privately answers a question. One person gets a different one and isn't told.", "Todos respondem a uma pergunta em segredo. Uma pessoa recebe outra e não é avisada.", "Todos responden una pregunta en secreto. A una persona le toca otra y no se le avisa."),
+    L("All the answers are shown, then the real question appears.", "As respostas são mostradas, e depois aparece a pergunta verdadeira.", "Se muestran las respuestas y luego aparece la pregunta verdadera."),
     L("Defend your answer, however strange it looks. Then vote.", "Defenda sua resposta, por mais estranha que pareça. Depois votem.", "Defiende tu respuesta, por rara que parezca. Después voten."),
   ],
   options: [aloudOption(L("No typing. Read your question in secret, then say your answer.", "Sem escrever. Leia sua pergunta em segredo e fale a resposta.", "Sin escribir. Lee tu pregunta en secreto y di tu respuesta."))],
@@ -77,10 +77,10 @@ export default {
         return {
           blocks: [
             { t: "eyebrow", text: L("Round {n}", "Rodada {n}", "Ronda {n}", { n: s.round }) },
-            { t: "title", text: !s.said ? L("Here's what everyone said.", "Olha o que o pessoal respondeu.", "Esto es lo que respondieron.")
-              : s.item.kind === "player" ? L("On three, everyone points at their answer", "No três, cada um aponta pra sua resposta", "A la cuenta de tres, cada quien señala su respuesta")
+            { t: "title", text: !s.said ? L("These are the answers.", "Estas são as respostas de todos.", "Estas son las respuestas.")
+              : s.item.kind === "player" ? L("On three, everyone points at their answer", "No três, cada um aponta para a sua resposta", "A la cuenta de tres, cada quien señala su respuesta")
                 : L("One at a time, say your answer", "Um de cada vez, falem a resposta", "Por turnos, digan su respuesta") },
-            ...(s.said ? [{ t: "text", text: L("Just the answer, not the question. And no changing it now.", "Só a resposta, sem contar a pergunta. E não vale mudar agora.", "Solo la respuesta, sin decir la pregunta. Y ya no se vale cambiarla.") }] : []),
+            ...(s.said ? [{ t: "text", text: L("Say only the answer, not the question. You can't change it now.", "Diga só a resposta, sem contar a pergunta. Não é permitido mudar agora.", "Di solo la respuesta, sin decir la pregunta. Ya no se puede cambiar.") }] : []),
             ...answers(s),
             { t: "buttons", items: [{ label: L("Show the question", "Mostrar a pergunta", "Mostrar la pregunta"), do: { type: "show" }, kind: "primary" }] },
           ],
@@ -90,7 +90,7 @@ export default {
           blocks: [
             { t: "card", label: L("The real question", "A pergunta verdadeira", "La pregunta verdadera"), text: s.item.real },
             ...answers(s),
-            { t: "text", text: L("One at a time: explain yourself.", "Um de cada vez: explique a sua resposta.", "Por turnos: explica tu respuesta.") },
+            { t: "text", text: L("One at a time, explain your answer.", "Um de cada vez, explique a sua resposta.", "Por turnos, expliquen su respuesta.") },
             voteButtons(),
           ],
         };
@@ -100,7 +100,7 @@ export default {
           tone: "color",
           blocks: [
             { t: "fx", kind: caught ? "confetti" : "boom" },
-            { t: "eyebrow", text: caught ? L("Caught!", "Pegaram no flagra!", "¡Qué buen ojo!") : L("Smooth talker", "Que lábia", "Qué labia") },
+            { t: "eyebrow", text: caught ? L("Caught!", "Descobriram!", "¡Lo descubrieron!") : L("Not discovered", "Ninguém descobriu", "Nadie lo descubrió") },
             { t: "title", big: true, text: L("{who} had the wrong question", "{who} recebeu a pergunta trocada", "A {who} le tocó la pregunta cambiada", { who: s.players[s.odd].name }) },
             { t: "card", label: L("Theirs was", "A pergunta trocada era", "La pregunta cambiada era"), text: s.item.fake, ...(s.said ? {} : { sub: L("They said: {a}", "Resposta: {a}", "Respuesta: {a}", { a: answerText(s, s.odd) }) }) },
             ...ballotBlocks(s),

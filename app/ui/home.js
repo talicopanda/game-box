@@ -11,8 +11,8 @@ import { nameOf, Quiz, TOPICS } from "./match.js";
 import { calm, hops } from "./move.js";
 
 const VIBES = [
-  ["all", _t("All games", "Todos", "Todos")], ["couples", _t("Couples", "A dois", "En pareja")], ["brain", _t("Brainy", "Quebra-cuca", "Para pensar")], ["bluff", _t("Bluffing", "Blefe", "Engaño")],
-  ["talk", _t("Good talks", "Boa conversa", "Buena charla")], ["team", _t("Team up", "Em time", "En equipo")], ["loud", _t("Loud", "Bagunça", "Con ruido")],
+  ["all", _t("All games", "Todos", "Todos")], ["couples", _t("Couples", "A dois", "En pareja")], ["brain", _t("Thinking", "Raciocínio", "Para pensar")], ["bluff", _t("Bluffing", "Blefe", "Engaño")],
+  ["talk", _t("Conversation", "Conversa", "Conversación")], ["team", _t("Teams", "Em equipe", "En equipo")], ["loud", _t("Lively", "Animados", "Animados")],
 ];
 function _t(en, pt, es) { return { en, pt, es }; }
 
@@ -52,7 +52,7 @@ function Box({ game, count, lit, won }) {
     <${Art} id=${game.id} />
     <span class="box-name">${tx(game.name)}</span>
     <span class="box-tag">${tx(game.tagline)}</span>
-    <span class="box-meta">${headcount(game)} ${_("players", "pessoas", "personas")}${game.phones === true && html`<b>${_("One phone each", "Um celular cada", "Un celular por persona")}</b>`}</span>
+    <span class="box-meta">${headcount(game)} ${_("players", "pessoas", "personas")}${game.phones === true && html`<b>${_("One phone each", "Um celular por pessoa", "Un celular por persona")}</b>`}</span>
   </a></li>`;
 }
 
@@ -91,12 +91,12 @@ export function Home({ vibe, openCrew }) {
   const shelves = matched
     ? [[null, ranked.slice(0, match.shown)]]
     : !count || couples
-    ? couples ? [[null, [...shown].sort((a, b) => (b.max === 2) - (a.max === 2))]] : [[top.length ? FAVORITE : null, top], [top.length ? _("The rest of the box", "O resto da caixa", "El resto de la caja") : null, rest(shown)]].filter(([, games]) => games.length)
+    ? couples ? [[null, [...shown].sort((a, b) => (b.max === 2) - (a.max === 2))]] : [[top.length ? FAVORITE : null, top], [top.length ? _("More games", "Mais jogos", "Más juegos") : null, rest(shown)]].filter(([, games]) => games.length)
     : [
         [FAVORITE, top],
-        [_(`Best with ${count}`, `Perfeitos pra ${count}`, `Ideales para ${count}`), rest(level(2))],
-        [_(`Also good with ${count}`, `Também funcionam com ${count}`, `También sirven para ${count}`), rest(level(1))],
-        [_("For another night", "Pra outro dia", "Para otro día"), level(0)],
+        [_(`Best with ${count}`, `Ideais para ${count}`, `Ideales para ${count}`), rest(level(2))],
+        [_(`Also good with ${count}`, `Também funcionam para ${count}`, `También sirven para ${count}`), rest(level(1))],
+        [_("For a different number of players", "Para outro número de pessoas", "Para otra cantidad de personas"), level(0)],
       ].filter(([, games]) => games.length);
   const saves = hosting ? [] : savedGames();
   const room = !hosting && savedRoom();
@@ -155,18 +155,18 @@ export function Home({ vibe, openCrew }) {
     </header>
 
     ${hosting
-      ? html`<button class="crew-bar in-room" onClick=${() => go("room")}><${Faces} list=${list} /><span><b>${_("Room", "Sala", "Sala")} ${session.room.code}</b><small>${_("Pick a game for everyone", "Escolha um jogo pra galera", "Elige un juego para la mesa")}</small></span><${Icon} name="next" /></button>`
+      ? html`<button class="crew-bar in-room" onClick=${() => go("room")}><${Faces} list=${list} /><span><b>${_("Room", "Sala", "Sala")} ${session.room.code}</b><small>${_("Choose a game for everyone", "Escolha um jogo para o grupo", "Elige un juego para el grupo")}</small></span><${Icon} name="next" /></button>`
       : html`<button class=${cx("crew-bar", !list.length && "empty")} onClick=${openCrew}>
           ${list.length ? html`<${Faces} list=${list} />` : html`<span class="plus">+</span>`}
-          <span><b>${list.length ? _(`${list.length} playing`, `${list.length} na mesa`, `${list.length} en la mesa`) : _("Who's in?", "Quem tá na mesa?", "¿Quiénes juegan?")}</b><small>${list.length ? _("On this phone", "Neste celular", "En este celular") : _("Add names, then pass one phone around", "Coloque os nomes e passem um celular só", "Agrega los nombres y pasen un solo celular")}</small></span><i>${_("Edit", "Editar", "Editar")}</i></button>
+          <span><b>${list.length ? _(`${list.length} playing`, `${list.length} jogando`, `${list.length} jugando`) : _("Who's playing?", "Quem vai jogar?", "¿Quiénes juegan?")}</b><small>${list.length ? _("On this phone", "Neste celular", "En este celular") : _("Add names, then pass one phone around", "Adicione os nomes e passem um só celular", "Agrega los nombres y pasen un solo celular")}</small></span><i>${_("Edit", "Editar", "Editar")}</i></button>
         <p class="room-label">${_("Or everyone on their own phone", "Ou cada um no seu celular", "O cada quien en su celular")}</p>
         <div class="room-row">
           <button class="btn plain" onClick=${() => { lineUp(null); go("room"); }}>${_("Open a room", "Criar sala", "Abrir sala")}</button>
           <button class="btn plain" onClick=${() => go("join")}>${_("Join a room", "Entrar numa sala", "Entrar a una sala")}</button>
         </div>`}
 
-    ${playing && html`<div class="resume" style=${themeStyle(playing.id)}><button onClick=${() => go("play")}><${Art} id=${playing.id} /><span><b>${_("Back to", "Voltar pra", "Volver a")} ${tx(gameById(playing.id).name)}</b><small>${_("It's still going on everyone's phone", "Ainda tá rolando no celular de todo mundo", "Sigue en el celular de todos")}</small></span></button></div>`}
-    ${joined && html`<div class="resume"><button onClick=${() => { enterRoom(joined.code); go("room"); }}><b>${_(`Back to room ${joined.code}`, `Voltar pra sala ${joined.code}`, `Volver a la sala ${joined.code}`)}</b>${joined.host && html`<small>${_(`${joined.host} opened it`, `Sala de ${joined.host}`, `La abrió ${joined.host}`)}</small>`}</button>
+    ${playing && html`<div class="resume" style=${themeStyle(playing.id)}><button onClick=${() => go("play")}><${Art} id=${playing.id} /><span><b>${_("Back to", "Voltar para", "Volver a")} ${tx(gameById(playing.id).name)}</b><small>${_("Still in progress", "Ainda em andamento", "Sigue en curso")}</small></span></button></div>`}
+    ${joined && html`<div class="resume"><button onClick=${() => { enterRoom(joined.code); go("room"); }}><b>${_(`Back to room ${joined.code}`, `Voltar para a sala ${joined.code}`, `Volver a la sala ${joined.code}`)}</b>${joined.host && html`<small>${_(`${joined.host} opened it`, `Sala de ${joined.host}`, `La abrió ${joined.host}`)}</small>`}</button>
       <button class="icon-btn" onClick=${forgetJoined} aria-label=${_("Forget it", "Descartar", "Descartar")}><${Icon} name="close" /></button></div>`}
     ${room && html`<div class="resume"><button onClick=${() => { hostRoom(room); go(room.game ? "play" : "room"); }}><b>${_(`Reopen room ${room.code}`, `Reabrir a sala ${room.code}`, `Reabrir la sala ${room.code}`)}</b><small>${room.people.map((p) => p.name).join(", ")}</small></button>
       <button class="icon-btn" onClick=${dropSavedRoom} aria-label=${_("Forget it", "Descartar", "Descartar")}><${Icon} name="close" /></button></div>`}
@@ -179,10 +179,10 @@ export function Home({ vibe, openCrew }) {
       ? html`<header class="matched"><h2>${_("Try these first", "Comecem por estes", "Empiecen por estos")}</h2>
           <div class="chips">${["count", "who", "mood", "phones", "time"].map((id) => html`<button key=${id} class=${cx("chip", matched[id] == null && "blank")} onClick=${() => { play("tap"); if (known[id] == null) setQuiz([id]); else if (hosting) go("room"); else openCrew(); }}>${matched[id] == null ? `+ ${TOPICS[id]()}` : nameOf(id, matched[id])}</button>`)}</div></header>`
       : couples
-      ? html`<header class="couples-head"><h2>${_("Just the two of you", "Só vocês", "Solo ustedes")}</h2><p>${_("For a dinner, a train ride or a slow Sunday. Funny first, honest when you want it.", "Pro jantar, pra estrada ou pra um domingo sem pressa. Começa engraçado e fica sincero quando vocês quiserem.", "Para una cena, un viaje o un domingo sin prisa. Empieza con risas y se pone honesto cuando quieran.")}</p></header>`
+      ? html`<header class="couples-head"><h2>${_("Games for two", "Jogos para dois", "Juegos para dos")}</h2><p>${_("From light and funny to more personal.", "Dos mais leves e divertidos aos mais pessoais.", "De los más ligeros y divertidos a los más personales.")}</p></header>`
       : html`<div class="sizes" role="group" aria-label=${_("How many of you?", "Quantas pessoas?", "¿Cuántas personas?")}><span>${_("How many?", "Quantas pessoas?", "¿Cuántas personas?")}</span>${SIZES.map((n) => html`<button key=${n} aria-pressed=${count === n || (n === 6 && count > 6)} onClick=${() => ask(n)}>${n === 6 ? "6+" : n}</button>`)}</div>`}
 
-    ${vibe === "all" && !matched && (count === 2 || !count) && html`<a class="couples-card" href="#/couples"><${Art} id="peas" /><span><b>${_("Just the two of you?", "Só vocês?", "¿Solo ustedes?")}</b><small>${_("There's a shelf for couples.", "Tem uma prateleira só pra casais.", "Hay un estante solo para parejas.")}</small></span><${Icon} name="next" /></a>`}
+    ${vibe === "all" && !matched && (count === 2 || !count) && html`<a class="couples-card" href="#/couples"><${Art} id="peas" /><span><b>${_("Playing as a couple?", "Vão jogar a dois?", "¿Juegan en pareja?")}</b><small>${_("See the games for couples.", "Veja os jogos para casais.", "Mira los juegos para parejas.")}</small></span><${Icon} name="next" /></a>`}
 
     ${shelves.map(([title, games]) => html`<section key=${title ?? "all"}>${title && html`<h2 class="shelf-title">${title}</h2>`}
       <ul class=${cx("shelf", matched && match.fresh && "fresh")}>${games.map((game) => html`<${Box} key=${game.id} game=${game} count=${count} lit=${rolling?.id === game.id} won=${rolling?.won && rolling.id === game.id} />`)}</ul></section>`)}
@@ -193,9 +193,9 @@ export function Home({ vibe, openCrew }) {
 
     <div class="pickers" aria-busy=${Boolean(rolling)}>
       <button class="btn primary roll" onClick=${roll}><span aria-hidden="true">🎲</span> ${_("Pick one", "Sortear um", "Sortear uno")}</button>
-      <button class="btn primary help" onClick=${() => { play("tap"); setQuiz(questions(known)); }}><span aria-hidden="true">💡</span> ${_("Help us choose", "Ajuda a escolher", "Ayuda a elegir")}</button>
+      <button class="btn primary help" onClick=${() => { play("tap"); setQuiz(questions(known)); }}><span aria-hidden="true">💡</span> ${_("Help us choose", "Ajuda para escolher", "Ayuda para elegir")}</button>
     </div>
     ${quiz && html`<${Quiz} steps=${quiz} known=${{ ...match?.answers, ...known }} onDone=${answered} onClose=${() => setQuiz(null)} />`}
-    <footer class="colophon"><${FooterLinks} /><p>${_("Works offline once it's loaded. On one phone, what you type stays there. In a room, it goes to the host's phone.", "Depois de abrir uma vez, funciona sem internet. Num celular só, o que vocês escrevem fica nele. Numa sala, vai pro celular de quem criou a sala.", "Después de abrirlo una vez, funciona sin internet. En un solo celular, lo que escriben se queda ahí. En una sala, llega al celular de quien abrió la sala.")}</p></footer>
+    <footer class="colophon"><${FooterLinks} /><p>${_("Works offline once it's loaded. On one phone, what you type stays there. In a room, it goes to the host's phone.", "Depois de abrir uma vez, funciona sem internet. Em um só celular, o que vocês escrevem fica nele. Em uma sala, vai para o celular de quem criou a sala.", "Después de abrirlo una vez, funciona sin internet. En un solo celular, lo que escriben se queda ahí. En una sala, llega al celular de quien abrió la sala.")}</p></footer>
   </main>`;
 }

@@ -53,20 +53,20 @@ export default {
   crowd: ["family", "new"],
   content: "bingo.json",
   how: [
-    L("Everyone gets their own card. Tap a number when it's called. The app won't tell you if you miss one.", "Cada um tem a sua cartela. Saiu o número, toque nele. O app não avisa se você deixar passar.", "Cada quien tiene su cartón. Si sale tu número, tócalo. La app no avisa si se te pasa uno."),
-    L("Finish a line, or the whole card, and yell bingo. False alarm? You sit out three balls.", "Fechou uma linha, ou a cartela toda, grite bingo. Alarme falso? Você fica três bolas sem gritar.", "Completa una línea, o todo el cartón, y grita bingo. ¿Falsa alarma? Te quedas tres bolas sin gritar."),
-    L("In tonight's bingo, tap what you see happen around you. Everyone can check, so no cheating.", "No bingo da noite, toque no que você vir acontecer. Todo mundo fica sabendo, então nada de roubar.", "En el bingo de la noche, toca lo que veas pasar. Todos se enteran, así que sin trampas."),
+    L("Everyone gets their own card. Tap a number when it's called. The app won't tell you if you miss one.", "Cada um tem a sua cartela. Toque no número quando ele sair. O app não avisa se você deixar passar.", "Cada quien tiene su cartón. Si sale tu número, tócalo. La app no avisa si se te pasa uno."),
+    L("Finish a line, or the whole card, and call bingo. After a false alarm, you can't call it for three balls.", "Complete uma linha, ou a cartela toda, e grite bingo. Se for alarme falso, você fica três bolas sem poder gritar.", "Completa una línea, o todo el cartón, y grita bingo. Si es falsa alarma, no puedes gritar durante tres bolas."),
+    L("In tonight's bingo, tap what you see happen around you. Everyone is told, so they can check.", "No bingo da noite, toque no que você vir acontecer. Todos são avisados e podem conferir.", "En el bingo de la noche, toca lo que veas pasar. Todos reciben un aviso y pueden comprobarlo."),
   ],
   options: [
     {
       id: "mode", label: L("Kind of bingo", "Tipo de bingo", "Tipo de bingo"), default: "numbers",
       values: [
-        { value: "numbers", label: L("Numbers", "Números", "Números"), note: L("The one your grandma plays.", "O da sua avó.", "El de tu abuela.") },
-        { value: "night", label: L("Tonight", "Da noite", "De la noche"), note: L("Spot nine things while you hang out.", "Veja nove coisas acontecerem durante o encontro.", "Descubre nueve cosas mientras conviven.") },
+        { value: "numbers", label: L("Numbers", "Números", "Números"), note: L("The classic version.", "A versão clássica.", "La versión clásica.") },
+        { value: "night", label: L("Tonight", "Da noite", "De la noche"), note: L("Spot nine things during the evening.", "Veja nove coisas acontecerem durante o encontro.", "Descubre nueve cosas durante la reunión.") },
       ],
     },
     { id: "goal", label: L("Win with", "Ganha com", "Se gana con"), default: "line", when: (o) => o.mode === "numbers", values: [{ value: "line", label: L("A line", "Uma linha", "Una línea") }, { value: "full", label: L("Full card", "Cartela cheia", "Cartón lleno") }] },
-    { id: "pace", label: L("Calling", "Sorteio", "Sorteo"), default: "hand", layout: "wrap", when: (o) => o.mode === "numbers", values: [{ value: "hand", label: L("By hand", "Na mão", "A mano") }, { value: "slow", label: L("Auto", "Sozinho", "Solo") }, { value: "fast", label: L("Auto, fast", "Sozinho, rápido", "Solo, rápido") }] },
+    { id: "pace", label: L("Calling", "Sorteio", "Sorteo"), default: "hand", layout: "wrap", when: (o) => o.mode === "numbers", values: [{ value: "hand", label: L("By hand", "Manual", "Manual") }, { value: "slow", label: L("Automatic", "Automático", "Automático") }, { value: "fast", label: L("Automatic, fast", "Automático, rápido", "Automático, rápido") }] },
     { id: "categories", type: "categories", label: L("Where are you?", "Onde vocês estão?", "¿Dónde están?"), default: null, when: (o) => o.mode === "night" },
   ],
 
@@ -101,7 +101,7 @@ export default {
       ...(auto ? [{ t: "timer", endsAt: s.endsAt, total: GAPS[s.pace] / 1000, quiet: true, do: "tick", open: true }] : []),
     ];
     const news = s.news ? [{ t: "note", text: s.news }] : [];
-    if (seat == null) return { steady: true, blocks: [...(night ? [{ t: "title", text: L("Keep your eyes open tonight.", "Hoje é pra ficar de olho em tudo.", "Esta noche hay que estar atentos.") }] : caller), ...news] };
+    if (seat == null) return { steady: true, blocks: [...(night ? [{ t: "title", text: L("Watch what happens tonight.", "Preste atenção ao que acontece hoje.", "Presta atención a lo que pase esta noche.") }] : caller), ...news] };
     const buttons = [
       ...(resting(s, seat) ? [] : [{ label: L("Bingo!", "Bingo!", "¡Bingo!"), do: { type: "bingo" }, by: seat, kind: "good" }]),
       // The person who opened the room calls the numbers. Everyone else's phone shows them.

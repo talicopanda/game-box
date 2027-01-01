@@ -232,7 +232,7 @@ await start("cards");
 await bia.context().close();
 phones.pop();
 await host.tap('[aria-label="Menu"]');
-await host.tap("text=/Bia (dropped out|caiu|se desconectó)/", { timeout: 25000 });
+await host.tap("text=/Bia (is offline|se desconectou|se desconectó)/", { timeout: 25000 });
 await host.waitForTimeout(600);
 assert.ok((await host.locator(".fan .playing").count()) > 0);
 const own = await host.locator(".fan .playing").evaluateAll((all) => all.map((el) => el.getAttribute("aria-label")));
@@ -304,7 +304,7 @@ await gus.waitForSelector(".play .view", { timeout: 30000 }); // his seat was ke
 await start("last");
 await leave("Gus");
 const turnOf = (page) => page.locator(".turn.mine").count();
-const skipped = async () => /isn't playing|não tá jogando|no está jugando/.test((await host.locator(".note").allTextContents()).join());
+const skipped = async () => /isn't playing|não está jogando|no está jugando/.test((await host.locator(".note").allTextContents()).join());
 for (let i = 0; i < 20 && !(await skipped()); i++) {
   const page = (await turnOf(host)) ? host : gil;
   await page.locator(".view .foot .btn:not(.good):not(.bad)").first().tap();

@@ -6,14 +6,14 @@ import { html, useState } from "./h.js";
 import { Sheet } from "./sheet.js";
 
 const FACES = [
-  ["bad", "😬", () => _("Not for us", "Não curtimos", "No nos gustó")],
-  ["good", "🙂", () => _("Fun", "Legal", "Bien")],
-  ["great", "🤩", () => _("Loved it", "Amamos", "Nos encantó")],
+  ["bad", "😬", () => _("Didn't like it", "Não gostamos", "No nos gustó")],
+  ["good", "🙂", () => _("Good", "Bom", "Bien")],
+  ["great", "🤩", () => _("Loved it", "Adoramos", "Nos encantó")],
 ];
 const REASONS = [
   ["rules", () => _("Confusing rules", "Regras confusas", "Reglas confusas")],
   ["slow", () => _("Too slow", "Muito lento", "Muy lento")],
-  ["group", () => _("Not for this group", "Não é pra essa turma", "No es para este grupo")],
+  ["group", () => _("Not for this group", "Não combina com este grupo", "No es para este grupo")],
 ];
 
 const Faces = ({ value, pick }) => html`<div class="moods">${FACES.map(([id, face, label]) => html`<button type="button" key=${id} aria-pressed=${value === id} onClick=${() => { play("tap"); pick(id); }}><span aria-hidden="true">${face}</span><small>${label()}</small></button>`)}</div>`;
@@ -24,9 +24,9 @@ export function Ask({ now, quick }) {
   if (!open) return null;
   const pick = (rating) => { setOpen(false); openFeedback({ game: now.id, players: now.players.length, rating, quick }); };
   return html`<aside class="ask">
-    <b>${quick ? _("That was quick. What happened?", "Foi rápido. O que rolou?", "Qué rápido. ¿Qué pasó?") : _("How was this one?", "O que acharam desse?", "¿Qué les pareció este?")}</b>
+    <b>${quick ? _("The game ended early. What happened?", "O jogo acabou cedo. O que aconteceu?", "El juego terminó pronto. ¿Qué pasó?") : _("How was this game?", "O que acharam deste jogo?", "¿Qué les pareció este juego?")}</b>
     <${quick ? Reasons : Faces} pick=${pick} />
-    <button class="btn quiet small" onClick=${() => setOpen(false)}>${quick ? _("Just looking around", "Só dando uma olhada", "Solo estábamos mirando") : _("Not now", "Agora não", "Ahora no")}</button>
+    <button class="btn quiet small" onClick=${() => setOpen(false)}>${quick ? _("We were just looking", "Só estávamos olhando", "Solo estábamos mirando") : _("Not now", "Agora não", "Ahora no")}</button>
   </aside>`;
 }
 
@@ -54,27 +54,27 @@ export function FeedbackSheet() {
 
   if (went) {
     const happy = links.support && (rating === "good" || rating === "great");
-    return html`<${Sheet} title=${_("Thank you!", "Valeu!", "¡Gracias!")} onClose=${closeFeedback}>
-      <p>${went === "email" ? _("Your email app should be open. Just hit send there.", "Seu app de e-mail deve ter aberto. É só enviar por lá.", "Tu app de correo debería estar abierta. Solo falta enviarlo desde ahí.")
-        : went === "copied" ? _(`Your message is copied. Paste it in a DM to @${instagram}.`, `Sua mensagem foi copiada. Cole numa DM pra @${instagram}.`, `Tu mensaje está copiado. Pégalo en un mensaje para @${instagram}.`)
-        : _(`Send a DM to @${instagram}.`, `Mande uma DM pra @${instagram}.`, `Mándale un mensaje a @${instagram}.`)}</p>
-      ${went === "email" && html`<p class="hint">${_("Nothing opened? Write to", "Não abriu nada? Escreva pra", "¿No se abrió nada? Escribe a")} <b class="address">${email}</b></p>`}
-      ${happy && html`<p>${_("Game Box is free, with no ads. If it made your night, you can buy us a coffee.", "O Game Box é grátis e sem anúncio. Se ele animou a sua noite, dá pra pagar um café pra gente.", "Game Box es gratis y sin anuncios. Si te alegró la noche, puedes invitarnos un café.")}</p><${Support} />`}
-      <button class="btn quiet" onClick=${closeFeedback}>${_("Back to it", "Voltar", "Volver")}</button>
+    return html`<${Sheet} title=${_("Thank you!", "Obrigado!", "¡Gracias!")} onClose=${closeFeedback}>
+      <p>${went === "email" ? _("Your email app should be open. Send the message from there.", "Seu aplicativo de e-mail deve ter aberto. Envie a mensagem por lá.", "Tu app de correo debería estar abierta. Envía el mensaje desde ahí.")
+        : went === "copied" ? _(`Your message is copied. Paste it in a message to @${instagram}.`, `Sua mensagem foi copiada. Cole em uma mensagem para @${instagram}.`, `Tu mensaje está copiado. Pégalo en un mensaje para @${instagram}.`)
+        : _(`Send a message to @${instagram}.`, `Envie uma mensagem para @${instagram}.`, `Envía un mensaje a @${instagram}.`)}</p>
+      ${went === "email" && html`<p class="hint">${_("Nothing opened? Write to", "Não abriu? Escreva para", "¿No se abrió nada? Escribe a")} <b class="address">${email}</b></p>`}
+      ${happy && html`<p>${_("Game Box is free and has no ads. If you enjoyed it, you can buy us a coffee.", "O Game Box é gratuito e não tem anúncios. Se você gostou, pode nos pagar um café.", "Game Box es gratis y no tiene anuncios. Si te gustó, puedes invitarnos un café.")}</p><${Support} />`}
+      <button class="btn quiet" onClick=${closeFeedback}>${_("Back", "Voltar", "Volver")}</button>
     <//>`;
   }
   return html`<${Sheet} title=${game ? tx(game.name) : _("What do you think?", "O que você achou?", "¿Qué te parece?")} onClose=${closeFeedback}>
     <div class="feedback">
       <${about.quick ? Reasons : Faces} value=${rating} pick=${setRating} />
-      <label><b>${_("Anything to add?", "Quer contar mais?", "¿Quieres contar más?")}</b>
-        <textarea rows="4" maxlength="1000" value=${message} onInput=${(event) => setMessage(event.currentTarget.value)} placeholder=${_("What worked, what didn't, what's missing", "O que funcionou, o que não, o que falta", "Qué funcionó, qué no, qué falta")}></textarea></label>
-      ${email && html`<a class="btn primary" href=${mailTo(email, mail)} onClick=${() => { play("tap"); setWent("email"); }}>${_("Send by email", "Mandar por e-mail", "Enviar por correo")}</a>`}
-      ${instagram && html`<a class=${email ? "btn plain" : "btn primary"} href=${profile(instagram)} target="_blank" rel="noopener" onClick=${() => { play("tap"); copy(); }}>${_("Send on Instagram", "Mandar pelo Instagram", "Enviar por Instagram")}</a>`}
+      <label><b>${_("Anything to add?", "Quer acrescentar algo?", "¿Quieres agregar algo?")}</b>
+        <textarea rows="4" maxlength="1000" value=${message} onInput=${(event) => setMessage(event.currentTarget.value)} placeholder=${_("What worked, what didn't, what's missing", "O que funcionou, o que não funcionou, o que falta", "Qué funcionó, qué no, qué falta")}></textarea></label>
+      ${email && html`<a class="btn primary" href=${mailTo(email, mail)} onClick=${() => { play("tap"); setWent("email"); }}>${_("Send by email", "Enviar por e-mail", "Enviar por correo")}</a>`}
+      ${instagram && html`<a class=${email ? "btn plain" : "btn primary"} href=${profile(instagram)} target="_blank" rel="noopener" onClick=${() => { play("tap"); copy(); }}>${_("Send on Instagram", "Enviar pelo Instagram", "Enviar por Instagram")}</a>`}
       <p class="hint">${_("This opens on your phone, from your own account. You'll see everything before you send it.", "Abre no seu celular, com a sua conta. Você vê tudo antes de enviar.", "Se abre en tu celular, con tu cuenta. Verás todo antes de enviarlo.")}</p>
     </div>
   <//>`;
 }
 
 export const FooterLinks = () => (links.feedback || links.support) && html`<p class="footer-links">
-  ${links.feedback && html`<button onClick=${() => openFeedback()}>${_("Tell us what you think", "Conta o que achou", "Cuéntanos qué te parece")}</button>`}
+  ${links.feedback && html`<button onClick=${() => openFeedback()}>${_("Send feedback", "Enviar sua opinião", "Enviar tu opinión")}</button>`}
   ${links.support && html`<a href=${links.support} target="_blank" rel="noopener">☕ ${_("Buy us a coffee", "Pagar um café", "Invitar un café")}</a>`}</p>`;

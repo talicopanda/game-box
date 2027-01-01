@@ -27,11 +27,11 @@ export default {
   crowd: ["family", "new"],
   content: "wheel.json",
   how: [
-    L("A question comes up with a few answers. Promise, plead and make deals out loud until time runs out.", "Aparece uma pergunta com algumas respostas. Prometam e negociem em voz alta até o tempo acabar.", "Sale una pregunta con varias respuestas. Prometan y negocien en voz alta hasta que se acabe el tiempo."),
-    L("Then everyone picks in secret. Promises aren't binding.", "Depois cada um escolhe em segredo. Promessa não é contrato.", "Luego cada quien elige en secreto. Prometer no obliga a nada."),
-    L("You score only if exactly one other person matches you. Three's a crowd. Alone, you're the third wheel.", "Só pontua quem escolher igual a exatamente uma pessoa. Três é demais, e quem sobra segura vela.", "Solo sumas si exactamente una persona más elige lo mismo. Tres son multitud, y quien sobra hace mal tercio."),
+    L("A question comes up with a few answers. Make promises and deals out loud until time runs out.", "Aparece uma pergunta com algumas respostas. Prometam e negociem em voz alta até o tempo acabar.", "Sale una pregunta con varias respuestas. Prometan y negocien en voz alta hasta que se acabe el tiempo."),
+    L("Then everyone picks in secret. Promises don't bind anyone.", "Depois cada um escolhe em segredo. Ninguém é obrigado a cumprir o que prometeu.", "Luego cada quien elige en secreto. Nadie está obligado a cumplir lo que prometió."),
+    L("You score only if exactly one other person picks the same. Three or more, or alone, scores nothing.", "Só pontua quem escolher igual a exatamente uma pessoa. Três ou mais iguais, ou nenhuma, não valem nada.", "Solo sumas si exactamente una persona más elige lo mismo. Tres o más iguales, o ninguna, no valen nada."),
   ],
-  options: [{ id: "seconds", label: L("Time to scheme", "Tempo pra tramar", "Tiempo para tramar"), default: 30, values: [20, 30, 60].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`, `${n}s`) })) }],
+  options: [{ id: "seconds", label: L("Time to negotiate", "Tempo para negociar", "Tiempo para negociar"), default: 30, values: [20, 30, 60].map((n) => ({ value: n, label: L(`${n}s`, `${n}s`, `${n}s`) })) }],
 
   setup({ players, options, deck, now }) {
     const s = { players, deck, pos: 0, round: 0, scores: players.map(() => 0), seconds: options.seconds };
@@ -40,7 +40,7 @@ export default {
   },
 
   pending: (s) => (s.phase === "pick" ? missing(s.picks, everyone(s)) : []),
-  aside: (s) => [{ t: "card", text: s.item.prompt, big: true }, { t: "text", text: L("Too late to change your story now.", "Agora é tarde pra mudar de versão.", "Ya es tarde para cambiar tu versión.") }],
+  aside: (s) => [{ t: "card", text: s.item.prompt, big: true }, { t: "text", text: L("Everyone is choosing in secret.", "Cada um está escolhendo em segredo.", "Cada quien está eligiendo en secreto.") }],
 
   view(s) {
     const card = { t: "card", text: s.item.prompt, big: true };
@@ -48,7 +48,7 @@ export default {
       case "talk":
         return {
           blocks: [
-            { t: "eyebrow", text: L("Make a deal", "Façam um trato", "Hagan un trato") }, card,
+            { t: "eyebrow", text: L("Make a deal", "Negociem", "Negocien") }, card,
             { t: "chips", items: choices(s) },
             { t: "timer", endsAt: s.endsAt, total: s.seconds },
             { t: "buttons", items: [{ label: L("Pick in secret", "Escolher em segredo", "Elegir en secreto"), do: { type: "close" }, kind: "primary" }] },
@@ -65,7 +65,7 @@ export default {
             { t: "fx", kind: lucky.length ? "confetti" : "boom" },
             { t: "title", big: true, text: lucky.length ? names(s, lucky[0]) : L("Nobody paired up", "Ninguém fez par", "Nadie hizo pareja") },
             ...lucky.slice(1).map((group) => ({ t: "title", text: L("And {who}", "E {who}", "También {who}", { who: names(s, group) }) })),
-            { t: "text", text: !lucky.length ? L("So much for trust.", "Lá se foi a confiança.", "Adiós a la confianza.") : out.length === 1 ? L("{who} is the third wheel.", "{who} ficou segurando vela.", "{who} hizo mal tercio.", { who: names(s, out) }) : out.length ? L("{who} got left out.", "{who} sobraram.", "{who} se quedaron sin pareja.", { who: names(s, out) }) : L("Everyone found someone. How sweet.", "Todo mundo achou alguém. Que fofo.", "Nadie se quedó sin pareja. Qué ternura.") },
+            { t: "text", text: !lucky.length ? L("Nobody scores this round.", "Ninguém pontua nesta rodada.", "Nadie suma en esta ronda.") : out.length === 1 ? L("{who} was left without a match.", "{who} ficou sem par.", "{who} se quedó sin pareja.", { who: names(s, out) }) : out.length ? L("{who} were left without a match.", "{who} ficaram sem par.", "{who} se quedaron sin pareja.", { who: names(s, out) }) : L("Everyone found a pair.", "Todos formaram pares.", "Todos formaron pareja.") },
             { t: "answers", items: everyone(s).map((seat) => ({ seat, text: choices(s)[s.picks[seat]] })) },
             scoreBlock(s),
             { t: "buttons", items: [{ label: L("Next round", "Próxima rodada", "Siguiente ronda"), do: { type: "next" }, kind: "primary" }] },
